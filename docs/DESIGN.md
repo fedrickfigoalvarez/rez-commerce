@@ -1,0 +1,482 @@
+# DESIGN — Fashion E-Commerce Platform
+
+> **Status:** Initial design direction  
+> **Companion document:** `PRD.md`  
+> **Visual direction:** Modern editorial fashion, clean, minimal, product-first
+
+---
+
+## 1. Design Vision
+
+Create a modern fashion storefront that feels like a curated clothing brand rather than a generic admin template.
+
+The customer experience should be editorial, image-led, calm, and easy to shop. Product photography is the main visual element. Typography, whitespace, and restrained colors should support the products rather than compete with them.
+
+The admin dashboard should use the same brand foundations but prioritize clarity, density, and operational efficiency.
+
+### Design principles
+
+1. **Product-first:** photography and product information take priority.
+2. **Clear hierarchy:** customers should quickly understand product name, price, variants, and availability.
+3. **Quiet visual language:** avoid excessive gradients, shadows, borders, and decorative cards.
+4. **Consistent interactions:** buttons, forms, selectors, and feedback behave consistently.
+5. **Responsive by default:** mobile shopping is a first-class experience.
+6. **Accessible:** readable contrast, keyboard support, visible focus, and semantic structure.
+
+---
+
+## 2. Brand Direction
+
+### 2.1 Suggested identity
+
+Working direction: **Contemporary Everyday Fashion**.
+
+The catalog can contain casual clothing, streetwear-inspired pieces, essentials, footwear, and accessories. The interface should remain neutral enough to support different fashion categories.
+
+Do not invent a final store name or logo. Use a temporary text wordmark until the brand identity is decided.
+
+### 2.2 Color palette
+
+Use a warm neutral base with dark ink text and a restrained accent.
+
+| Token | Suggested value | Usage |
+|---|---|---|
+| `background` | `#FAF9F6` | Main page background |
+| `surface` | `#FFFFFF` | Cards, menus, forms |
+| `foreground` | `#242321` | Main text |
+| `muted` | `#77736D` | Secondary text |
+| `border` | `#E8E5DF` | Dividers and subtle borders |
+| `accent` | `#8A6A4F` | Primary brand accent |
+| `accent-foreground` | `#FFFFFF` | Text on accent |
+| `success` | `#287A55` | Success feedback |
+| `warning` | `#A66A20` | Warning feedback |
+| `danger` | `#B33A32` | Error/destructive feedback |
+
+Guidelines:
+- Keep most screens neutral.
+- Use accent color sparingly for primary actions and selected states.
+- Do not use color alone to communicate status.
+- Verify text and control contrast.
+- Support dark mode only if explicitly included in the implementation scope; the initial release may use the light theme.
+
+### 2.3 Typography
+
+Suggested pairing:
+- Headings and editorial moments: a refined serif such as `DM Serif Display` or a similar licensed/available web font.
+- UI, body, labels, and data: a clean sans-serif such as `Inter` or the system sans-serif stack.
+
+Do not add a font dependency without checking the project's existing setup and performance requirements.
+
+Typography hierarchy:
+- Display heading: large, editorial, short.
+- Page heading: clear and compact.
+- Section heading: medium weight.
+- Product name: readable, not oversized.
+- Price: visually prominent.
+- Metadata: smaller and muted, but still legible.
+
+Avoid using too many font sizes or weights.
+
+---
+
+## 3. Layout and Spacing
+
+Use a consistent spacing scale based on Tailwind's spacing utilities.
+
+### Storefront
+- Centered content container with a sensible maximum width.
+- Generous whitespace around editorial sections.
+- Product grid with consistent image ratios and gaps.
+- Sticky or persistent header only if it does not obstruct content.
+- Keep filter controls easy to access on mobile.
+
+### Admin
+- Sidebar navigation on desktop.
+- Collapsible navigation or drawer on smaller screens.
+- Main content area with clear page title and primary action.
+- Tables for operational data rather than turning every row into a card.
+- Use compact but comfortable spacing.
+
+### Suggested breakpoints
+Use Tailwind defaults unless the project already defines custom breakpoints:
+- Mobile: below `sm`.
+- Tablet: `md`.
+- Desktop: `lg` and above.
+
+Do not optimize only for a single desktop screenshot.
+
+---
+
+## 4. Storefront Information Architecture
+
+Suggested customer routes:
+
+```text
+/
+ /products
+ /products/[slug]
+ /categories/[slug]
+ /cart
+ /checkout
+ /checkout/payment/[orderId]
+ /account
+ /account/profile
+ /account/addresses
+ /account/orders
+ /account/orders/[orderId]
+ /account/wishlist
+ /sign-in
+ /sign-up
+```
+
+### 4.1 Header
+
+Include:
+- Temporary wordmark.
+- Primary navigation: Shop, Categories, New Arrivals.
+- Search entry point.
+- Account entry point.
+- Wishlist shortcut where appropriate.
+- Cart icon with item count.
+
+Behavior:
+- Mobile navigation must be keyboard accessible.
+- Search should have a clear open, input, loading, and no-results state.
+- Cart count should reflect the current customer's cart when signed in.
+
+### 4.2 Homepage
+
+Suggested section order:
+1. Header.
+2. Editorial hero with a strong fashion image and concise copy.
+3. Featured category links.
+4. New arrivals product grid.
+5. Featured collection or editorial banner.
+6. Best sellers, when real data exists.
+7. Newsletter section only if a real subscription feature is implemented; otherwise omit.
+8. Footer.
+
+Avoid fake urgency banners, fake discounts, and invented social proof.
+
+### 4.3 Product listing
+
+Desktop:
+- Page title and optional category description.
+- Filter controls in a sidebar or horizontal toolbar.
+- Product grid, typically 3–4 columns depending on width.
+
+Mobile:
+- Compact title and result count.
+- Filter and sort controls accessible through a drawer/sheet.
+- Product grid typically 2 columns.
+- Filters must be keyboard accessible and easy to clear.
+
+Product card:
+- Consistent image aspect ratio.
+- Product name.
+- Price.
+- Optional color swatches when actual variant data exists.
+- Optional badge such as New only when derived from real product data/rules.
+- Clear hover/focus behavior.
+- Entire card may link to detail, but nested interactive controls must not create invalid nested links.
+
+### 4.4 Product detail
+
+Suggested layout:
+- Breadcrumbs.
+- Image gallery.
+- Product name and price.
+- Short description.
+- Color selector.
+- Size selector.
+- Stock/availability message.
+- Quantity selector.
+- Add-to-cart button.
+- Product details and care information.
+- Reviews when the review feature is implemented.
+
+Important interaction rules:
+- Selected color and size must be visually explicit.
+- Unavailable variants are disabled and explained.
+- Add-to-cart has idle, loading, success, and error states.
+- Do not imply an item was added before the API confirms success.
+
+### 4.5 Cart and checkout
+
+Cart:
+- Clear item image, name, variant, unit price, quantity, and line subtotal.
+- Quantity controls and remove action.
+- Order summary with subtotal, shipping estimate, and total.
+- Empty cart state with a route back to shopping.
+
+Checkout:
+- Address selection.
+- Order summary.
+- Simulated flat-rate shipping.
+- Clear total.
+- Place order action with loading and error states.
+
+Payment simulation:
+- Clearly state that this is a demo/simulation.
+- Do not request real card numbers, bank passwords, or credentials.
+- Present success and failure outcomes as simulation actions.
+- Explain the resulting order and payment statuses.
+
+### 4.6 Customer account
+
+Use a simple account navigation:
+- Profile.
+- Addresses.
+- Orders.
+- Wishlist.
+
+Order history should show:
+- Order reference.
+- Date.
+- Total.
+- Payment status.
+- Fulfillment status.
+- Link to detail.
+
+Use text labels alongside status colors.
+
+---
+
+## 5. Admin Design
+
+Suggested admin routes:
+
+```text
+/admin
+/admin/products
+/admin/products/new
+/admin/products/[id]/edit
+/admin/categories
+/admin/orders
+/admin/orders/[id]
+/admin/customers
+```
+
+### 5.1 Admin shell
+
+- Desktop sidebar with clear active state.
+- Top bar with page context and account menu.
+- Main content with title, description, and primary action.
+- Responsive navigation on mobile.
+
+Navigation groups:
+- Overview: Dashboard.
+- Catalog: Products, Categories.
+- Sales: Orders.
+- Customers: Customers.
+
+Do not add navigation links for features that are not implemented.
+
+### 5.2 Dashboard
+
+Use a small number of meaningful summary metrics:
+- Total orders.
+- Paid revenue.
+- Product count.
+- Low-stock variants.
+
+Below metrics:
+- Recent orders table.
+- Low-stock list.
+
+Avoid excessive cards, decorative charts, and fabricated data.
+
+### 5.3 Product management
+
+Product list:
+- Search.
+- Status filter.
+- Category filter.
+- Product image thumbnail.
+- Name, category, price, status, updated date.
+- Edit and archive actions.
+
+Product form:
+- Basic information.
+- Category.
+- Description.
+- Base price.
+- Publication status.
+- Variant editor.
+- Image manager.
+
+Variant editor should make size, color, SKU, and stock easy to scan and edit.
+
+Image manager:
+- Upload progress.
+- Preview.
+- Primary image selection.
+- Reordering.
+- Remove action with confirmation.
+
+### 5.4 Order management
+
+Order list:
+- Order reference.
+- Customer.
+- Date.
+- Total.
+- Payment status.
+- Fulfillment status.
+
+Order detail:
+- Customer and shipping details.
+- Item snapshot.
+- Payment information.
+- Status history if implemented.
+- Allowed status transition controls.
+
+Do not show controls for invalid transitions.
+
+### 5.5 Tables, forms, and feedback
+
+Tables:
+- Use clear column headings.
+- Keep row actions predictable.
+- Support horizontal overflow or a deliberate responsive alternative.
+- Provide loading, empty, and error states.
+
+Forms:
+- Always show labels.
+- Show field-level validation messages.
+- Preserve user input after recoverable errors.
+- Disable submit while a request is pending.
+- Show success feedback after server confirmation.
+
+Destructive actions:
+- Require confirmation when data may be lost or a significant state change occurs.
+- Explain the effect in plain language.
+
+---
+
+## 6. Component Inventory
+
+Build reusable components only when they have a clear repeated use case.
+
+### Shared UI
+- Button
+- Input
+- Textarea
+- Select
+- Checkbox
+- Radio group
+- Badge/status label
+- Dialog/confirmation dialog
+- Dropdown menu
+- Tabs
+- Skeleton
+- Empty state
+- Error state
+- Pagination
+- Toast/feedback
+
+### Storefront
+- StoreHeader
+- StoreFooter
+- MobileNavigation
+- ProductCard
+- ProductGrid
+- ProductGallery
+- VariantSelector
+- QuantitySelector
+- PriceDisplay
+- ProductFilters
+- SortControl
+- CartItem
+- OrderSummary
+- AddressCard
+- OrderStatus
+
+### Admin
+- AdminSidebar
+- AdminHeader
+- PageHeader
+- DataTable
+- ProductForm
+- VariantEditor
+- ProductImageManager
+- OrderStatusControl
+- MetricSummary
+
+Use the project's existing component library if one is already installed. Do not install a component library solely to obtain a few primitives without confirmation.
+
+---
+
+## 7. Interaction and State Guidelines
+
+Every data-driven UI should account for:
+- Initial/loading state.
+- Success state.
+- Empty state.
+- Validation state.
+- Recoverable error state.
+- Disabled/pending state.
+
+Rules:
+- Server data is authoritative.
+- Never hardcode production product, order, customer, or dashboard data.
+- Use optimistic updates only where rollback behavior is implemented.
+- Avoid duplicate submissions.
+- Preserve filters and pagination in the URL where useful.
+- Provide clear feedback after mutations.
+- Do not rely on color alone for selected, error, or status states.
+
+---
+
+## 8. Responsive and Accessibility Requirements
+
+- Use semantic landmarks and heading hierarchy.
+- All interactive controls must be keyboard accessible.
+- Show visible focus indicators.
+- Provide labels for form controls.
+- Use descriptive alt text for meaningful product images.
+- Use empty alt text for purely decorative images.
+- Ensure dialogs manage focus correctly.
+- Do not use tiny tap targets on mobile.
+- Ensure tables have a mobile strategy.
+- Respect reduced-motion preferences.
+- Maintain readable contrast and text sizing.
+
+---
+
+## 9. Image and Content Direction
+
+Photography is central to a fashion store.
+
+Guidelines:
+- Use consistent product photography backgrounds where possible.
+- Prefer high-quality, well-lit product images.
+- Use consistent aspect ratios in catalog grids.
+- Product detail gallery may use a larger portrait ratio.
+- Avoid stretching images.
+- Use object-fit behavior intentionally.
+- Keep source images optimized for web delivery.
+- Provide meaningful alt text.
+
+Do not use arbitrary remote image URLs in production content. Product images should use the configured R2 delivery URL and records from the API.
+
+For development placeholders, use clearly identified local placeholder assets or seed records. Do not present placeholders as real products.
+
+---
+
+## 10. Design Quality Checklist
+
+Before considering a screen complete, verify:
+
+- [ ] Screen follows the shared visual direction.
+- [ ] Layout works on mobile, tablet, and desktop.
+- [ ] Typography hierarchy is consistent.
+- [ ] Spacing and alignment are consistent.
+- [ ] Primary and secondary actions are visually distinct.
+- [ ] Forms have labels and validation feedback.
+- [ ] Loading, empty, error, and success states exist.
+- [ ] Keyboard navigation and focus states work.
+- [ ] Product imagery is not distorted.
+- [ ] No fabricated business data or fake social proof is shown.
+- [ ] Components are reused where appropriate without over-abstraction.
+- [ ] The screen follows the product scope in `PRD.md`.

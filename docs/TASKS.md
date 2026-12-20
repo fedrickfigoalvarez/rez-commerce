@@ -1,0 +1,491 @@
+# TASKS — Fashion E-Commerce Platform
+
+> **Status:** Implementation checklist  
+> **Companion document:** `PRD.md` and `DESIGN.md`  
+> **Execution rule:** Work sequentially. Complete and verify a task before starting the next task unless a dependency explicitly allows parallel work.
+
+---
+
+## Agent Working Rules
+
+1. Read `PRD.md`, `DESIGN.md`, and this file before making changes.
+2. Inspect the existing repository before changing its structure or configuration.
+3. Preserve existing working code and conventions where possible.
+4. Use TypeScript strict mode; avoid `any`.
+5. Keep route handlers, validation, business logic, and database access separated.
+6. Use clear names and small functions. Apply DRY, KISS, YAGNI, and single-responsibility principles.
+7. Do not add dependencies, features, or abstractions outside the requested scope without confirmation.
+8. Validate all external input and handle expected errors explicitly.
+9. Never hardcode secrets. Use environment variables and update `.env.example`.
+10. After changes, run available lint, type checks, and relevant tests.
+11. Do not mark a task complete unless its acceptance criteria have been checked.
+12. If a requirement is ambiguous or a destructive change is needed, stop and ask before proceeding.
+13. Do not implement future phases just because their folders or names are visible.
+14. Report files changed, commands run, results, and known limitations after each task.
+
+## Phase 0 — Repository Inspection and Project Setup
+
+### Task 0.1 — Inspect existing repository
+- [ ] Inspect package manager, scripts, Next.js version, TypeScript configuration, Tailwind setup, and current folder structure.
+- [ ] Identify existing components and conventions.
+- [ ] Check whether the repository already contains agent instructions or design rules.
+- [ ] Report conflicts between the existing project and the PRD before making structural changes.
+
+**Acceptance criteria**
+- Existing structure and setup are documented.
+- No unnecessary files or dependencies are added.
+- Any compatibility concern is reported.
+
+### Task 0.2 — Configure application foundation
+- [ ] Configure TypeScript strictness if not already enabled.
+- [ ] Confirm Tailwind works.
+- [ ] Configure path aliases if appropriate.
+- [ ] Add baseline scripts for lint, typecheck, and test where needed.
+- [ ] Create `.env.example` with placeholders only.
+- [ ] Verify the application runs.
+
+**Acceptance criteria**
+- Development server starts.
+- Lint and typecheck scripts work.
+- No real credentials are committed.
+
+## Phase 1 — Database and Authentication
+
+### Task 1.1 — Configure Supabase PostgreSQL and Drizzle
+- [ ] Verify current compatibility between Next.js, Drizzle, and the chosen PostgreSQL driver.
+- [ ] Configure database connection.
+- [ ] Configure Drizzle schema and migrations.
+- [ ] Add a safe migration workflow.
+- [ ] Add a basic database connectivity check suitable for local development.
+
+**Acceptance criteria**
+- Application can connect to the intended Supabase PostgreSQL database.
+- A test migration can be generated and applied.
+- Database credentials remain server-only.
+
+### Task 1.2 — Integrate Better Auth
+- [ ] Follow the current Better Auth Next.js integration.
+- [ ] Configure the database adapter/schema.
+- [ ] Configure required auth tables and migrations.
+- [ ] Configure session handling and environment variables.
+- [ ] Implement sign-up, sign-in, and sign-out UI.
+- [ ] Add useful loading, validation, and error states.
+
+**Acceptance criteria**
+- Customer can register, sign in, and sign out.
+- Session persists according to the configured session behavior.
+- Invalid credentials and validation failures show safe messages.
+- No authentication secret is exposed to the client.
+
+### Task 1.3 — Add role-based authorization
+- [ ] Add `customer` and `admin` roles using a server-controlled user field.
+- [ ] Define a safe admin provisioning process for development.
+- [ ] Add reusable server-side session and role guards.
+- [ ] Protect customer and admin routes.
+- [ ] Ensure public registration cannot assign admin role.
+
+**Acceptance criteria**
+- Guest cannot access protected routes or APIs.
+- Customer cannot access admin APIs.
+- Customer cannot change their own role through public endpoints.
+- Admin role is verified on the server.
+
+## Phase 2 — API Foundation
+
+### Task 2.1 — Define REST API conventions
+- [ ] Establish `/api/v1` route convention.
+- [ ] Define standard success response.
+- [ ] Define standard error response and error codes.
+- [ ] Define validation and error-handling strategy.
+- [ ] Define pagination and filtering conventions.
+- [ ] Document authentication and authorization expectations.
+
+**Acceptance criteria**
+- Conventions are documented and used by the first endpoint.
+- Validation errors and unexpected errors are distinguishable.
+- Internal stack traces and database details are not returned.
+
+### Task 2.2 — Add shared validation and API utilities
+- [ ] Add Zod schemas for common parameters and pagination.
+- [ ] Add small response helpers if they reduce duplication.
+- [ ] Add consistent error mapping.
+- [ ] Avoid generic abstractions that do not have multiple real use cases.
+
+**Acceptance criteria**
+- Invalid input is rejected at the API boundary.
+- Response shape is consistent.
+- Utility functions are typed and tested.
+
+## Phase 3 — Catalog and Product Management
+
+### Task 3.1 — Create category data model and API
+- [ ] Create category schema and migration.
+- [ ] Add public category listing.
+- [ ] Add admin create/update/archive operations as required.
+- [ ] Add validation and authorization.
+
+**Acceptance criteria**
+- Public users can list active categories.
+- Only admins can mutate categories.
+- Duplicate slugs are handled safely.
+
+### Task 3.2 — Create product and variant data model
+- [ ] Create product schema.
+- [ ] Create product variant schema.
+- [ ] Add foreign keys, indexes, unique SKU constraint, and timestamps.
+- [ ] Define product and variant status behavior.
+- [ ] Add seed data for development if useful.
+
+**Acceptance criteria**
+- Product can have multiple variants.
+- Stock is stored per variant.
+- Duplicate SKU and invalid price/stock values are rejected.
+
+### Task 3.3 — Implement product REST API
+- [ ] Implement public product listing.
+- [ ] Add pagination, search, category filter, price filter, size/color filter, and sorting.
+- [ ] Implement product detail endpoint.
+- [ ] Implement admin create/update/archive endpoints.
+- [ ] Validate all query parameters and request bodies.
+
+**Acceptance criteria**
+- Public API only returns active/published products.
+- Admin mutations require admin authorization.
+- Filters and sorting work together.
+- Product details include available variants and images.
+- API tests cover validation and authorization.
+
+### Task 3.4 — Build admin catalog UI
+- [ ] Build product listing and empty/loading/error states.
+- [ ] Build create/edit product form.
+- [ ] Build category management UI.
+- [ ] Build variant management UI.
+- [ ] Add confirmation for destructive or archival actions.
+
+**Acceptance criteria**
+- Admin can manage products, categories, and variants through the UI.
+- Form validation is understandable.
+- UI does not replace server-side validation.
+
+## Phase 4 — Cloudflare R2 Storage
+
+### Task 4.1 — Configure R2 client
+- [ ] Verify current S3-compatible SDK setup.
+- [ ] Configure server-only R2 client.
+- [ ] Add required environment variables to `.env.example`.
+- [ ] Configure public/custom image delivery base URL.
+- [ ] Add a small storage service with focused responsibilities.
+
+**Acceptance criteria**
+- Server can communicate with the configured R2 bucket.
+- Secrets are not exposed in client bundles.
+- Missing configuration produces a clear server-side error.
+
+### Task 4.2 — Implement secure upload flow
+- [ ] Add admin-only presigned upload endpoint.
+- [ ] Validate MIME type, file size, and generated object key.
+- [ ] Add upload confirmation endpoint.
+- [ ] Persist image metadata in PostgreSQL.
+- [ ] Support primary image and sort order.
+- [ ] Handle failed/abandoned uploads and image removal.
+
+**Acceptance criteria**
+- Only admins can request upload URLs.
+- Browser uploads directly to R2 using a short-lived URL.
+- Database stores metadata/object key, not image binary.
+- Invalid files and unauthorized requests are rejected.
+- Product images render using the configured delivery URL.
+
+### Task 4.3 — Integrate image management UI
+- [ ] Add image selection and upload progress.
+- [ ] Show preview after upload.
+- [ ] Support multiple images and primary image selection.
+- [ ] Support removal with confirmation.
+- [ ] Show useful upload failure messages.
+
+**Acceptance criteria**
+- Admin can upload and manage product images.
+- Upload failures do not create misleading saved image records.
+
+## Phase 5 — Storefront
+
+### Task 5.1 — Build storefront shell
+- [ ] Implement responsive header and navigation.
+- [ ] Implement footer.
+- [ ] Implement mobile navigation.
+- [ ] Add consistent loading, error, and empty states.
+
+**Acceptance criteria**
+- Shared storefront shell works on mobile, tablet, and desktop.
+- Navigation is keyboard accessible.
+
+### Task 5.2 — Build homepage
+- [ ] Add hero/editorial section.
+- [ ] Add category navigation.
+- [ ] Add featured and latest products.
+- [ ] Add product card component.
+- [ ] Fetch product content from REST API.
+
+**Acceptance criteria**
+- No production catalog content is hardcoded.
+- Product cards link to valid product detail pages.
+- Layout follows `DESIGN.md`.
+
+### Task 5.3 — Build catalog page
+- [ ] Add product grid.
+- [ ] Add search.
+- [ ] Add category, price, size, and color filters where available.
+- [ ] Add sorting and pagination.
+- [ ] Keep filter state reflected in URL query parameters where practical.
+
+**Acceptance criteria**
+- Search, filters, sorting, and pagination work.
+- Empty and error states are present.
+- Filtered results come from the API.
+
+### Task 5.4 — Build product detail page
+- [ ] Add product image gallery.
+- [ ] Add size and color selectors.
+- [ ] Show selected variant availability.
+- [ ] Show price and product details.
+- [ ] Add quantity control and add-to-cart action.
+
+**Acceptance criteria**
+- Unavailable variants cannot be added to cart.
+- Selected variant is explicit.
+- Server revalidates stock when adding to cart.
+
+## Phase 6 — Cart and Customer Account
+
+### Task 6.1 — Create cart data model and API
+- [ ] Create cart and cart item schema.
+- [ ] Implement get current cart.
+- [ ] Implement add/update/remove item.
+- [ ] Validate ownership, variant status, quantity, and stock.
+- [ ] Return trusted item prices and totals.
+
+**Acceptance criteria**
+- Cart is private to the signed-in customer.
+- Cart items refer to variants.
+- Client-supplied prices are ignored.
+- Quantity cannot exceed available stock.
+
+### Task 6.2 — Build cart UI
+- [ ] Build cart page and item rows.
+- [ ] Add quantity update and remove actions.
+- [ ] Add subtotal summary.
+- [ ] Add empty, loading, and error states.
+
+**Acceptance criteria**
+- Cart UI reflects API state.
+- Price and subtotal are based on server response.
+- Customer can proceed to checkout.
+
+### Task 6.3 — Build profile and address management
+- [ ] Add customer profile page.
+- [ ] Create address schema and API.
+- [ ] Add address CRUD UI.
+- [ ] Add default address behavior.
+- [ ] Enforce ownership on every address operation.
+
+**Acceptance criteria**
+- Customer can manage their own addresses.
+- Customer cannot read or mutate another user's address.
+- Only one default address exists per customer.
+
+### Task 6.4 — Wishlist (P1)
+- [ ] Create wishlist data model and API.
+- [ ] Add and remove product actions.
+- [ ] Build wishlist page.
+
+**Acceptance criteria**
+- Duplicate entries are prevented.
+- Wishlist is private to its owner.
+
+## Phase 7 — Checkout, Orders, and Simulated Payment
+
+### Task 7.1 — Create order and payment data model
+- [ ] Create orders schema.
+- [ ] Create immutable order item snapshot schema.
+- [ ] Create payment schema.
+- [ ] Add status constraints and indexes.
+- [ ] Document allowed state transitions.
+
+**Acceptance criteria**
+- Payment status and order status are separate.
+- Order item snapshots preserve purchase-time information.
+- Schema supports the defined lifecycle.
+
+### Task 7.2 — Implement transactional checkout
+- [ ] Validate customer and selected address.
+- [ ] Read cart items and current product/variant data.
+- [ ] Recalculate all prices and totals on the server.
+- [ ] Validate stock.
+- [ ] Create order and order item snapshots in a database transaction.
+- [ ] Deduct stock atomically.
+- [ ] Create pending payment record.
+- [ ] Clear purchased cart items only after successful transaction.
+- [ ] Add duplicate-submission protection.
+
+**Acceptance criteria**
+- Checkout cannot trust client totals.
+- Insufficient stock prevents order creation.
+- Partial orders are never created.
+- Stock deduction and order creation are atomic.
+- Concurrent checkout cannot oversell stock.
+
+### Task 7.3 — Implement payment simulation
+- [ ] Build payment simulation endpoint.
+- [ ] Support explicit success and failure outcomes.
+- [ ] Enforce customer ownership.
+- [ ] Reject invalid/repeated transitions.
+- [ ] Implement guarded stock restoration on failed/cancelled orders.
+- [ ] Make stock restoration idempotent.
+
+**Acceptance criteria**
+- No real payment credentials are collected.
+- Payment state changes only on the server.
+- Repeated requests cannot double-restock inventory.
+- Payment and order statuses remain consistent.
+
+### Task 7.4 — Build checkout and payment UI
+- [ ] Build address selection.
+- [ ] Build order summary.
+- [ ] Display flat-rate simulated shipping.
+- [ ] Build order confirmation page.
+- [ ] Build clearly labeled simulated payment screen.
+- [ ] Show success and failure states.
+
+**Acceptance criteria**
+- Customer can complete both simulated outcomes.
+- UI displays server-calculated totals.
+- Failure state explains what happened and what the customer can do next.
+
+### Task 7.5 — Build customer order pages
+- [ ] Build order history.
+- [ ] Build order detail.
+- [ ] Display payment and fulfillment statuses separately.
+- [ ] Enforce ownership through the API.
+
+**Acceptance criteria**
+- Customer sees only their own orders.
+- Order item snapshots display historical purchase data.
+
+## Phase 8 — Admin Orders and Dashboard
+
+### Task 8.1 — Implement admin order APIs
+- [ ] List and filter all orders.
+- [ ] View order details.
+- [ ] Implement allowed fulfillment status transitions.
+- [ ] Add pagination and search.
+
+**Acceptance criteria**
+- Admin-only access is enforced server-side.
+- Invalid status transitions are rejected.
+- Customer-facing order access remains isolated.
+
+### Task 8.2 — Build admin order management UI
+- [ ] Build order table.
+- [ ] Build order detail view.
+- [ ] Add status update controls.
+- [ ] Add filters and search.
+- [ ] Add loading, empty, error, and confirmation states.
+
+**Acceptance criteria**
+- Admin can process eligible orders.
+- UI reflects the server's authoritative status.
+
+### Task 8.3 — Build admin dashboard summary
+- [ ] Add order count.
+- [ ] Add revenue from paid orders.
+- [ ] Add product count.
+- [ ] Add recent orders.
+- [ ] Add low-stock variants.
+- [ ] Add basic date filtering if practical.
+
+**Acceptance criteria**
+- Metrics are calculated from database records.
+- Revenue excludes unpaid/failed payments.
+- Dashboard does not display fabricated metrics.
+
+## Phase 9 — Reviews and Product Discovery (P1)
+
+### Task 9.1 — Implement reviews
+- [ ] Create review schema and API.
+- [ ] Enforce delivered-purchase eligibility.
+- [ ] Validate rating and content.
+- [ ] Prevent duplicate reviews according to the chosen policy.
+- [ ] Add moderation capability for admins.
+
+**Acceptance criteria**
+- Only eligible customers can submit reviews.
+- Ratings are within 1–5.
+- Invalid and duplicate submissions are rejected.
+
+### Task 9.2 — Integrate reviews and discovery sections
+- [ ] Display product ratings and reviews.
+- [ ] Add featured/latest/best-selling sections based on real data.
+- [ ] Add empty states when data is unavailable.
+
+**Acceptance criteria**
+- Displayed ratings are derived from persisted reviews.
+- Discovery sections do not use fabricated data.
+
+## Phase 10 — Quality, Documentation, and Release Readiness
+
+### Task 10.1 — Automated testing
+- [ ] Unit-test business rules and validation.
+- [ ] Integration-test core API routes.
+- [ ] Test authentication and role authorization.
+- [ ] Test ownership isolation.
+- [ ] Test checkout transactions and concurrent stock behavior.
+- [ ] Test payment transitions and idempotent restocking.
+- [ ] Add end-to-end tests for critical shopping flows where practical.
+
+**Acceptance criteria**
+- Critical business rules have automated coverage.
+- Tests run using documented commands.
+- No known critical authorization or checkout regression remains.
+
+### Task 10.2 — API documentation
+- [ ] Document application REST endpoints.
+- [ ] Add request and response examples.
+- [ ] Document auth requirements and error codes.
+- [ ] Keep OpenAPI specification aligned with implementation.
+
+**Acceptance criteria**
+- A developer can understand and test the API without reading every route handler.
+
+### Task 10.3 — Final quality checks
+- [ ] Run lint.
+- [ ] Run TypeScript typecheck.
+- [ ] Run automated tests.
+- [ ] Verify production build.
+- [ ] Check responsive behavior and accessibility basics.
+- [ ] Review environment variable documentation.
+- [ ] Review secrets and authorization boundaries.
+- [ ] Document setup, migrations, seed data, and deployment notes.
+
+**Acceptance criteria**
+- All available quality checks pass, or remaining failures are clearly documented.
+- Project setup instructions work from a clean checkout.
+- No secrets are committed.
+
+---
+
+## Definition of Done
+
+A task can be marked complete only when:
+- Its requested behavior is implemented.
+- Relevant validation and error handling exist.
+- Authorization and ownership rules are enforced where applicable.
+- Relevant tests pass.
+- Lint and type checks pass where available.
+- The implementation follows `PRD.md` and `DESIGN.md`.
+- The agent reports changed files, checks performed, and remaining limitations.
+
+## Suggested Agent Prompt
+
+Use one task at a time:
+
+> Read `PRD.md`, `DESIGN.md`, and `TASKS.md`. Inspect the existing repository and identify the next unchecked task in order. Implement only that task. Do not start later tasks or add unrequested features. Follow the project's existing conventions and the documented architecture. Run relevant lint, type checks, and tests. Update the task checkbox only after verifying its acceptance criteria. At the end, summarize changed files, commands run, results, and any blockers. If a decision is ambiguous or a destructive change is required, stop and ask before proceeding.
