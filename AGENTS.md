@@ -99,7 +99,7 @@ These rules apply to all AI agents and contributors working in this repository.
 
 ## 6. Database and Business Logic
 
-- Use Supabase PostgreSQL through the project's configured Drizzle setup.
+- Use Supabase PostgreSQL through the project's configured Prisma setup.
 - Make schema changes through migrations; do not rely on undocumented manual database edits.
 - Define appropriate foreign keys, unique constraints, indexes, and delete behavior.
 - Use safe numeric/database types for monetary values. Do not use floating-point arithmetic for currency.
@@ -171,7 +171,7 @@ After implementing a task:
 - Prefer existing dependencies and platform capabilities.
 - Before adding a dependency, explain why it is needed and check whether the current stack already provides the capability.
 - Do not upgrade or replace major dependencies without explicit approval.
-- Follow official documentation for the installed versions of Next.js, Better Auth, Drizzle, Zod, and the R2 SDK.
+- Follow official documentation for the installed versions of Next.js, Better Auth, Prisma, Zod, and the R2 SDK.
 - Update `.env.example` when new environment variables are introduced; use placeholders only.
 - Keep configuration minimal and avoid duplicate sources of truth.
 
