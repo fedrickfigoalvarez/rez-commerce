@@ -26,10 +26,10 @@
 ## Phase 0 — Repository Inspection and Project Setup
 
 ### Task 0.1 — Inspect existing repository
-- [ ] Inspect package manager, scripts, Next.js version, TypeScript configuration, Tailwind setup, and current folder structure.
-- [ ] Identify existing components and conventions.
-- [ ] Check whether the repository already contains agent instructions or design rules.
-- [ ] Report conflicts between the existing project and the PRD before making structural changes.
+- [x] Inspect package manager, scripts, Next.js version, TypeScript configuration, Tailwind setup, and current folder structure.
+- [x] Identify existing components and conventions.
+- [x] Check whether the repository already contains agent instructions or design rules.
+- [x] Report conflicts between the existing project and the PRD before making structural changes.
 
 **Acceptance criteria**
 - Existing structure and setup are documented.
@@ -37,12 +37,12 @@
 - Any compatibility concern is reported.
 
 ### Task 0.2 — Configure application foundation
-- [ ] Configure TypeScript strictness if not already enabled.
-- [ ] Confirm Tailwind works.
-- [ ] Configure path aliases if appropriate.
-- [ ] Add baseline scripts for lint, typecheck, and test where needed.
-- [ ] Create `.env.example` with placeholders only.
-- [ ] Verify the application runs.
+- [x] Configure TypeScript strictness if not already enabled.
+- [x] Confirm Tailwind works.
+- [x] Configure path aliases if appropriate.
+- [x] Add baseline scripts for lint, typecheck, and test where needed.
+- [x] Create `.env.example` with placeholders only.
+- [x] Verify the application runs.
 
 **Acceptance criteria**
 - Development server starts.
@@ -51,10 +51,10 @@
 
 ## Phase 1 — Database and Authentication
 
-### Task 1.1 — Configure Supabase PostgreSQL and Drizzle
-- [ ] Verify current compatibility between Next.js, Drizzle, and the chosen PostgreSQL driver.
+### Task 1.1 — Configure Supabase PostgreSQL and Prisma
+- [ ] Verify current compatibility between Next.js, Prisma, and the chosen PostgreSQL connection setup.
 - [ ] Configure database connection.
-- [ ] Configure Drizzle schema and migrations.
+- [ ] Configure Prisma schema and migrations.
 - [ ] Add a safe migration workflow.
 - [ ] Add a basic database connectivity check suitable for local development.
 

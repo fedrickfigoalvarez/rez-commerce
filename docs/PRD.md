@@ -540,7 +540,7 @@ Use UUIDs or another consistent identifier strategy. Add foreign keys, unique co
 | Styling | Tailwind CSS |
 | Authentication | Better Auth |
 | Database | Supabase PostgreSQL |
-| ORM | Drizzle ORM (proposed baseline) |
+| ORM | Prisma ORM |
 | Validation | Zod |
 | Object storage | Cloudflare R2 |
 | API | Next.js Route Handlers |
@@ -649,7 +649,7 @@ The following are initial defaults to confirm during implementation:
 - Shipping uses a configurable flat-rate simulation.
 - Product variants use size and color attributes.
 - Product image delivery uses a configured R2 public/custom domain.
-- Drizzle ORM is the proposed database access layer.
+- Prisma ORM is the database access layer.
 - Payment is simulation only.
 - No real courier or payment provider is connected.
 
