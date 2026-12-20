@@ -37,9 +37,11 @@ Do not invent a final store name or logo. Use a temporary text wordmark until th
 
 ### 2.2 Color palette
 
-Use a warm neutral base with dark ink text and a restrained accent.
+Use a warm neutral base with dark ink text and a restrained accent. Light and dark themes use the same semantic tokens, with dark values derived from the same palette; the light values remain unchanged.
 
-| Token | Suggested value | Usage |
+Light theme:
+
+| Token | Value | Usage |
 |---|---|---|
 | `background` | `#FAF9F6` | Main page background |
 | `surface` | `#FFFFFF` | Cards, menus, forms |
@@ -52,12 +54,28 @@ Use a warm neutral base with dark ink text and a restrained accent.
 | `warning` | `#A66A20` | Warning feedback |
 | `danger` | `#B33A32` | Error/destructive feedback |
 
+Dark theme:
+
+| Token | Value |
+|---|---|
+| `background` | `#161513` |
+| `surface` | `#1F1E1B` |
+| `foreground` | `#F3F1EC` |
+| `muted` | `#A9A49C` |
+| `border` | `#35322D` |
+| `accent` | `#B08A6B` |
+| `accent-foreground` | `#1A130E` |
+| `success` | `#73C79D` |
+| `warning` | `#E5AE65` |
+| `danger` | `#F08A80` |
+
 Guidelines:
 - Keep most screens neutral.
 - Use accent color sparingly for primary actions and selected states.
 - Do not use color alone to communicate status.
 - Verify text and control contrast.
-- Support dark mode only if explicitly included in the implementation scope; the initial release may use the light theme.
+- Use semantic tokens (`background`, `surface`, `foreground`, `muted`, `border`, `accent`, status tokens) instead of hardcoded palette colors so both themes work.
+- Follow system color preference by default; a user-selected theme is stored and applied through the `.dark` class on `<html>`.
 
 ### 2.3 Typography
 
