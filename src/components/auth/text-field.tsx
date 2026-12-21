@@ -21,7 +21,7 @@ export function TextField({
     <div>
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-[#242321]"
+        className="block text-sm font-medium text-foreground"
       >
         {label}
       </label>
@@ -29,15 +29,15 @@ export function TextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={descriptionId}
-        className={`mt-1.5 min-h-11 w-full rounded-sm border border-[#E8E5DF] bg-white px-3 py-2.5 text-sm text-[#242321] outline-none transition placeholder:text-[#77736D] focus:border-[#8A6A4F] focus:ring-2 focus:ring-[#8A6A4F]/20 disabled:cursor-not-allowed disabled:bg-[#FAF9F6] disabled:text-[#77736D] aria-invalid:border-[#B33A32] ${className ?? ""}`}
+        className={`mt-1.5 min-h-11 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-background disabled:text-muted aria-invalid:border-danger ${className ?? ""}`}
         {...inputProps}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-[#B33A32]">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-[#77736D]">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
           {hint}
         </p>
       ) : null}

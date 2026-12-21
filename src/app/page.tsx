@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getServerSession } from "@/lib/auth/session";
 
 async function AuthStatus() {
@@ -9,10 +10,10 @@ async function AuthStatus() {
   if (session) {
     return (
       <div className="flex flex-col items-center gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
           Signed in as {session.user.name}
         </h1>
-        <p className="text-sm text-[#77736D]">{session.user.email}</p>
+        <p className="text-sm text-muted">{session.user.email}</p>
         <SignOutButton />
       </div>
     );
@@ -20,22 +21,22 @@ async function AuthStatus() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <h1 className="max-w-md text-2xl font-semibold tracking-tight">
+      <h1 className="font-display max-w-md text-3xl font-semibold tracking-tight text-foreground">
         Shop the collection
       </h1>
-      <p className="text-sm text-[#77736D]">
+      <p className="text-sm text-muted">
         Sign in or create an account to continue.
       </p>
       <nav className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/sign-in"
-          className="inline-flex min-h-11 items-center rounded-sm bg-[#8A6A4F] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#75573F] outline-none focus-visible:ring-2 focus-visible:ring-[#8A6A4F] focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 items-center rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Sign in
         </Link>
         <Link
           href="/sign-up"
-          className="inline-flex min-h-11 items-center rounded-sm border border-[#E8E5DF] bg-white px-5 py-2.5 text-sm font-medium text-[#242321] transition hover:border-[#8A6A4F] outline-none focus-visible:ring-2 focus-visible:ring-[#8A6A4F] focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Create account
         </Link>
@@ -46,13 +47,16 @@ async function AuthStatus() {
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 bg-[#FAF9F6] px-6 py-16 text-center text-[#242321]">
-      <p className="text-sm font-semibold uppercase tracking-[0.24em]">
+    <main className="relative flex flex-1 flex-col items-center justify-center gap-8 bg-background px-6 py-16 text-center text-foreground">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
+      <p className="font-display text-xl uppercase tracking-[0.24em] text-foreground">
         Rez Commerce
       </p>
       <Suspense
         fallback={
-          <p className="text-sm text-[#77736D]" role="status">
+          <p className="text-sm text-muted" role="status">
             Loading account...
           </p>
         }

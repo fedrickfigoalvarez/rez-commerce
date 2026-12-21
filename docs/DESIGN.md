@@ -37,9 +37,11 @@ Do not invent a final store name or logo. Use a temporary text wordmark until th
 
 ### 2.2 Color palette
 
-Use a warm neutral base with dark ink text and a restrained accent.
+Use a warm neutral base with dark ink text and a restrained accent. Light and dark themes use the same semantic tokens, with dark values derived from the same palette; the light values remain unchanged.
 
-| Token | Suggested value | Usage |
+Light theme:
+
+| Token | Value | Usage |
 |---|---|---|
 | `background` | `#FAF9F6` | Main page background |
 | `surface` | `#FFFFFF` | Cards, menus, forms |
@@ -52,28 +54,49 @@ Use a warm neutral base with dark ink text and a restrained accent.
 | `warning` | `#A66A20` | Warning feedback |
 | `danger` | `#B33A32` | Error/destructive feedback |
 
+Dark theme:
+
+| Token | Value |
+|---|---|
+| `background` | `#161513` |
+| `surface` | `#1F1E1B` |
+| `foreground` | `#F3F1EC` |
+| `muted` | `#A9A49C` |
+| `border` | `#35322D` |
+| `accent` | `#B08A6B` |
+| `accent-foreground` | `#1A130E` |
+| `success` | `#73C79D` |
+| `warning` | `#E5AE65` |
+| `danger` | `#F08A80` |
+
 Guidelines:
 - Keep most screens neutral.
 - Use accent color sparingly for primary actions and selected states.
 - Do not use color alone to communicate status.
 - Verify text and control contrast.
-- Support dark mode only if explicitly included in the implementation scope; the initial release may use the light theme.
+- Use semantic tokens (`background`, `surface`, `foreground`, `muted`, `border`, `accent`, status tokens) instead of hardcoded palette colors so both themes work.
+- Follow system color preference by default; a user-selected theme is stored and applied through the `.dark` class on `<html>`.
 
 ### 2.3 Typography
 
-Suggested pairing:
-- Headings and editorial moments: a refined serif such as `DM Serif Display` or a similar licensed/available web font.
-- UI, body, labels, and data: a clean sans-serif such as `Inter` or the system sans-serif stack.
+Use two web fonts loaded through `next/font/google` in the root layout:
+- UI, body, navigation, buttons, forms, prices, product names, and metadata: **Plus Jakarta Sans** (`font-sans`; default body font).
+- Display and editorial moments: **Playfair Display** (`font-display`).
 
-Do not add a font dependency without checking the project's existing setup and performance requirements.
+Usage rules:
+- Use Playfair Display selectively for hero headings, primary storefront page headings, collection titles, and editorial moments.
+- Do not use Playfair Display for long body copy, labels, buttons, forms, prices, or small UI controls.
+- Use Plus Jakarta Sans for all remaining UI, including admin tables and operational screens.
+- Do not add additional font families without a strong reason.
+- Prioritize readability and keep type sizes and weights consistent.
 
 Typography hierarchy:
-- Display heading: large, editorial, short.
-- Page heading: clear and compact.
-- Section heading: medium weight.
-- Product name: readable, not oversized.
-- Price: visually prominent.
-- Metadata: smaller and muted, but still legible.
+- Display heading: large, editorial, short — Playfair Display.
+- Page heading: clear and compact — Playfair Display on storefront pages; Plus Jakarta Sans in admin screens.
+- Section heading: medium weight — Plus Jakarta Sans.
+- Product name: Plus Jakarta Sans, readable, not oversized.
+- Price: Plus Jakarta Sans, visually prominent.
+- Metadata: Plus Jakarta Sans, smaller and muted, but still legible.
 
 Avoid using too many font sizes or weights.
 

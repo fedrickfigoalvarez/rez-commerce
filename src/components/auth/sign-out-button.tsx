@@ -41,12 +41,12 @@ export function SignOutButton() {
         onClick={handleSignOut}
         disabled={isPending}
         aria-busy={isPending}
-        className="min-h-11 rounded-sm border border-[#E8E5DF] bg-white px-4 py-2.5 text-sm font-medium text-[#242321] transition hover:border-[#8A6A4F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6A4F] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-11 rounded-sm border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "Signing out..." : "Sign out"}
       </button>
       {error ? (
-        <p role="alert" className="text-sm text-[#B33A32]">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}

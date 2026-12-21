@@ -1,13 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="flex flex-1 items-center justify-center bg-[#FAF9F6] px-4 py-12 text-[#242321]">
+    <main className="relative flex flex-1 items-center justify-center bg-background px-4 py-12 text-foreground">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md">
         <Link
           href="/"
-          className="mb-8 block text-center text-sm font-semibold uppercase tracking-[0.24em] text-[#242321] outline-none focus-visible:ring-2 focus-visible:ring-[#8A6A4F] focus-visible:ring-offset-4"
+          className="font-display mb-8 block text-center text-2xl uppercase tracking-[0.24em] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
           Rez Commerce
         </Link>
