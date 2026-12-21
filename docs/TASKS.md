@@ -106,10 +106,10 @@
 - Internal stack traces and database details are not returned.
 
 ### Task 2.2 — Add shared validation and API utilities
-- [ ] Add Zod schemas for common parameters and pagination.
-- [ ] Add small response helpers if they reduce duplication.
-- [ ] Add consistent error mapping.
-- [ ] Avoid generic abstractions that do not have multiple real use cases.
+- [x] Add Zod schemas for common parameters and pagination.
+- [x] Add small response helpers if they reduce duplication.
+- [x] Add consistent error mapping.
+- [x] Avoid generic abstractions that do not have multiple real use cases.
 
 **Acceptance criteria**
 - Invalid input is rejected at the API boundary.
