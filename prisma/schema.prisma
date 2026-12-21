@@ -19,6 +19,8 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
+  role String @default("customer")
+
   @@unique([email])
   @@map("user")
 }

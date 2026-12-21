@@ -78,11 +78,11 @@
 - No authentication secret is exposed to the client.
 
 ### Task 1.3 — Add role-based authorization
-- [ ] Add `customer` and `admin` roles using a server-controlled user field.
-- [ ] Define a safe admin provisioning process for development.
-- [ ] Add reusable server-side session and role guards.
-- [ ] Protect customer and admin routes.
-- [ ] Ensure public registration cannot assign admin role.
+- [x] Add `customer` and `admin` roles using a server-controlled user field.
+- [x] Define a safe admin provisioning process for development.
+- [x] Add reusable server-side session and role guards.
+- [x] Protect customer and admin routes.
+- [x] Ensure public registration cannot assign admin role.
 
 **Acceptance criteria**
 - Guest cannot access protected routes or APIs.
