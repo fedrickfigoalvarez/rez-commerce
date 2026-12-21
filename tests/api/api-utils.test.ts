@@ -166,6 +166,28 @@ describe("ApiError mapping", () => {
     expect(toApiError(error)).toBe(error);
   });
 
+  test("maps AuthGuardError to safe authentication errors", () => {
+    const unauthenticated = Object.assign(new Error("Authentication is required."), {
+      name: "AuthGuardError",
+      code: "UNAUTHENTICATED",
+    });
+    const forbidden = Object.assign(new Error("Admin access is required."), {
+      name: "AuthGuardError",
+      code: "FORBIDDEN",
+    });
+
+    expect(toApiError(unauthenticated)).toMatchObject({
+      code: "UNAUTHENTICATED",
+      status: 401,
+      message: "Authentication is required.",
+    });
+    expect(toApiError(forbidden)).toMatchObject({
+      code: "FORBIDDEN",
+      status: 403,
+      message: "Admin access is required.",
+    });
+  });
+
   test("maps unknown errors to a safe internal error", () => {
     const mapped = toApiError(
       new Error('relation "products" does not exist: secret SQL'),

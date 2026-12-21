@@ -65,5 +65,25 @@ export function toApiError(error: unknown): ApiError {
     return error;
   }
 
+  if (isAuthGuardError(error)) {
+    return new ApiError(error.code, error.message);
+  }
+
   return new ApiError("INTERNAL_ERROR", "Something went wrong. Please try again.");
+}
+
+type AuthGuardErrorLike = {
+  name: "AuthGuardError";
+  code: "UNAUTHENTICATED" | "FORBIDDEN";
+  message: string;
+};
+
+function isAuthGuardError(error: unknown): error is AuthGuardErrorLike {
+  if (!(error instanceof Error) || error.name !== "AuthGuardError") {
+    return false;
+  }
+
+  const code = (error as { code?: unknown }).code;
+
+  return code === "UNAUTHENTICATED" || code === "FORBIDDEN";
 }
