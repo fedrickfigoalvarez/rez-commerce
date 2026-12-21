@@ -61,19 +61,24 @@ Guidelines:
 
 ### 2.3 Typography
 
-Suggested pairing:
-- Headings and editorial moments: a refined serif such as `DM Serif Display` or a similar licensed/available web font.
-- UI, body, labels, and data: a clean sans-serif such as `Inter` or the system sans-serif stack.
+Use two web fonts loaded through `next/font/google` in the root layout:
+- UI, body, navigation, buttons, forms, prices, product names, and metadata: **Plus Jakarta Sans** (`font-sans`; default body font).
+- Display and editorial moments: **Playfair Display** (`font-display`).
 
-Do not add a font dependency without checking the project's existing setup and performance requirements.
+Usage rules:
+- Use Playfair Display selectively for hero headings, primary storefront page headings, collection titles, and editorial moments.
+- Do not use Playfair Display for long body copy, labels, buttons, forms, prices, or small UI controls.
+- Use Plus Jakarta Sans for all remaining UI, including admin tables and operational screens.
+- Do not add additional font families without a strong reason.
+- Prioritize readability and keep type sizes and weights consistent.
 
 Typography hierarchy:
-- Display heading: large, editorial, short.
-- Page heading: clear and compact.
-- Section heading: medium weight.
-- Product name: readable, not oversized.
-- Price: visually prominent.
-- Metadata: smaller and muted, but still legible.
+- Display heading: large, editorial, short — Playfair Display.
+- Page heading: clear and compact — Playfair Display on storefront pages; Plus Jakarta Sans in admin screens.
+- Section heading: medium weight — Plus Jakarta Sans.
+- Product name: Plus Jakarta Sans, readable, not oversized.
+- Price: Plus Jakarta Sans, visually prominent.
+- Metadata: Plus Jakarta Sans, smaller and muted, but still legible.
 
 Avoid using too many font sizes or weights.
 

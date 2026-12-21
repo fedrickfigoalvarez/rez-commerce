@@ -52,11 +52,11 @@
 ## Phase 1 — Database and Authentication
 
 ### Task 1.1 — Configure Supabase PostgreSQL and Prisma
-- [ ] Verify current compatibility between Next.js, Prisma, and the chosen PostgreSQL connection setup.
-- [ ] Configure database connection.
-- [ ] Configure Prisma schema and migrations.
-- [ ] Add a safe migration workflow.
-- [ ] Add a basic database connectivity check suitable for local development.
+- [x] Verify current compatibility between Next.js, Prisma, and the chosen PostgreSQL connection setup.
+- [x] Configure database connection.
+- [x] Configure Prisma schema and migrations.
+- [x] Add a safe migration workflow.
+- [x] Add a basic database connectivity check suitable for local development.
 
 **Acceptance criteria**
 - Application can connect to the intended Supabase PostgreSQL database.
