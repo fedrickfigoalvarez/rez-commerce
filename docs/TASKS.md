@@ -1,7 +1,7 @@
 # TASKS — Fashion E-Commerce Platform
 
 > **Status:** Implementation checklist  
-> **Companion document:** `PRD.md` and `DESIGN.md`  
+> **Companion documents:** `PRD.md`, `DESIGN.md`, and `API.md`  
 > **Execution rule:** Work sequentially. Complete and verify a task before starting the next task unless a dependency explicitly allows parallel work.
 
 ---
@@ -93,12 +93,12 @@
 ## Phase 2 — API Foundation
 
 ### Task 2.1 — Define REST API conventions
-- [ ] Establish `/api/v1` route convention.
-- [ ] Define standard success response.
-- [ ] Define standard error response and error codes.
-- [ ] Define validation and error-handling strategy.
-- [ ] Define pagination and filtering conventions.
-- [ ] Document authentication and authorization expectations.
+- [x] Establish `/api/v1` route convention.
+- [x] Define standard success response.
+- [x] Define standard error response and error codes.
+- [x] Define validation and error-handling strategy.
+- [x] Define pagination and filtering conventions.
+- [x] Document authentication and authorization expectations.
 
 **Acceptance criteria**
 - Conventions are documented and used by the first endpoint.
