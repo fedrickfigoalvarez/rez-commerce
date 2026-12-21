@@ -56,7 +56,11 @@ export function apiNoContent(): Response {
 
 export function apiErrorResponse(error: unknown): Response {
   if (!(error instanceof ApiError)) {
-    console.error("Unhandled API error:", error);
+    const mappedError = toApiError(error);
+
+    if (mappedError.code === "INTERNAL_ERROR") {
+      console.error("Unhandled API error:", error);
+    }
   }
 
   const apiError = toApiError(error);

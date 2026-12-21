@@ -268,15 +268,15 @@ Route Handlers must not contain business rules or database queries beyond what i
 
 Before the first application endpoint is merged:
 
-- [ ] The route lives under `/api/v1`.
-- [ ] Input is validated with Zod.
-- [ ] The response uses the success envelope.
-- [ ] Errors use the error envelope and a documented code.
-- [ ] Authentication and authorization are enforced on the server.
-- [ ] Ownership is checked for private resources.
-- [ ] Collection endpoints support pagination metadata.
-- [ ] Unexpected errors are logged server-side and return `INTERNAL_ERROR`.
-- [ ] The endpoint contract is documented in the API documentation.
+- [x] The route lives under `/api/v1`.
+- [x] Input is validated with Zod.
+- [x] The response uses the success envelope.
+- [x] Errors use the error envelope and a documented code.
+- [x] Authentication and authorization are enforced on the server.
+- [x] Ownership is checked for private resources.
+- [x] Collection endpoints support pagination metadata.
+- [x] Unexpected errors are logged server-side and return `INTERNAL_ERROR`.
+- [x] The endpoint contract is documented in the API documentation.
 
 ## 12. Documentation Maintenance
 
@@ -284,3 +284,76 @@ Before the first application endpoint is merged:
 - Update the contract documentation when an endpoint's request or response shape changes.
 - The machine-readable OpenAPI specification is produced in a later task and must follow these conventions.
 - If a convention must change, update this document first and note the affected endpoints.
+
+## 13. Endpoint Contracts
+
+### Categories
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/categories` | Public | List active categories |
+| `POST` | `/api/v1/categories` | Admin | Create a category |
+| `PATCH` | `/api/v1/categories/:id` | Admin | Update a category |
+| `DELETE` | `/api/v1/categories/:id` | Admin | Archive a category |
+
+#### Category resource
+
+```json
+{
+  "id": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+  "name": "Outerwear",
+  "slug": "outerwear",
+  "description": "Jackets and coats.",
+  "isActive": true,
+  "createdAt": "2026-12-21T10:15:30.000Z",
+  "updatedAt": "2026-12-21T10:15:30.000Z"
+}
+```
+
+- `slug` is unique, lowercase kebab-case, and uses only letters, numbers, and single hyphens.
+- `isActive` defaults to `true` on create and is not accepted in the create body.
+- Archiving sets `isActive` to `false`. Archived categories are excluded from the public listing but are not deleted.
+
+#### `GET /api/v1/categories`
+
+- Access: Public.
+- Query: `page` (default `1`), `limit` (default `20`, max `100`).
+- Returns only active categories, sorted by `name` ascending, using the standard collection envelope.
+- Errors: `400 VALIDATION_ERROR`.
+
+#### `POST /api/v1/categories`
+
+- Access: Admin.
+- Request body:
+
+```json
+{
+  "name": "Outerwear",
+  "slug": "outerwear",
+  "description": "Jackets and coats."
+}
+```
+
+- `name` is required, trimmed, 1–100 characters.
+- `slug` is required, trimmed, 1–120 characters, and must match `^[a-z0-9]+(?:-[a-z0-9]+)*$`.
+- `description` is optional or `null`, trimmed, maximum 1000 characters.
+- Unknown fields are stripped.
+- Success: `201 Created` with the category in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `409 CONFLICT` when the slug already exists.
+
+#### `PATCH /api/v1/categories/:id`
+
+- Access: Admin.
+- Request body: any non-empty subset of `name`, `slug`, `description`, `isActive`.
+- Send `null` for `description` to clear it. Omitted fields remain unchanged.
+- Unknown fields are stripped. A body with no known fields returns `400 VALIDATION_ERROR`.
+- Success: `200 OK` with the updated category in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 CONFLICT` when the new slug already exists.
+
+#### `DELETE /api/v1/categories/:id`
+
+- Access: Admin.
+- Archives the category by setting `isActive` to `false`.
+- Repeated archive requests succeed for an existing category.
+- Success: `204 No Content`.
+- Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.

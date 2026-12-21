@@ -119,10 +119,10 @@
 ## Phase 3 — Catalog and Product Management
 
 ### Task 3.1 — Create category data model and API
-- [ ] Create category schema and migration.
-- [ ] Add public category listing.
-- [ ] Add admin create/update/archive operations as required.
-- [ ] Add validation and authorization.
+- [x] Create category schema and migration.
+- [x] Add public category listing.
+- [x] Add admin create/update/archive operations as required.
+- [x] Add validation and authorization.
 
 **Acceptance criteria**
 - Public users can list active categories.
