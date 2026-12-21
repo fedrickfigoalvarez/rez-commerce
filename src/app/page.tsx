@@ -46,7 +46,7 @@ async function AuthStatus() {
       <nav className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/sign-in"
-          className="inline-flex min-h-11 items-center rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 items-center rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-strong outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Sign in
         </Link>
@@ -67,9 +67,15 @@ export default function Home() {
       <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
-      <p className="font-display text-xl uppercase tracking-[0.24em] text-foreground">
-        Rez Commerce
-      </p>
+      <div className="flex flex-col items-center gap-2">
+        <p className="font-display text-xl uppercase tracking-[0.24em] text-foreground">
+          Rez Commerce
+        </p>
+        <span
+          aria-hidden="true"
+          className="h-0.5 w-10 rounded-full bg-highlight"
+        />
+      </div>
       <Suspense
         fallback={
           <p className="text-sm text-muted" role="status">
