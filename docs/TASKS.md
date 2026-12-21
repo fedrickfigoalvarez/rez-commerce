@@ -64,12 +64,12 @@
 - Database credentials remain server-only.
 
 ### Task 1.2 — Integrate Better Auth
-- [ ] Follow the current Better Auth Next.js integration.
-- [ ] Configure the database adapter/schema.
-- [ ] Configure required auth tables and migrations.
-- [ ] Configure session handling and environment variables.
-- [ ] Implement sign-up, sign-in, and sign-out UI.
-- [ ] Add useful loading, validation, and error states.
+- [x] Follow the current Better Auth Next.js integration.
+- [x] Configure the database adapter/schema.
+- [x] Configure required auth tables and migrations.
+- [x] Configure session handling and environment variables.
+- [x] Implement sign-up, sign-in, and sign-out UI.
+- [x] Add useful loading, validation, and error states.
 
 **Acceptance criteria**
 - Customer can register, sign in, and sign out.
