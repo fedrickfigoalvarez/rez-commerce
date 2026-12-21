@@ -11,9 +11,13 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <div className="w-full max-w-md">
         <Link
           href="/"
-          className="font-display mb-8 block text-center text-2xl uppercase tracking-[0.24em] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+          className="font-display mb-8 flex flex-col items-center gap-2 text-center text-2xl uppercase tracking-[0.24em] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         >
-          Rez Commerce
+          <span>Rez Commerce</span>
+          <span
+            aria-hidden="true"
+            className="h-0.5 w-10 rounded-full bg-highlight"
+          />
         </Link>
         {children}
       </div>

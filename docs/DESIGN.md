@@ -37,44 +37,67 @@ Do not invent a final store name or logo. Use a temporary text wordmark until th
 
 ### 2.2 Color palette
 
-Use a warm neutral base with dark ink text and a restrained accent. Light and dark themes use the same semantic tokens, with dark values derived from the same palette; the light values remain unchanged.
+Use the **Tropical Aqua** palette as the brand foundation: deep teal ink, cool pale aqua backgrounds, and restrained aqua accents. Most of the interface stays calm and product-first; aqua appears on primary actions, focus, selection, and small decorative accents rather than on large decorative surfaces.
+
+Source palette:
+
+| Swatch | Value | Role |
+|---|---|---|
+| Deep Teal | `#004D4D` | Ink, strong emphasis, dark action hover |
+| Teal | `#007E7A` | Light-theme primary accent |
+| Aqua | `#00B3A6` | Supporting aqua for small secondary accents |
+| Bright Aqua | `#34DCC7` | Light-theme highlight and dark-theme primary accent |
+| Soft Aqua | `#A6F4EA` | Tinted surfaces, badges, dark-theme highlight |
+| Ice Aqua | `#E8FFFB` | Light background and dark foreground |
 
 Light theme:
 
 | Token | Value | Usage |
 |---|---|---|
-| `background` | `#FAF9F6` | Main page background |
+| `background` | `#E8FFFB` | Main page background |
 | `surface` | `#FFFFFF` | Cards, menus, forms |
-| `foreground` | `#242321` | Main text |
-| `muted` | `#77736D` | Secondary text |
-| `border` | `#E8E5DF` | Dividers and subtle borders |
-| `accent` | `#8A6A4F` | Primary brand accent |
-| `accent-foreground` | `#FFFFFF` | Text on accent |
+| `foreground` | `#004D4D` | Main text |
+| `muted` | `#3D6E6B` | Secondary text |
+| `border` | `#8EDAD2` | Dividers and subtle borders |
+| `accent` | `#007E7A` | Primary actions, links, focus |
+| `accent-foreground` | `#FFFFFF` | Text on `accent` |
+| `accent-strong` | `#004D4D` | Hover/active emphasis for accent |
+| `accent-soft` | `#A6F4EA` | Badges, selected states, soft tint |
+| `highlight` | `#34DCC7` | Small decorative accents and active indicators |
 | `success` | `#287A55` | Success feedback |
-| `warning` | `#A66A20` | Warning feedback |
+| `warning` | `#8A5A18` | Warning feedback |
 | `danger` | `#B33A32` | Error/destructive feedback |
 
 Dark theme:
 
-| Token | Value |
-|---|---|
-| `background` | `#161513` |
-| `surface` | `#1F1E1B` |
-| `foreground` | `#F3F1EC` |
-| `muted` | `#A9A49C` |
-| `border` | `#35322D` |
-| `accent` | `#B08A6B` |
-| `accent-foreground` | `#1A130E` |
-| `success` | `#73C79D` |
-| `warning` | `#E5AE65` |
-| `danger` | `#F08A80` |
+| Token | Value | Usage |
+|---|---|---|
+| `background` | `#052322` | Deep teal page background |
+| `surface` | `#0A3432` | Cards, menus, forms |
+| `foreground` | `#E8FFFB` | Main text |
+| `muted` | `#9BB3B0` | Secondary text |
+| `border` | `#1F5C58` | Dividers and subtle borders |
+| `accent` | `#34DCC7` | Primary actions, links, focus |
+| `accent-foreground` | `#004D4D` | Text on `accent` |
+| `accent-strong` | `#A6F4EA` | Hover/active emphasis for accent |
+| `accent-soft` | `#0F4A46` | Badges, selected states, soft tint |
+| `highlight` | `#A6F4EA` | Small decorative accents and active indicators |
+| `success` | `#73C79D` | Success feedback |
+| `warning` | `#E5AE65` | Warning feedback |
+| `danger` | `#F08A80` | Error/destructive feedback |
+
+`surface` in light theme is neutral white. Dark background/surface and light `muted`/`border` are accessibility-driven tones derived from the same aqua-teal family; the rest map directly to or mix from the source palette.
 
 Guidelines:
-- Keep most screens neutral.
-- Use accent color sparingly for primary actions and selected states.
-- Do not use color alone to communicate status.
-- Verify text and control contrast.
-- Use semantic tokens (`background`, `surface`, `foreground`, `muted`, `border`, `accent`, status tokens) instead of hardcoded palette colors so both themes work.
+- Keep most screens neutral; do not turn whole sections into saturated aqua panels.
+- Use `accent` for primary buttons, links, focus rings, and selected states.
+- Use `accent-strong` for hover/active emphasis; use `accent-soft` for badges, selected backgrounds, and subtle tinted surfaces.
+- Use `highlight` only for thin accents such as short rules, underlines, or active indicators. Do not use bright aqua as body text on light backgrounds.
+- Do not use gradients, neon glows, or multiple competing accent colors. Small accent rules on the wordmark and auth shell are sufficient.
+- Never place white text on `#00B3A6`, `#34DCC7`, or `#A6F4EA`; use `#004D4D` ink when bright aqua is a surface.
+- Keep status colors semantic: green for success, amber for warning, red for danger. Pair color with text or icons.
+- Verify text and control contrast in both themes.
+- Use semantic tokens (`background`, `surface`, `foreground`, `muted`, `border`, `accent`, `accent-foreground`, `accent-strong`, `accent-soft`, `highlight`, status tokens) instead of hardcoded palette colors.
 - Follow system color preference by default; a user-selected theme is stored and applied through the `.dark` class on `<html>`.
 
 ### 2.3 Typography

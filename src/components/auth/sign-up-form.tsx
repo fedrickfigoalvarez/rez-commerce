@@ -183,7 +183,7 @@ export function SignUpForm() {
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="min-h-11 w-full rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 w-full rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>
@@ -193,7 +193,7 @@ export function SignUpForm() {
         Already have an account?{" "}
         <Link
           href="/sign-in"
-          className="font-medium text-accent underline underline-offset-4 outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-accent"
+          className="font-medium text-accent underline underline-offset-4 outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent"
         >
           Sign in
         </Link>

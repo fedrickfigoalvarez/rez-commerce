@@ -19,7 +19,7 @@ export default async function AccountPage() {
         Welcome, {user.name}
       </h1>
       <p className="text-sm text-muted">{user.email}</p>
-      <p className="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted">
+      <p className="rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium uppercase tracking-wide text-accent-strong">
         {user.role}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">

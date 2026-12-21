@@ -4,27 +4,33 @@
 
 :root {
   color-scheme: light;
-  --background: #faf9f6;
+  --background: #e8fffb;
   --surface: #ffffff;
-  --foreground: #242321;
-  --muted: #77736d;
-  --border: #e8e5df;
-  --accent: #8a6a4f;
+  --foreground: #004d4d;
+  --muted: #3d6e6b;
+  --border: #8edad2;
+  --accent: #007e7a;
   --accent-foreground: #ffffff;
+  --accent-strong: #004d4d;
+  --accent-soft: #a6f4ea;
+  --highlight: #34dcc7;
   --success: #287a55;
-  --warning: #a66a20;
+  --warning: #8a5a18;
   --danger: #b33a32;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #161513;
-  --surface: #1f1e1b;
-  --foreground: #f3f1ec;
-  --muted: #a9a49c;
-  --border: #35322d;
-  --accent: #b08a6b;
-  --accent-foreground: #1a130e;
+  --background: #052322;
+  --surface: #0a3432;
+  --foreground: #e8fffb;
+  --muted: #9bb3b0;
+  --border: #1f5c58;
+  --accent: #34dcc7;
+  --accent-foreground: #004d4d;
+  --accent-strong: #a6f4ea;
+  --accent-soft: #0f4a46;
+  --highlight: #a6f4ea;
   --success: #73c79d;
   --warning: #e5ae65;
   --danger: #f08a80;
@@ -38,6 +44,9 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-highlight: var(--highlight);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
