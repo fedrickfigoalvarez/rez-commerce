@@ -14,6 +14,22 @@ async function AuthStatus() {
           Signed in as {session.user.name}
         </h1>
         <p className="text-sm text-muted">{session.user.email}</p>
+        <nav className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/account"
+            className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            My account
+          </Link>
+          {session.user.role === "admin" ? (
+            <Link
+              href="/admin"
+              className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Admin
+            </Link>
+          ) : null}
+        </nav>
         <SignOutButton />
       </div>
     );

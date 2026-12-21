@@ -29,6 +29,18 @@ bun run db:deploy
 bun run db:check
 ```
 
+## Authentication and roles
+
+Better Auth runs at `/api/auth/*`. Set `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in `.env` before starting the app. Public registration always creates a `customer` account; the `role` field is server-controlled and cannot be set through registration or profile updates.
+
+For local development, register a user through the app first, then grant the admin role from the server:
+
+```bash
+bun run admin:grant -- user@example.com
+```
+
+The provisioning script refuses to run when `NODE_ENV=production`.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More
