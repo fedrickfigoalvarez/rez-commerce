@@ -1,0 +1,286 @@
+# API Conventions
+
+> **Status:** Defined in Task 2.1
+> **Companion documents:** `PRD.md`, `DESIGN.md`, `TASKS.md`
+> **Applies to:** Application REST endpoints served by Next.js Route Handlers.
+> **Does not apply to:** Better Auth endpoints under `/api/auth/*`, which follow Better Auth's own contract.
+
+---
+
+## 1. Scope and Base Path
+
+- All application REST endpoints live under `/api/v1`.
+- Use Next.js App Router Route Handlers as the HTTP interface.
+- Keep Better Auth authentication endpoints separate. Do not duplicate them under `/api/v1`.
+- Use JSON only. Requests and responses use `application/json; charset=utf-8`.
+- No trailing slashes.
+- Endpoints are same-origin unless a documented integration requires otherwise. Do not add permissive CORS headers by default.
+
+## 2. Resource Naming
+
+- Use plural, lowercase resource names: `/products`, `/categories`, `/orders`, `/addresses`.
+- Use kebab-case for multi-word segments: `/product-images`, `/low-stock`.
+- Nest at most one level. Put the parent resource first: `/orders/:id/payments`.
+- Use sub-resource actions only for operations that are not plain CRUD: `/orders/:id/payments/simulate`.
+- Put admin-only resources under `/api/v1/admin/*`, for example `/admin/orders` and `/admin/dashboard`.
+- Treat identifiers as opaque strings. Clients must not assume a specific ID format.
+- Do not use verbs for CRUD operations. Use HTTP methods instead.
+
+## 3. HTTP Methods and Status Codes
+
+| Method | Use |
+|---|---|
+| `GET` | Read a resource or collection. Must not change server state. |
+| `POST` | Create a resource or run a non-idempotent action. |
+| `PATCH` | Partially update a resource. Omitted fields remain unchanged. |
+| `DELETE` | Delete or archive a resource. |
+| `PUT` | Avoid unless a full replacement is explicitly required. |
+
+Use these status codes:
+
+| Status | Meaning |
+|---|---|
+| `200 OK` | Successful read or update. |
+| `201 Created` | Resource created. Return the created resource in `data`. |
+| `204 No Content` | Successful delete or action with no response body. No envelope is sent. |
+| `400 Bad Request` | Invalid path, query, or body input. |
+| `401 Unauthorized` | No valid session for a protected endpoint. |
+| `403 Forbidden` | Authenticated, but the role is not allowed. |
+| `404 Not Found` | Resource does not exist or is not visible to the caller. |
+| `405 Method Not Allowed` | Unsupported method for the route. |
+| `409 Conflict` | Valid input conflicts with current state, for example duplicate data or insufficient stock. |
+| `413 Payload Too Large` | Upload or body exceeds the allowed size. |
+| `415 Unsupported Media Type` | Body is not JSON where JSON is required. |
+| `429 Too Many Requests` | Rate limit exceeded. |
+| `500 Internal Server Error` | Unexpected server failure. |
+| `503 Service Unavailable` | A required dependency, such as storage, is temporarily unavailable. |
+
+Collection endpoints use pagination. `GET` and `PATCH` are idempotent; `DELETE` is idempotent from the caller's perspective. `POST` is not idempotent unless the endpoint documents duplicate-submission protection.
+
+## 4. Authentication and Authorization
+
+- Authentication uses the Better Auth session cookie. Do not introduce a second token mechanism for application endpoints.
+- Route Handlers read the session from request headers with the existing auth helpers.
+- Use the server-side guards in `src/lib/auth/guards.ts`:
+  - `requireRequestUser(request)` for endpoints that require a signed-in user.
+  - `requireRequestAdmin(request)` for endpoints that require the `admin` role.
+- Map guard errors to HTTP responses:
+  - `AuthGuardError` with code `UNAUTHENTICATED` → `401 UNAUTHENTICATED`.
+  - `AuthGuardError` with code `FORBIDDEN` → `403 FORBIDDEN`.
+- Enforce authorization on the server for every protected endpoint. UI visibility is not authorization.
+- Enforce ownership in server-side business logic, not in the client:
+  - Customer resources are readable and mutable only by their owner.
+  - Admin access to a customer resource must be explicit in the endpoint contract.
+- For private resources, return `404 NOT_FOUND` when the resource is missing **or** not owned by the caller. This avoids leaking the existence of other customers' data.
+- Never trust client-supplied user IDs, roles, ownership IDs, prices, totals, stock values, or payment states.
+- Do not expose privileged credentials or session tokens in responses or logs.
+- Authenticated responses must not be publicly cached. Send `Cache-Control: private, no-store` unless an endpoint documents a safe alternative.
+
+### Access levels used in documentation
+
+| Level | Meaning |
+|---|---|
+| Public | No session required. |
+| Customer | Valid session required. Owner-only unless documented otherwise. |
+| Admin | Valid session with `admin` role required. |
+| Owner/Admin | Valid session; owner of the resource or an admin. |
+
+## 5. Requests
+
+- Validate path parameters, query parameters, and request bodies with Zod at the route boundary.
+- Parse input into typed values before calling business logic. Do not pass raw `request` objects into services.
+- Strip unknown body fields. Never apply unknown or client-supplied privileged fields such as `role`, `userId`, `price`, or `status` unless the endpoint explicitly allows them.
+- Query parameters are strings on the wire. Coerce and validate numbers and booleans explicitly:
+  - Integers: decimal digits only.
+  - Booleans: `true` or `false`.
+  - Arrays: repeat the parameter (`?size=M&size=L`) or use a documented comma-separated format.
+- Ignore unknown query parameters for forward compatibility. Validate every documented parameter strictly.
+- For `PATCH`:
+  - An omitted field means "leave unchanged".
+  - `null` means "clear this nullable field".
+  - Do not send both an omitted and a null value for the same field.
+- Dates and timestamps are ISO 8601 strings in UTC, for example `2026-12-21T10:15:30.000Z`.
+- Monetary values are integers in the smallest currency unit. This project uses IDR, which has no fractional unit, so amounts are whole rupiah integers. Never use floating-point values for money.
+- Responses use `camelCase` field names that match the TypeScript contract. Do not return raw database models, internal column names, or Prisma errors.
+- Reject request bodies that are not JSON with `415 UNSUPPORTED_MEDIA_TYPE`.
+
+## 6. Pagination, Filtering, Sorting, and Search
+
+Collection endpoints use page-based pagination.
+
+| Parameter | Type | Default | Rules |
+|---|---|---|---|
+| `page` | integer | `1` | Minimum `1`. |
+| `limit` | integer | `20` | Minimum `1`, maximum `100`. |
+
+Pagination metadata:
+
+```json
+{
+  "success": true,
+  "data": [],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "total": 42,
+      "totalPages": 3
+    }
+  }
+}
+```
+
+- `total` is the number of matching records before pagination.
+- `totalPages` is `ceil(total / limit)`.
+- A page beyond the last page returns an empty `data` array, not `404`.
+- Filtering uses named query parameters documented per endpoint, for example `category`, `minPrice`, `maxPrice`, `size`, `color`.
+- Sorting uses `sortBy` and `order`:
+  - `sortBy` must be a whitelisted field for that endpoint.
+  - `order` is `asc` or `desc`; default is documented per endpoint.
+- Search uses `q`. Trim and length-limit the value.
+- Invalid values for any documented parameter return `400 VALIDATION_ERROR`.
+- Filters, sorting, and pagination must compose correctly.
+
+## 7. Success Responses
+
+Single resource:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+    "name": "Linen Shirt"
+  }
+}
+```
+
+Collection:
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+      "name": "Linen Shirt"
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "limit": 20,
+      "total": 1,
+      "totalPages": 1
+    }
+  }
+}
+```
+
+Rules:
+
+- `success` is always `true` for a successful response.
+- `data` is present on every response with a body. It may be an object, an array, or `null`.
+- `meta` is optional. Use it only for metadata such as pagination or summaries.
+- `201 Created` returns the created resource in `data`.
+- `204 No Content` sends no body and no envelope.
+
+## 8. Error Responses
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request is invalid.",
+    "details": [
+      {
+        "field": "query.limit",
+        "message": "Limit must be between 1 and 100."
+      }
+    ]
+  }
+}
+```
+
+Rules:
+
+- `success` is always `false` for an error response.
+- `code` is a stable, machine-readable string. Clients may branch on it.
+- `message` is safe to show to a user. It must not contain stack traces, SQL, Prisma details, file paths, secrets, or internal identifiers.
+- `details` is optional. Include it for validation errors and other cases where field-level feedback helps.
+- `details[].field` uses dot and bracket notation for the input location, for example `body.email` or `body.items[0].quantity`.
+- Do not return raw Zod issues, Prisma error objects, or database error messages.
+
+### Baseline error codes
+
+| Code | HTTP status | Meaning |
+|---|---|---|
+| `VALIDATION_ERROR` | `400` | Path, query, or body input failed validation. |
+| `UNAUTHENTICATED` | `401` | Session is missing or invalid. |
+| `FORBIDDEN` | `403` | Caller lacks the required role or permission. |
+| `NOT_FOUND` | `404` | Resource is missing or not visible to the caller. |
+| `METHOD_NOT_ALLOWED` | `405` | Method is not supported by the route. |
+| `CONFLICT` | `409` | Request conflicts with current state. |
+| `PAYLOAD_TOO_LARGE` | `413` | Body or upload exceeds the allowed size. |
+| `UNSUPPORTED_MEDIA_TYPE` | `415` | Request body is not JSON. |
+| `RATE_LIMITED` | `429` | Rate limit exceeded. |
+| `INTERNAL_ERROR` | `500` | Unexpected server failure. |
+| `SERVICE_UNAVAILABLE` | `503` | Required dependency is temporarily unavailable. |
+
+Endpoint documentation may define additional stable domain codes for conflicts, for example `INSUFFICIENT_STOCK` or `INVALID_STATUS_TRANSITION`. Domain codes always use the same error envelope and must be documented with their endpoint.
+
+### Validation errors
+
+- Validate all untrusted input at the route boundary.
+- Convert Zod issues into `details` entries with a safe message and a field path.
+- Return `400 VALIDATION_ERROR` for malformed input, even when the request is authenticated.
+- Authorization checks happen before resource mutation, not after.
+
+### Unexpected errors
+
+- Catch unexpected errors in the route handler.
+- Log them server-side with enough context to debug, without secrets, passwords, tokens, or full request bodies.
+- Return `500 INTERNAL_ERROR` with a generic message such as `"Something went wrong. Please try again."`
+- Never return stack traces, SQL fragments, Prisma error codes, or dependency responses to the client.
+
+## 9. Versioning and Compatibility
+
+- `/api/v1` is the current version.
+- Additive changes, such as new optional fields or new endpoints, do not require a version bump.
+- Breaking changes require a new version path such as `/api/v2` or an explicit migration plan.
+- Do not silently change response field meanings, remove fields, or change error codes in `v1`.
+- Document deprecated endpoints and fields before removal.
+
+## 10. Implementation Layers
+
+Keep responsibilities separated:
+
+1. **Route Handler** — parse the request, establish auth context, call application logic, map the result or error to an HTTP response.
+2. **Validation** — Zod schemas for path, query, and body input at the system boundary.
+3. **Service** — business rules, authorization and ownership checks, and state transitions.
+4. **Repository / data access** — database queries and persistence.
+5. **Shared API utilities** — response envelopes, error mapping, pagination schemas, and guards.
+
+Route Handlers must not contain business rules or database queries beyond what is needed to establish the request context.
+
+## 11. First Endpoint Checklist
+
+Before the first application endpoint is merged:
+
+- [ ] The route lives under `/api/v1`.
+- [ ] Input is validated with Zod.
+- [ ] The response uses the success envelope.
+- [ ] Errors use the error envelope and a documented code.
+- [ ] Authentication and authorization are enforced on the server.
+- [ ] Ownership is checked for private resources.
+- [ ] Collection endpoints support pagination metadata.
+- [ ] Unexpected errors are logged server-side and return `INTERNAL_ERROR`.
+- [ ] The endpoint contract is documented in the API documentation.
+
+## 12. Documentation Maintenance
+
+- Keep this document aligned with implemented behavior.
+- Update the contract documentation when an endpoint's request or response shape changes.
+- The machine-readable OpenAPI specification is produced in a later task and must follow these conventions.
+- If a convention must change, update this document first and note the affected endpoints.
