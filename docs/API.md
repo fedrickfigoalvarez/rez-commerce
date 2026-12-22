@@ -287,6 +287,16 @@ Before the first application endpoint is merged:
 
 ## 13. Endpoint Contracts
 
+### Catalog model behavior
+
+- Product `status` is `draft`, `active`, or `archived`. New products default to `draft`.
+- Only `active` products are visible through public catalog endpoints. `archived` products stay in the database for historical references and are not returned publicly.
+- Product `basePrice` and variant `priceAdjustment` are whole-rupiah integers and must be non-negative. A variant's final price is `basePrice + priceAdjustment`.
+- Variant `stockQuantity` is stored per variant and must be non-negative. It defaults to `0`.
+- Variant `isActive` defaults to `true`. An inactive variant is unavailable for selection even when its parent product is active.
+- Product `slug` and variant `sku` are globally unique.
+- Products reference a category with `ON DELETE RESTRICT`; variants reference a product with `ON DELETE RESTRICT`. Products are archived instead of deleted.
+
 ### Categories
 
 | Method | Path | Access | Purpose |
