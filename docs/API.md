@@ -298,6 +298,129 @@ Before the first application endpoint is merged:
 - Product `slug` and variant `sku` are globally unique.
 - Products reference a category with `ON DELETE RESTRICT`; variants reference a product with `ON DELETE RESTRICT`. Products are archived instead of deleted.
 
+### Products
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/products` | Public | List active products |
+| `GET` | `/api/v1/products/:id` | Public | Get an active product by id or slug |
+| `POST` | `/api/v1/products` | Admin | Create a product |
+| `PATCH` | `/api/v1/products/:id` | Admin | Update a product |
+| `DELETE` | `/api/v1/products/:id` | Admin | Archive a product |
+
+#### Product resource
+
+List items:
+
+```json
+{
+  "id": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+  "categoryId": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+  "category": {
+    "id": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+    "name": "Shirts",
+    "slug": "shirts"
+  },
+  "name": "Linen Shirt",
+  "slug": "linen-shirt",
+  "description": "Breathable shirt.",
+  "basePrice": 249000,
+  "status": "active",
+  "createdAt": "2026-12-21T10:15:30.000Z",
+  "updatedAt": "2026-12-21T10:15:30.000Z"
+}
+```
+
+Detail responses add `variants` and `images`. Each variant includes `finalPrice`, calculated by the server as `basePrice + priceAdjustment`.
+
+```json
+{
+  "variants": [
+    {
+      "id": "6d60e6d0-8e14-4c20-a2e3-d4f5a6b7c8d9",
+      "productId": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+      "sku": "LINEN-M-SAND",
+      "size": "M",
+      "colorName": "Sand",
+      "colorCode": "#D8C3A5",
+      "priceAdjustment": 10000,
+      "finalPrice": 259000,
+      "stockQuantity": 12,
+      "isActive": true,
+      "createdAt": "2026-12-21T10:15:30.000Z",
+      "updatedAt": "2026-12-21T10:15:30.000Z"
+    }
+  ],
+  "images": []
+}
+```
+
+- Public detail responses include only active variants. Admin create/update responses include all variants.
+- `images` is currently an empty array. Product image metadata is added in Task 4.2.
+
+#### `GET /api/v1/products`
+
+- Access: Public. Returns only `active` products.
+- Query:
+  - `page` (default `1`), `limit` (default `20`, max `100`).
+  - `q`: case-insensitive product name search, maximum 100 characters.
+  - `category`: exact category slug.
+  - `minPrice`, `maxPrice`: non-negative integer base-price bounds; `minPrice` must not exceed `maxPrice`.
+  - `size`, `color`: match products with at least one active variant with that size or color name (case-insensitive). When both are provided, the same active variant must match both.
+  - `sortBy`: `createdAt`, `basePrice`, or `name`; default `createdAt`.
+  - `order`: `asc` or `desc`; default `desc`.
+- Filters, sorting, and pagination compose together.
+- Errors: `400 VALIDATION_ERROR`.
+
+#### `GET /api/v1/products/:id`
+
+- Access: Public. `:id` may be a product id or slug.
+- Returns `404 NOT_FOUND` for missing, draft, or archived products.
+- Errors: `400 VALIDATION_ERROR`, `404 NOT_FOUND`.
+
+#### `POST /api/v1/products`
+
+- Access: Admin.
+- Request body:
+
+```json
+{
+  "categoryId": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+  "name": "Linen Shirt",
+  "slug": "linen-shirt",
+  "description": "Breathable shirt.",
+  "basePrice": 249000,
+  "status": "draft"
+}
+```
+
+- `categoryId` is required and must reference an existing category.
+- `name` is required, trimmed, 1–150 characters.
+- `slug` is required, trimmed, 1–120 characters, and must match `^[a-z0-9]+(?:-[a-z0-9]+)*$`.
+- `description` is optional or `null`, trimmed, maximum 5000 characters.
+- `basePrice` is required, a non-negative integer up to `2147483647`.
+- `status` is optional and one of `draft`, `active`, `archived`; default `draft`.
+- Unknown fields are stripped.
+- Success: `201 Created` with the product detail in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND` when the category is missing, `409 CONFLICT` when the slug already exists.
+
+#### `PATCH /api/v1/products/:id`
+
+- Access: Admin. `:id` is the product id.
+- Request body: any non-empty subset of `categoryId`, `name`, `slug`, `description`, `basePrice`, `status`.
+- Send `null` for `description` to clear it. Omitted fields remain unchanged.
+- Unknown fields are stripped. A body with no known fields returns `400 VALIDATION_ERROR`.
+- Success: `200 OK` with the updated product detail in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 CONFLICT` when the new slug already exists.
+
+#### `DELETE /api/v1/products/:id`
+
+- Access: Admin.
+- Archives the product by setting `status` to `archived`.
+- Repeated archive requests succeed for an existing product.
+- Success: `204 No Content`.
+- Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
+
 ### Categories
 
 | Method | Path | Access | Purpose |

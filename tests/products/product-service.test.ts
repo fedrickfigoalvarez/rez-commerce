@@ -1,0 +1,370 @@
+import { describe, expect, test } from "bun:test";
+import { Prisma } from "@/generated/prisma/client";
+import {
+  ApiError,
+  type ApiErrorCode,
+  type ApiErrorStatus,
+} from "@/lib/api/errors";
+import type {
+  ProductPageParams,
+  ProductRepository,
+  ProductWithCategory,
+  ProductWithDetails,
+} from "@/lib/products/repository";
+import {
+  archiveProduct,
+  createProduct,
+  getPublicProduct,
+  listPublicProducts,
+  updateProduct,
+} from "@/lib/products/service";
+
+const createdAt = new Date("2026-12-21T10:00:00.000Z");
+const updatedAt = new Date("2026-12-21T11:00:00.000Z");
+
+const category = {
+  id: "category-1",
+  name: "Shirts",
+  slug: "shirts",
+};
+
+function makeProduct(
+  overrides: Partial<ProductWithDetails> = {},
+): ProductWithDetails {
+  return {
+    id: "product-1",
+    categoryId: "category-1",
+    name: "Linen Shirt",
+    slug: "linen-shirt",
+    description: "Breathable shirt.",
+    basePrice: 249000,
+    status: "active",
+    createdAt,
+    updatedAt,
+    category,
+    variants: [
+      {
+        id: "variant-1",
+        productId: "product-1",
+        sku: "LINEN-M-SAND",
+        size: "M",
+        colorName: "Sand",
+        colorCode: "#D8C3A5",
+        priceAdjustment: 10000,
+        stockQuantity: 12,
+        isActive: true,
+        createdAt,
+        updatedAt,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+function prismaError(code: string) {
+  return new Prisma.PrismaClientKnownRequestError("Prisma error", {
+    code,
+    clientVersion: "test",
+  });
+}
+
+function createRepository(
+  overrides: Partial<ProductRepository> = {},
+): ProductRepository {
+  return {
+    findPublicPage: async () => ({ items: [], total: 0 }),
+    findPublicByIdentifier: async () => null,
+    findById: async () => null,
+    categoryExists: async () => true,
+    create: async (data) =>
+      makeProduct({
+        ...data,
+        status: data.status,
+        variants: [],
+      }),
+    update: async (_id, data) => makeProduct(data),
+    ...overrides,
+  };
+}
+
+async function expectApiError(
+  promise: Promise<unknown>,
+  expected: { code: ApiErrorCode; status: ApiErrorStatus; message: string },
+): Promise<void> {
+  let caught: unknown;
+
+  try {
+    await promise;
+  } catch (error) {
+    caught = error;
+  }
+
+  expect(caught).toBeInstanceOf(ApiError);
+  const apiError = caught as ApiError;
+  expect(apiError.code).toBe(expected.code);
+  expect(apiError.status).toBe(expected.status);
+  expect(apiError.message).toBe(expected.message);
+}
+
+describe("listPublicProducts", () => {
+  test("forwards filters, composes pagination, and maps summary DTOs", async () => {
+    const findPublicPage = async (params: ProductPageParams) => {
+      expect(params).toEqual({
+        skip: 10,
+        take: 10,
+        q: "linen",
+        category: "shirts",
+        minPrice: 100000,
+        maxPrice: 500000,
+        size: "M",
+        color: "Sand",
+        sortBy: "basePrice",
+        order: "asc",
+      });
+
+      return { items: [makeProduct() as ProductWithCategory], total: 42 };
+    };
+    const repository = createRepository({ findPublicPage });
+
+    const result = await listPublicProducts(
+      {
+        page: 2,
+        limit: 10,
+        q: "linen",
+        category: "shirts",
+        minPrice: 100000,
+        maxPrice: 500000,
+        size: "M",
+        color: "Sand",
+        sortBy: "basePrice",
+        order: "asc",
+      },
+      repository,
+    );
+
+    expect(result.pagination).toEqual({
+      page: 2,
+      limit: 10,
+      total: 42,
+      totalPages: 5,
+    });
+    expect(result.items[0]).toEqual({
+      id: "product-1",
+      categoryId: "category-1",
+      category,
+      name: "Linen Shirt",
+      slug: "linen-shirt",
+      description: "Breathable shirt.",
+      basePrice: 249000,
+      status: "active",
+      createdAt: "2026-12-21T10:00:00.000Z",
+      updatedAt: "2026-12-21T11:00:00.000Z",
+    });
+  });
+});
+
+describe("getPublicProduct", () => {
+  test("returns active variants with derived final price and empty images", async () => {
+    const repository = createRepository({
+      findPublicByIdentifier: async () => makeProduct(),
+    });
+
+    const product = await getPublicProduct("linen-shirt", repository);
+
+    expect(product.variants).toEqual([
+      {
+        id: "variant-1",
+        productId: "product-1",
+        sku: "LINEN-M-SAND",
+        size: "M",
+        colorName: "Sand",
+        colorCode: "#D8C3A5",
+        priceAdjustment: 10000,
+        finalPrice: 259000,
+        stockQuantity: 12,
+        isActive: true,
+        createdAt: "2026-12-21T10:00:00.000Z",
+        updatedAt: "2026-12-21T11:00:00.000Z",
+      },
+    ]);
+    expect(product.images).toEqual([]);
+  });
+
+  test("returns not found when no active product matches", async () => {
+    await expectApiError(getPublicProduct("missing", createRepository()), {
+      code: "NOT_FOUND",
+      status: 404,
+      message: "Product not found.",
+    });
+  });
+});
+
+describe("createProduct", () => {
+  test("stores null description and returns the created detail", async () => {
+    let received: unknown;
+    const repository = createRepository({
+      create: async (data) => {
+        received = data;
+        return makeProduct({
+          ...data,
+          description: null,
+          variants: [],
+        });
+      },
+    });
+
+    const product = await createProduct(
+      {
+        categoryId: "category-1",
+        name: "Linen Shirt",
+        slug: "linen-shirt",
+        basePrice: 249000,
+        status: "active",
+      },
+      repository,
+    );
+
+    expect(received).toEqual({
+      categoryId: "category-1",
+      name: "Linen Shirt",
+      slug: "linen-shirt",
+      description: null,
+      basePrice: 249000,
+      status: "active",
+    });
+    expect(product.status).toBe("active");
+    expect(product.variants).toEqual([]);
+  });
+
+  test("requires an existing category", async () => {
+    await expectApiError(
+      createProduct(
+        {
+          categoryId: "missing",
+          name: "Shirt",
+          slug: "shirt",
+          basePrice: 100000,
+          status: "draft",
+        },
+        createRepository({ categoryExists: async () => false }),
+      ),
+      {
+        code: "NOT_FOUND",
+        status: 404,
+        message: "Category not found.",
+      },
+    );
+  });
+
+  test("maps duplicate slug errors to a safe conflict response", async () => {
+    const repository = createRepository({
+      create: async () => {
+        throw prismaError("P2002");
+      },
+    });
+
+    await expectApiError(
+      createProduct(
+        {
+          categoryId: "category-1",
+          name: "Shirt",
+          slug: "shirt",
+          basePrice: 100000,
+          status: "draft",
+        },
+        repository,
+      ),
+      {
+        code: "CONFLICT",
+        status: 409,
+        message: "A product with this slug already exists.",
+      },
+    );
+  });
+});
+
+describe("updateProduct", () => {
+  test("updates provided fields after checking existence and category changes", async () => {
+    let categoryChecks = 0;
+    let receivedData: unknown;
+    const repository = createRepository({
+      findById: async () => makeProduct(),
+      categoryExists: async () => {
+        categoryChecks += 1;
+        return true;
+      },
+      update: async (_id, data) => {
+        receivedData = data;
+        return makeProduct(data);
+      },
+    });
+
+    const product = await updateProduct(
+      "product-1",
+      { categoryId: "category-2", basePrice: 300000, description: null },
+      repository,
+    );
+
+    expect(categoryChecks).toBe(1);
+    expect(receivedData).toEqual({
+      categoryId: "category-2",
+      basePrice: 300000,
+      description: null,
+    });
+    expect(product.basePrice).toBe(300000);
+  });
+
+  test("returns not found for a missing product", async () => {
+    await expectApiError(
+      updateProduct("missing", { name: "New Name" }, createRepository()),
+      {
+        code: "NOT_FOUND",
+        status: 404,
+        message: "Product not found.",
+      },
+    );
+  });
+
+  test("maps duplicate slug errors to a conflict response", async () => {
+    const repository = createRepository({
+      findById: async () => makeProduct(),
+      update: async () => {
+        throw prismaError("P2002");
+      },
+    });
+
+    await expectApiError(
+      updateProduct("product-1", { slug: "taken" }, repository),
+      {
+        code: "CONFLICT",
+        status: 409,
+        message: "A product with this slug already exists.",
+      },
+    );
+  });
+});
+
+describe("archiveProduct", () => {
+  test("sets status to archived", async () => {
+    let receivedData: unknown;
+    const repository = createRepository({
+      findById: async () => makeProduct(),
+      update: async (_id, data) => {
+        receivedData = data;
+        return makeProduct(data);
+      },
+    });
+
+    await archiveProduct("product-1", repository);
+
+    expect(receivedData).toEqual({ status: "archived" });
+  });
+
+  test("returns not found for a missing product", async () => {
+    await expectApiError(archiveProduct("missing", createRepository()), {
+      code: "NOT_FOUND",
+      status: 404,
+      message: "Product not found.",
+    });
+  });
+});
