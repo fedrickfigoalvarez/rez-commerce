@@ -43,7 +43,7 @@ These rules apply to all AI agents and contributors working in this repository.
 
 ## 1. Before Making Changes
 
-- Read `docs/PRD.md`, `docs/TASKS.md`, and `docs/DESIGN.md` before implementing project features.
+- Read `docs/PRD.md`, `docs/TASKS.md`, `docs/DESIGN.md`, and `docs/API.md` before implementing project features.
 - Inspect the existing codebase, package scripts, dependencies, and conventions before editing files.
 - Identify the next unchecked task in `docs/TASKS.md` and work only on that task unless explicitly instructed otherwise.
 - If existing code conflicts with project documentation, explain the conflict and ask before making a broad or destructive change.
@@ -66,7 +66,7 @@ These rules apply to all AI agents and contributors working in this repository.
 - Put business rules in focused service functions.
 - Put database queries and persistence operations in repository/data-access modules where that separation is useful.
 - Keep Zod schemas responsible for validating untrusted input at system boundaries.
-- Keep shared infrastructure clients (database, Better Auth, Cloudflare R2) in clearly named server-side modules.
+- Keep shared infrastructure clients (database, Better Auth, Supabase Storage) in clearly named server-side modules.
 - Avoid circular dependencies and unnecessary cross-feature coupling.
 - Do not create pass-through layers or abstractions that add no meaningful responsibility.
 - Follow the existing project structure; extend it consistently instead of reorganizing everything.
@@ -121,19 +121,22 @@ These rules apply to all AI agents and contributors working in this repository.
 - Protect admin pages and APIs independently. UI visibility is not authorization.
 - Keep secrets in environment variables and server-only modules.
 - Never commit `.env` files, credentials, access tokens, or private keys.
-- Never expose database credentials, Better Auth secrets, or Cloudflare R2 secret keys in client-side code.
+- Never expose database credentials, Better Auth secrets, or Supabase secret keys in client-side code.
 - Validate and constrain file uploads, including file type, size, and generated object key.
 - Do not log passwords, session tokens, payment credentials, or other secrets.
 - Do not collect real payment credentials in the simulated payment flow.
+- Use Midtrans Sandbox only; never add production keys or endpoints.
+- Change payment status only from a signature-verified server webhook, never from browser callbacks.
+- Keep the Midtrans Server Key and Signature Secret Key server-only.
 
-## 8. Cloudflare R2 Rules
+## 8. Supabase Storage Rules
 
-- Store product image files in Cloudflare R2, not in the application repository or PostgreSQL.
+- Store product image files in Supabase Storage, not in the application repository or PostgreSQL.
 - Store image metadata and object keys in PostgreSQL.
-- Use short-lived presigned upload URLs for browser-to-R2 uploads when following the approved upload flow.
+- Use signed upload URLs for browser-to-Storage uploads when following the approved upload flow.
 - Generate object keys on the server; never trust arbitrary client-supplied storage paths.
-- Keep R2 credentials server-side.
-- Use the configured public/custom delivery base URL to display images.
+- Keep the Supabase secret key server-side.
+- Use the public bucket URL (`getPublicUrl`) to display images.
 - Do not assume a bucket is public or invent a delivery URL.
 - Handle failed uploads and image deletion without leaving misleading database records.
 
@@ -171,7 +174,7 @@ After implementing a task:
 - Prefer existing dependencies and platform capabilities.
 - Before adding a dependency, explain why it is needed and check whether the current stack already provides the capability.
 - Do not upgrade or replace major dependencies without explicit approval.
-- Follow official documentation for the installed versions of Next.js, Better Auth, Prisma, Zod, and the R2 SDK.
+- Follow official documentation for the installed versions of Next.js, Better Auth, Prisma, Zod, and `@supabase/supabase-js`.
 - Update `.env.example` when new environment variables are introduced; use placeholders only.
 - Keep configuration minimal and avoid duplicate sources of truth.
 

@@ -262,11 +262,12 @@ Checkout:
 - Clear total.
 - Place order action with loading and error states.
 
-Payment simulation:
-- Clearly state that this is a demo/simulation.
-- Do not request real card numbers, bank passwords, or credentials.
-- Present success and failure outcomes as simulation actions.
+Payment (Midtrans Sandbox):
+- Clearly state that this is a demo and no real money is charged.
+- Pay button opens Midtrans Snap; do not build custom card or bank forms.
+- Provide success, pending, and failed screens using server-confirmed status.
 - Explain the resulting order and payment statuses.
+- Receipt: simple single-column, print-friendly layout with a "DEMO" note.
 
 ### 4.6 Customer account
 
@@ -504,7 +505,7 @@ Guidelines:
 - Keep source images optimized for web delivery.
 - Provide meaningful alt text.
 
-Do not use arbitrary remote image URLs in production content. Product images should use the configured R2 delivery URL and records from the API.
+Do not use arbitrary remote image URLs in production content. Product images should use the public Supabase Storage URL and records from the API.
 
 For development placeholders, use clearly identified local placeholder assets or seed records. Do not present placeholders as real products.
 
