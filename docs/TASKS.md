@@ -167,22 +167,22 @@
 - Form validation is understandable.
 - UI does not replace server-side validation.
 
-## Phase 4 — Cloudflare R2 Storage
+## Phase 4 — Supabase Storage
 
-### Task 4.1 — Configure R2 client
-- [ ] Verify current S3-compatible SDK setup.
-- [ ] Configure server-only R2 client.
+### Task 4.1 — Configure Supabase Storage client
+- [ ] Verify current `@supabase/supabase-js` Storage setup.
+- [ ] Configure server-only Supabase Storage client.
 - [ ] Add required environment variables to `.env.example`.
-- [ ] Configure public/custom image delivery base URL.
+- [ ] Create a public bucket for product images.
 - [ ] Add a small storage service with focused responsibilities.
 
 **Acceptance criteria**
-- Server can communicate with the configured R2 bucket.
+- Server can communicate with the configured Supabase Storage bucket.
 - Secrets are not exposed in client bundles.
 - Missing configuration produces a clear server-side error.
 
 ### Task 4.2 — Implement secure upload flow
-- [ ] Add admin-only presigned upload endpoint.
+- [ ] Add admin-only signed upload URL endpoint.
 - [ ] Validate MIME type, file size, and generated object key.
 - [ ] Add upload confirmation endpoint.
 - [ ] Persist image metadata in PostgreSQL.
@@ -191,10 +191,10 @@
 
 **Acceptance criteria**
 - Only admins can request upload URLs.
-- Browser uploads directly to R2 using a short-lived URL.
+- Browser uploads directly to Supabase Storage using a signed upload URL.
 - Database stores metadata/object key, not image binary.
 - Invalid files and unauthorized requests are rejected.
-- Product images render using the configured delivery URL.
+- Product images render using the public Supabase Storage URL.
 
 ### Task 4.3 — Integrate image management UI
 - [ ] Add image selection and upload progress.
@@ -334,31 +334,31 @@
 - Stock deduction and order creation are atomic.
 - Concurrent checkout cannot oversell stock.
 
-### Task 7.3 — Implement payment simulation
-- [ ] Build payment simulation endpoint.
-- [ ] Support explicit success and failure outcomes.
-- [ ] Enforce customer ownership.
-- [ ] Reject invalid/repeated transitions.
-- [ ] Implement guarded stock restoration on failed/cancelled orders.
-- [ ] Make stock restoration idempotent.
+### Task 7.3 — Integrate Midtrans Sandbox payment
+- [ ] Verify current Midtrans Snap and webhook documentation.
+- [ ] Add sandbox keys to `.env.example` (placeholders only).
+- [ ] Create Snap token endpoint with customer ownership check.
+- [ ] Implement webhook with `signature_key` verification.
+- [ ] Reject invalid transitions and handle repeated notifications.
+- [ ] Implement idempotent stock restoration on failed/cancelled orders.
+- [ ] Test the webhook through a tunnel or deployed URL.
 
 **Acceptance criteria**
-- No real payment credentials are collected.
-- Payment state changes only on the server.
-- Repeated requests cannot double-restock inventory.
+- Sandbox only; no real money or real credentials.
+- Payment state changes only on the server after signature verification.
+- Repeated notifications cannot double-restock inventory.
 - Payment and order statuses remain consistent.
 
 ### Task 7.4 — Build checkout and payment UI
 - [ ] Build address selection.
 - [ ] Build order summary.
 - [ ] Display flat-rate simulated shipping.
-- [ ] Build order confirmation page.
-- [ ] Build clearly labeled simulated payment screen.
-- [ ] Show success and failure states.
+- [ ] Open Midtrans Snap from the pay button.
+- [ ] Build success, pending, and failed screens labeled as demo.
 
 **Acceptance criteria**
-- Customer can complete both simulated outcomes.
-- UI displays server-calculated totals.
+- Customer can complete successful and failed sandbox payments.
+- UI displays server-calculated totals and server-confirmed status.
 - Failure state explains what happened and what the customer can do next.
 
 ### Task 7.5 — Build customer order pages
@@ -370,6 +370,15 @@
 **Acceptance criteria**
 - Customer sees only their own orders.
 - Order item snapshots display historical purchase data.
+
+### Task 7.6 — Build printable receipt
+- [ ] Build receipt page for paid orders from order snapshots.
+- [ ] Add print styles and a print / "Save as PDF" button.
+- [ ] Mark it "DEMO - not proof of payment".
+
+**Acceptance criteria**
+- Only the owner or an admin can open the receipt.
+- Totals match the order snapshot.
 
 ## Phase 8 — Admin Orders and Dashboard
 

@@ -21,7 +21,7 @@
 - Use plural, lowercase resource names: `/products`, `/categories`, `/orders`, `/addresses`.
 - Use kebab-case for multi-word segments: `/product-images`, `/low-stock`.
 - Nest at most one level. Put the parent resource first: `/orders/:id/payments`.
-- Use sub-resource actions only for operations that are not plain CRUD: `/orders/:id/payments/simulate`.
+- Use sub-resource actions only for operations that are not plain CRUD: `/orders/:id/payments`.
 - Put admin-only resources under `/api/v1/admin/*`, for example `/admin/orders` and `/admin/dashboard`.
 - Treat identifiers as opaque strings. Clients must not assume a specific ID format.
 - Do not use verbs for CRUD operations. Use HTTP methods instead.
@@ -84,6 +84,7 @@ Collection endpoints use pagination. `GET` and `PATCH` are idempotent; `DELETE` 
 | Customer | Valid session required. Owner-only unless documented otherwise. |
 | Admin | Valid session with `admin` role required. |
 | Owner/Admin | Valid session; owner of the resource or an admin. |
+| Signature | No session. The provider's notification signature is verified on the server. |
 
 ## 5. Requests
 
@@ -367,3 +368,25 @@ Before the first application endpoint is merged:
 - Repeated archive requests succeed for an existing category.
 - Success: `204 No Content`.
 - Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
+
+### Payments (Midtrans Sandbox, Task 7.3)
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/api/v1/orders/:id/payments` | Customer (owner) | Create a Snap token |
+| `POST` | `/api/v1/payments/midtrans/notification` | Signature | Receive payment status |
+
+#### `POST /api/v1/orders/:id/payments`
+
+- No request body. The amount comes from the order on the server.
+- Success: `200 OK` with `{ "token": "...", "redirectUrl": "..." }` in `data`.
+- Errors: `401`, `404 NOT_FOUND` (missing or not owned), `409 INVALID_STATUS_TRANSITION` (order not payable), `503 SERVICE_UNAVAILABLE` (Midtrans unreachable).
+
+#### `POST /api/v1/payments/midtrans/notification`
+
+- Body is defined by Midtrans and uses snake_case. Do not reject unknown fields.
+- Verify `signature_key`: SHA512(`order_id` + `status_code` + `gross_amount` + Signature Secret Key), using the values exactly as received.
+- Check that the order exists and the amount matches before changing anything.
+- `settlement`, or `capture` with `fraud_status` `accept`, maps to `paid`; `pending`, or `capture` with `fraud_status` `challenge`, stays `pending`; `deny`, `cancel`, `expire`, `failure` map to `failed`.
+- Repeated notifications return `200` and change nothing. A `paid` payment is never downgraded by a late notification.
+- Errors: `400 VALIDATION_ERROR`, `403 FORBIDDEN` (bad signature), `404 NOT_FOUND`.

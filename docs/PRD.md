@@ -31,7 +31,7 @@ This is a **single-vendor store**, not a multi-vendor marketplace. There is one 
 
 The first release will not include:
 - Multi-vendor or seller onboarding.
-- Real payment gateway integration or real-money processing.
+- Midtrans production mode or real-money processing (Midtrans Sandbox only).
 - Real courier API integration or live shipment tracking.
 - Native mobile applications.
 - Multi-currency support.
@@ -99,7 +99,7 @@ Admin access must be enforced on the server. Hiding admin links in the UI is not
 - Customer and admin route protection.
 - Product and category management.
 - Product variants with size, color, SKU, and stock.
-- Product image upload using Cloudflare R2.
+- Product image upload using Supabase Storage.
 - Storefront catalog, search, filters, sorting, and product details.
 - Customer cart.
 - Shipping addresses.
@@ -119,7 +119,7 @@ Admin access must be enforced on the server. Hiding admin links in the UI is not
 ### P2 — Future enhancements
 
 - Discount coupons and promotions.
-- Real payment gateway.
+- Midtrans production (real payments).
 - Courier integration.
 - Email notifications.
 - Advanced analytics.
@@ -205,15 +205,15 @@ Suggested variant fields:
 
 The final price for a variant is derived from the product base price plus its price adjustment. The server is the source of truth.
 
-### 4.4 Product images and Cloudflare R2
+### 4.4 Product images and Supabase Storage
 
-Store image files in Cloudflare R2. Store only image metadata and object keys in PostgreSQL.
+Store image files in Supabase Storage. Store only image metadata and object keys in PostgreSQL.
 
 Recommended upload flow:
 1. Admin requests an upload URL from the API.
 2. API verifies the admin session and validates file metadata.
-3. API creates a unique object key and a short-lived presigned upload URL.
-4. Browser uploads the file directly to R2.
+3. API creates a unique object key and a signed upload URL (Supabase signed upload URLs are valid for 2 hours).
+4. Browser uploads the file directly to Supabase Storage using the signed URL.
 5. Admin confirms the upload with the API.
 6. API stores the image metadata and object key in PostgreSQL.
 
@@ -221,14 +221,14 @@ Requirements:
 - Restrict uploads to approved image MIME types.
 - Enforce a configurable maximum file size.
 - Generate unique object keys; never trust a user-provided storage path.
-- Do not expose R2 secret credentials to the browser.
+- Do not expose the Supabase secret key to the browser.
 - Store object key, alt text, sort order, and associated product ID.
 - Support multiple images per product and a primary image.
 - Handle failed or abandoned uploads safely.
 - Deleting a product image must coordinate database metadata removal and object deletion.
-- Use a public custom domain or another explicitly configured delivery method for displaying images.
+- Use a public bucket for product images and build image URLs from the object key with `getPublicUrl`.
 
-Do not assume that a public bucket URL exists. Configure the delivery base URL through environment variables.
+The bucket must be explicitly set to public. Configure the project URL and bucket name through environment variables.
 
 ### 4.5 Cart
 
@@ -274,27 +274,22 @@ Order item snapshot should include:
 - Quantity.
 - Line subtotal.
 
-### 4.8 Simulated payment
+### 4.8 Simulated payment (Midtrans Sandbox)
 
-No real money is processed.
+No real money is processed. Use Midtrans Snap in Sandbox mode only.
 
 Requirements:
-- Create a payment record when an order is created.
-- Initial payment status is `pending`.
-- Provide a simulated payment screen with explicit success and failure choices.
-- Only the server may transition payment status.
-- Successful simulation changes payment status to `paid`.
-- Failed simulation changes payment status to `failed`.
+- Create a payment record with status `pending` when an order is created.
+- The server creates the Snap token using server-calculated totals.
+- Show result screens for success, pending, and failed payments.
+- Only a server-side webhook with a verified `signature_key` (Signature Secret Key) may change payment status. Browser callbacks are never trusted.
+- Success changes status to `paid`; deny, cancel, or expire changes it to `failed`.
+- Handle repeated or out-of-order notifications idempotently.
 - Payment actions must be authorized and tied to the current customer's order.
-- Prevent repeated or conflicting payment transitions.
-- Clearly label the feature as a simulation in the UI.
+- Label the UI clearly as a demo.
+- A paid order has a printable receipt page (browser "Save as PDF"), marked "DEMO - not proof of payment".
 
-Suggested payment methods for simulation:
-- Bank transfer (simulation).
-- E-wallet (simulation).
-- Cash on delivery (optional simulated selection).
-
-No card details, bank credentials, or actual payment credentials should be collected.
+Cash on delivery is out of scope. Keys stay in environment variables; never use production keys.
 
 ### 4.9 Order lifecycle
 
@@ -427,10 +422,11 @@ The exact response envelope should be standardized before implementing the first
 | POST | `/api/v1/orders` | Customer | Create order from cart |
 | GET | `/api/v1/orders` | Customer | List own orders |
 | GET | `/api/v1/orders/:id` | Owner/Admin | Get order details |
-| POST | `/api/v1/orders/:id/payments/simulate` | Customer | Simulate payment |
+| POST | `/api/v1/orders/:id/payments` | Owner | Create Midtrans Snap token |
+| POST | `/api/v1/payments/midtrans/notification` | Midtrans (signature) | Payment webhook |
 | GET | `/api/v1/admin/orders` | Admin | List all orders |
 | PATCH | `/api/v1/admin/orders/:id/status` | Admin | Update fulfillment status |
-| POST | `/api/v1/admin/uploads/presign` | Admin | Create R2 upload URL |
+| POST | `/api/v1/admin/uploads/presign` | Admin | Create Supabase Storage signed upload URL |
 | POST | `/api/v1/admin/uploads/confirm` | Admin | Confirm uploaded image |
 | GET | `/api/v1/admin/dashboard` | Admin | Dashboard summary |
 
@@ -492,7 +488,7 @@ Use UUIDs or another consistent identifier strategy. Add foreign keys, unique co
 - Ownership checks for customer resources.
 - Zod validation at API boundaries.
 - Safe handling of secrets through environment variables.
-- No privileged database or R2 credentials in client bundles.
+- No privileged database credentials or Supabase secret keys in client bundles.
 - Rate limiting for sensitive endpoints where appropriate.
 - Secure upload validation.
 - Protection against mass assignment.
@@ -504,7 +500,7 @@ Use UUIDs or another consistent identifier strategy. Add foreign keys, unique co
 - Select only required database columns.
 - Avoid N+1 query patterns.
 - Optimize and appropriately size product images.
-- Use image delivery through the configured R2 public/custom domain.
+- Use image delivery through the public Supabase Storage URL.
 - Add indexes for frequently filtered and joined fields.
 
 ### Reliability
@@ -542,7 +538,7 @@ Use UUIDs or another consistent identifier strategy. Add foreign keys, unique co
 | Database | Supabase PostgreSQL |
 | ORM | Prisma ORM |
 | Validation | Zod |
-| Object storage | Cloudflare R2 |
+| Object storage | Supabase Storage |
 | API | Next.js Route Handlers |
 | API documentation | OpenAPI |
 | Testing | Vitest and an appropriate integration/e2e test tool |
@@ -605,11 +601,12 @@ DATABASE_URL=
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=
 
-R2_ACCOUNT_ID=
-R2_ACCESS_KEY_ID=
-R2_SECRET_ACCESS_KEY=
-R2_BUCKET_NAME=
-R2_PUBLIC_BASE_URL=
+SUPABASE_URL=
+SUPABASE_SECRET_KEY=
+SUPABASE_STORAGE_BUCKET=
+MIDTRANS_SERVER_KEY=
+MIDTRANS_SIGNATURE_SECRET_KEY=
+NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=
 
 APP_URL=
 ```
@@ -626,7 +623,7 @@ The first release is considered functionally complete when:
 2. A customer can register, sign in, and sign out.
 3. A customer cannot access another customer's private resources.
 4. An admin can create and manage categories, products, variants, and images.
-5. Product images upload to R2 and are displayed through the configured delivery URL.
+5. Product images upload to Supabase Storage and are displayed through their public URL.
 6. A customer can add an available variant to their cart and update/remove it.
 7. A customer can manage addresses.
 8. Checkout recalculates prices and validates stock on the server.
@@ -648,9 +645,9 @@ The following are initial defaults to confirm during implementation:
 - Currency is Indonesian Rupiah (IDR).
 - Shipping uses a configurable flat-rate simulation.
 - Product variants use size and color attributes.
-- Product image delivery uses a configured R2 public/custom domain.
+- Product image delivery uses a public Supabase Storage bucket.
 - Prisma ORM is the database access layer.
-- Payment is simulation only.
-- No real courier or payment provider is connected.
+- Payment is simulation only, through Midtrans Sandbox.
+- No real courier or production payment provider is connected.
 
 Do not silently expand scope. Ask before adding a major dependency, feature, or external service.
