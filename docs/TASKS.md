@@ -142,11 +142,11 @@
 - Duplicate SKU and invalid price/stock values are rejected.
 
 ### Task 3.3 — Implement product REST API
-- [ ] Implement public product listing.
-- [ ] Add pagination, search, category filter, price filter, size/color filter, and sorting.
-- [ ] Implement product detail endpoint.
-- [ ] Implement admin create/update/archive endpoints.
-- [ ] Validate all query parameters and request bodies.
+- [x] Implement public product listing.
+- [x] Add pagination, search, category filter, price filter, size/color filter, and sorting.
+- [x] Implement product detail endpoint.
+- [x] Implement admin create/update/archive endpoints.
+- [x] Validate all query parameters and request bodies.
 
 **Acceptance criteria**
 - Public API only returns active/published products.
