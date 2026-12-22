@@ -130,11 +130,11 @@
 - Duplicate slugs are handled safely.
 
 ### Task 3.2 — Create product and variant data model
-- [ ] Create product schema.
-- [ ] Create product variant schema.
-- [ ] Add foreign keys, indexes, unique SKU constraint, and timestamps.
-- [ ] Define product and variant status behavior.
-- [ ] Add seed data for development if useful.
+- [x] Create product schema.
+- [x] Create product variant schema.
+- [x] Add foreign keys, indexes, unique SKU constraint, and timestamps.
+- [x] Define product and variant status behavior.
+- [x] Add seed data for development if useful.
 
 **Acceptance criteria**
 - Product can have multiple variants.
