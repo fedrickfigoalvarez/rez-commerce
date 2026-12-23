@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProductList } from "@/components/admin/product-list";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
+import { Card } from "@/components/ui/shadcn/card";
 import { requireAdmin } from "@/lib/auth/guards";
 
 export const instant = false;
@@ -21,23 +22,20 @@ export default async function AdminProductsPage() {
         title="Products"
         description="Search, filter, edit, and archive catalog products."
         action={
-          <Link
-            href="/admin/products/new"
-            className={buttonClassName("primary")}
-          >
-            New product
-          </Link>
+          <Button asChild>
+            <Link href="/admin/products/new">New product</Link>
+          </Button>
         }
       />
       <Suspense
         fallback={
-          <div
+          <Card
             role="status"
             aria-live="polite"
-            className="rounded-sm border border-border bg-surface p-6 text-sm text-muted"
+            className="p-6 text-sm text-muted-foreground"
           >
             Loading products...
-          </div>
+          </Card>
         }
       >
         <ProductList />

@@ -4,7 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ProductStatusBadge } from "@/components/admin/product-status-badge";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
+import { Skeleton } from "@/components/ui/shadcn/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/shadcn/table";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedbackAlert } from "@/components/ui/feedback-alert";
@@ -47,13 +56,13 @@ function ProductListSkeleton() {
         <div
           key={index}
           aria-hidden="true"
-          className="flex animate-pulse flex-wrap items-center gap-4 rounded-sm border border-border p-3 motion-reduce:animate-none"
+          className="flex flex-wrap items-center gap-4 rounded-lg border border-border p-3"
         >
-          <div className="h-10 w-10 shrink-0 rounded-sm bg-accent-soft" />
-          <div className="h-4 w-40 rounded bg-accent-soft" />
-          <div className="h-4 w-24 rounded bg-accent-soft" />
-          <div className="h-4 w-28 rounded bg-accent-soft" />
-          <div className="h-4 w-20 rounded bg-accent-soft" />
+          <Skeleton className="size-10 shrink-0 rounded-lg" />
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-4 w-20" />
         </div>
       ))}
     </div>
@@ -233,7 +242,7 @@ export function ProductList() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-sm border border-border bg-surface p-4 sm:p-5">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <form
           key={q}
           onSubmit={handleSearchSubmit}
@@ -252,41 +261,47 @@ export function ProductList() {
             id="product-status-filter"
             name="status"
             label="Status"
-            value={status}
-            onChange={(event) =>
-              updateParams({ status: event.target.value || null, page: null })
+            value={status || "all"}
+            options={[
+              { value: "all", label: "All statuses" },
+              { value: "draft", label: "Draft" },
+              { value: "active", label: "Active" },
+              { value: "archived", label: "Archived" },
+            ]}
+            onValueChange={(value) =>
+              updateParams({
+                status: value === "all" ? null : value,
+                page: null,
+              })
             }
-          >
-            <option value="">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
-          </SelectField>
+          />
           <SelectField
             id="product-category-filter"
             name="category"
             label="Category"
-            value={category}
-            onChange={(event) =>
-              updateParams({ category: event.target.value || null, page: null })
+            value={category || "all"}
+            options={[
+              { value: "all", label: "All categories" },
+              ...categories.map((item) => ({
+                value: item.slug,
+                label: `${item.name}${item.isActive ? "" : " (inactive)"}`,
+              })),
+            ]}
+            onValueChange={(value) =>
+              updateParams({
+                category: value === "all" ? null : value,
+                page: null,
+              })
             }
-          >
-            <option value="">All categories</option>
-            {categories.map((item) => (
-              <option key={item.id} value={item.slug}>
-                {item.name}
-                {item.isActive ? "" : " (inactive)"}
-              </option>
-            ))}
-          </SelectField>
+          />
           <div className="flex items-end">
-            <Button type="submit" className="w-full lg:w-auto">
+            <Button type="submit" className="h-10 w-full lg:w-auto">
               Search
             </Button>
           </div>
         </form>
         {categoriesError ? (
-          <p role="status" className="mt-3 text-sm text-warning">
+          <p role="status" className="mt-3 text-sm text-destructive">
             {categoriesError}
           </p>
         ) : null}
@@ -294,14 +309,14 @@ export function ProductList() {
 
       {feedback ? <FeedbackAlert tone="success">{feedback}</FeedbackAlert> : null}
 
-      <section className="overflow-hidden rounded-sm border border-border bg-surface">
+      <section className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
           <div>
             <h2 className="text-sm font-semibold text-foreground">
               Product catalog
             </h2>
             {pagination && !isLoading ? (
-              <p className="mt-0.5 text-xs text-muted">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {pagination.total}{" "}
                 {pagination.total === 1 ? "product" : "products"}
               </p>
@@ -383,114 +398,106 @@ export function ProductList() {
               title="No products yet"
               description="Create your first product to start building the catalog."
               action={
-                <Link
-                  href="/admin/products/new"
-                  className={buttonClassName("primary", "sm")}
-                >
-                  New product
-                </Link>
+                <Button asChild size="sm">
+                  <Link href="/admin/products/new">New product</Link>
+                </Button>
               }
             />
           )
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-left text-sm">
-              <thead className="bg-background/60 text-xs uppercase tracking-wide text-muted">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Product
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Category
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Base price
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Status
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
-                    Updated
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {products.map((product) => (
-                  <tr key={product.id} className="align-middle">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div
-                          aria-hidden="true"
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border bg-background text-muted"
+          <Table className="min-w-[860px]">
+            <TableHeader>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead scope="col" className="px-4 py-3">
+                  Product
+                </TableHead>
+                <TableHead scope="col" className="px-4 py-3">
+                  Category
+                </TableHead>
+                <TableHead scope="col" className="px-4 py-3">
+                  Base price
+                </TableHead>
+                <TableHead scope="col" className="px-4 py-3">
+                  Status
+                </TableHead>
+                <TableHead scope="col" className="px-4 py-3">
+                  Updated
+                </TableHead>
+                <TableHead scope="col" className="px-4 py-3 text-right">
+                  Actions
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {products.map((product) => (
+                <TableRow key={product.id}>
+                  <TableCell className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          className="h-5 w-5"
                         >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            className="h-5 w-5"
-                          >
-                            <rect x="3" y="4" width="18" height="16" rx="2" />
-                            <circle cx="8.5" cy="9.5" r="1.5" />
-                            <path d="m21 15-5-5-7 7-3-3-3 3" />
-                          </svg>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-medium text-foreground">
-                            {product.name}
-                          </p>
-                          <p className="truncate text-xs text-muted">
-                            {product.slug}
-                          </p>
-                        </div>
-                        <span className="sr-only">No product image</span>
+                          <rect x="3" y="4" width="18" height="16" rx="2" />
+                          <circle cx="8.5" cy="9.5" r="1.5" />
+                          <path d="m21 15-5-5-7 7-3-3-3 3" />
+                        </svg>
                       </div>
-                    </td>
-                    <td className="px-4 py-3 text-foreground">
-                      {product.category.name}
-                    </td>
-                    <td className="px-4 py-3 text-foreground">
-                      {formatIdr(product.basePrice)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <ProductStatusBadge status={product.status} />
-                    </td>
-                    <td className="px-4 py-3 text-muted">
-                      {formatDateTime(product.updatedAt)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
-                        <Link
-                          href={`/admin/products/${product.id}/edit`}
-                          className={buttonClassName("secondary", "sm")}
-                        >
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground">
+                          {product.name}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {product.slug}
+                        </p>
+                      </div>
+                      <span className="sr-only">No product image</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-foreground">
+                    {product.category.name}
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-foreground">
+                    {formatIdr(product.basePrice)}
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
+                    <ProductStatusBadge status={product.status} />
+                  </TableCell>
+                  <TableCell className="px-4 py-3 text-muted-foreground">
+                    {formatDateTime(product.updatedAt)}
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/admin/products/${product.id}/edit`}>
                           Edit
                         </Link>
-                        <Button
-                          variant="danger-outline"
-                          size="sm"
-                          onClick={() => setArchiveTarget(product)}
-                          disabled={
-                            product.status === "archived" || isArchiving
-                          }
-                        >
-                          Archive
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setArchiveTarget(product)}
+                        disabled={product.status === "archived" || isArchiving}
+                      >
+                        Archive
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
 
         {!isLoading && !error && pagination && pagination.totalPages > 1 ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-            <p className="text-sm text-muted">
+            <p className="text-sm text-muted-foreground">
               Page {pagination.page} of {pagination.totalPages}
             </p>
             <div className="flex gap-2">

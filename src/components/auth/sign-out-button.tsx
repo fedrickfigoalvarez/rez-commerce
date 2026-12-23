@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/shadcn/button";
 import { authClient } from "@/lib/auth/auth-client";
 
 export function SignOutButton() {
@@ -36,17 +37,18 @@ export function SignOutButton() {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <button
+      <Button
         type="button"
+        variant="outline"
         onClick={handleSignOut}
         disabled={isPending}
         aria-busy={isPending}
-        className="min-h-11 rounded-sm border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-11 rounded-sm bg-card px-4 py-2.5 hover:border-primary"
       >
         {isPending ? "Signing out..." : "Sign out"}
-      </button>
+      </Button>
       {error ? (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}

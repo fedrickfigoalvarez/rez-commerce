@@ -13,18 +13,18 @@ async function AuthStatus() {
         <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
           Signed in as {session.user.name}
         </h1>
-        <p className="text-sm text-muted">{session.user.email}</p>
+        <p className="text-sm text-muted-foreground">{session.user.email}</p>
         <nav className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/account"
-            className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             My account
           </Link>
           {session.user.role === "admin" ? (
             <Link
               href="/admin"
-              className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Admin
             </Link>
@@ -40,19 +40,19 @@ async function AuthStatus() {
       <h1 className="font-display max-w-md text-3xl font-semibold tracking-tight text-foreground">
         Shop the collection
       </h1>
-      <p className="text-sm text-muted">
+      <p className="text-sm text-muted-foreground">
         Sign in or create an account to continue.
       </p>
       <nav className="mt-2 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/sign-in"
-          className="inline-flex min-h-11 items-center rounded-sm bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-strong outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 items-center rounded-sm bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Sign in
         </Link>
         <Link
           href="/sign-up"
-          className="inline-flex min-h-11 items-center rounded-sm border border-border bg-surface px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Create account
         </Link>
@@ -73,12 +73,12 @@ export default function Home() {
         </p>
         <span
           aria-hidden="true"
-          className="h-0.5 w-10 rounded-full bg-highlight"
+          className="h-0.5 w-10 rounded-full bg-primary"
         />
       </div>
       <Suspense
         fallback={
-          <p className="text-sm text-muted" role="status">
+          <p className="text-sm text-muted-foreground" role="status">
             Loading account...
           </p>
         }

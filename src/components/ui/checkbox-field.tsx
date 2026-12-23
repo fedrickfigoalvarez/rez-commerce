@@ -1,33 +1,50 @@
-import type { ComponentProps } from "react";
+"use client";
 
-type CheckboxFieldProps = ComponentProps<"input"> & {
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@/components/ui/shadcn/field";
+import { Checkbox } from "@/components/ui/shadcn/checkbox";
+
+type CheckboxFieldProps = {
   id: string;
+  name?: string;
   label: string;
   hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onCheckedChange: (checked: boolean) => void;
 };
 
 export function CheckboxField({
   id,
+  name,
   label,
   hint,
-  className,
-  ...inputProps
+  checked,
+  disabled,
+  onCheckedChange,
 }: CheckboxFieldProps) {
+  const descriptionId = hint ? `${id}-hint` : undefined;
+
   return (
-    <div>
-      <label
-        htmlFor={id}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground"
-      >
-        <input
-          id={id}
-          type="checkbox"
-          className={`h-4 w-4 rounded-sm border-border accent-accent ${className ?? ""}`}
-          {...inputProps}
-        />
-        {label}
-      </label>
-      {hint ? <p className="text-sm text-muted">{hint}</p> : null}
-    </div>
+    <Field orientation="horizontal" className="items-start gap-3">
+      <Checkbox
+        id={id}
+        name={name}
+        checked={checked}
+        disabled={disabled}
+        aria-describedby={descriptionId}
+        onCheckedChange={(nextChecked) => onCheckedChange(nextChecked === true)}
+        className="mt-0.5"
+      />
+      <div className="grid gap-1">
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        {hint ? (
+          <FieldDescription id={descriptionId}>{hint}</FieldDescription>
+        ) : null}
+      </div>
+    </Field>
   );
 }

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProductEditor } from "@/components/admin/product-editor";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
 import { ApiError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth/guards";
 import {
@@ -59,12 +59,9 @@ export default async function EditProductPage({
         title={`Edit ${product.name}`}
         description="Update product details, publication status, and variants."
         action={
-          <Link
-            href="/admin/products"
-            className={buttonClassName("secondary")}
-          >
-            Back to products
-          </Link>
+          <Button asChild variant="outline">
+            <Link href="/admin/products">Back to products</Link>
+          </Button>
         }
       />
       <ProductEditor

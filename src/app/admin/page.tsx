@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/shadcn/card";
 import { requireAdmin } from "@/lib/auth/guards";
 
 export const instant = false;
@@ -21,43 +28,40 @@ export default async function AdminPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="rounded-sm border border-border bg-surface p-5">
-          <h2 className="text-lg font-semibold text-foreground">Products</h2>
-          <p className="mt-1.5 text-sm text-muted">
-            Create and edit products, manage variants and stock, and publish or
-            archive catalog items.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link
-              href="/admin/products"
-              className={buttonClassName("primary", "sm")}
-            >
-              Manage products
-            </Link>
-            <Link
-              href="/admin/products/new"
-              className={buttonClassName("secondary", "sm")}
-            >
-              New product
-            </Link>
-          </div>
-        </section>
+        <Card>
+          <CardHeader>
+            <CardTitle>Products</CardTitle>
+            <CardDescription>
+              Create and edit products, manage variants and stock, and publish
+              or archive catalog items.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild size="sm">
+                <Link href="/admin/products">Manage products</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/admin/products/new">New product</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
-        <section className="rounded-sm border border-border bg-surface p-5">
-          <h2 className="text-lg font-semibold text-foreground">Categories</h2>
-          <p className="mt-1.5 text-sm text-muted">
-            Organize the catalog by creating, editing, archiving, and
-            reactivating categories.
-          </p>
-          <div className="mt-4">
-            <Link
-              href="/admin/categories"
-              className={buttonClassName("primary", "sm")}
-            >
-              Manage categories
-            </Link>
-          </div>
-        </section>
+        <Card>
+          <CardHeader>
+            <CardTitle>Categories</CardTitle>
+            <CardDescription>
+              Organize the catalog by creating, editing, archiving, and
+              reactivating categories.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild size="sm">
+              <Link href="/admin/categories">Manage categories</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

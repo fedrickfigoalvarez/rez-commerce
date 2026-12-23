@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/shadcn/badge";
 
 export type StatusBadgeTone =
   | "success"
@@ -7,13 +8,19 @@ export type StatusBadgeTone =
   | "neutral"
   | "accent";
 
-const toneClassNames: Record<StatusBadgeTone, string> = {
-  success: "border-success/30 bg-success/10 text-success",
-  warning: "border-warning/30 bg-warning/10 text-warning",
-  danger: "border-danger/30 bg-danger/10 text-danger",
-  neutral: "border-border bg-background text-muted",
-  accent: "border-accent/30 bg-accent-soft text-accent-strong",
-};
+const toneConfig = {
+  success: { variant: "default", className: "" },
+  warning: { variant: "secondary", className: "" },
+  danger: { variant: "destructive", className: "" },
+  neutral: { variant: "outline", className: "text-muted-foreground" },
+  accent: { variant: "secondary", className: "" },
+} as const satisfies Record<
+  StatusBadgeTone,
+  {
+    variant: "default" | "secondary" | "destructive" | "outline";
+    className: string;
+  }
+>;
 
 type StatusBadgeProps = {
   tone?: StatusBadgeTone;
@@ -24,11 +31,11 @@ export function StatusBadge({
   tone = "neutral",
   children,
 }: StatusBadgeProps) {
+  const config = toneConfig[tone];
+
   return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${toneClassNames[tone]}`}
-    >
+    <Badge variant={config.variant} className={config.className}>
       {children}
-    </span>
+    </Badge>
   );
 }
