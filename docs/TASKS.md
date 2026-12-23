@@ -156,11 +156,11 @@
 - API tests cover validation and authorization.
 
 ### Task 3.4 — Build admin catalog UI
-- [ ] Build product listing and empty/loading/error states.
-- [ ] Build create/edit product form.
-- [ ] Build category management UI.
-- [ ] Build variant management UI.
-- [ ] Add confirmation for destructive or archival actions.
+- [x] Build product listing and empty/loading/error states.
+- [x] Build create/edit product form.
+- [x] Build category management UI.
+- [x] Build variant management UI.
+- [x] Add confirmation for destructive or archival actions.
 
 **Acceptance criteria**
 - Admin can manage products, categories, and variants through the UI.

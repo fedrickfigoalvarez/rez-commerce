@@ -80,6 +80,25 @@ export async function listActiveCategories(
   };
 }
 
+export async function listAdminCategories(
+  query: PaginationQuery,
+  repository: CategoryRepository = categoryRepository,
+): Promise<ActiveCategoryList> {
+  const { items, total } = await repository.findAdminPage({
+    skip: (query.page - 1) * query.limit,
+    take: query.limit,
+  });
+
+  return {
+    items: items.map(toCategoryDto),
+    pagination: createPaginationMeta({
+      page: query.page,
+      limit: query.limit,
+      total,
+    }),
+  };
+}
+
 export async function createCategory(
   input: CreateCategoryInput,
   repository: CategoryRepository = categoryRepository,

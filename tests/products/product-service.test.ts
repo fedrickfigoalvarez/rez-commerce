@@ -14,7 +14,9 @@ import type {
 import {
   archiveProduct,
   createProduct,
+  getAdminProduct,
   getPublicProduct,
+  listAdminProducts,
   listPublicProducts,
   updateProduct,
 } from "@/lib/products/service";
@@ -73,6 +75,7 @@ function createRepository(
 ): ProductRepository {
   return {
     findPublicPage: async () => ({ items: [], total: 0 }),
+    findAdminPage: async () => ({ items: [], total: 0 }),
     findPublicByIdentifier: async () => null,
     findById: async () => null,
     categoryExists: async () => true,
@@ -163,6 +166,51 @@ describe("listPublicProducts", () => {
   });
 });
 
+describe("listAdminProducts", () => {
+  test("forwards status filter and returns all matching statuses", async () => {
+    const repository = createRepository({
+      findAdminPage: async (params) => {
+        expect(params).toEqual({
+          skip: 0,
+          take: 20,
+          q: "jacket",
+          category: "outerwear",
+          status: "archived",
+          sortBy: "createdAt",
+          order: "desc",
+        });
+
+        return {
+          items: [
+            makeProduct({
+              id: "product-archived",
+              slug: "archived-jacket",
+              status: "archived",
+            }) as ProductWithCategory,
+          ],
+          total: 1,
+        };
+      },
+    });
+
+    const result = await listAdminProducts(
+      {
+        page: 1,
+        limit: 20,
+        q: "jacket",
+        category: "outerwear",
+        status: "archived",
+        sortBy: "createdAt",
+        order: "desc",
+      },
+      repository,
+    );
+
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]?.status).toBe("archived");
+  });
+});
+
 describe("getPublicProduct", () => {
   test("returns active variants with derived final price and empty images", async () => {
     const repository = createRepository({
@@ -192,6 +240,46 @@ describe("getPublicProduct", () => {
 
   test("returns not found when no active product matches", async () => {
     await expectApiError(getPublicProduct("missing", createRepository()), {
+      code: "NOT_FOUND",
+      status: 404,
+      message: "Product not found.",
+    });
+  });
+});
+
+describe("getAdminProduct", () => {
+  test("returns draft products with all variants", async () => {
+    const repository = createRepository({
+      findById: async () =>
+        makeProduct({
+          status: "draft",
+          variants: [
+            {
+              id: "variant-1",
+              productId: "product-1",
+              sku: "LINEN-M-SAND",
+              size: "M",
+              colorName: "Sand",
+              colorCode: "#D8C3A5",
+              priceAdjustment: 10000,
+              stockQuantity: 12,
+              isActive: false,
+              createdAt,
+              updatedAt,
+            },
+          ],
+        }),
+    });
+
+    const product = await getAdminProduct("product-1", repository);
+
+    expect(product.status).toBe("draft");
+    expect(product.variants).toHaveLength(1);
+    expect(product.variants[0]?.isActive).toBe(false);
+  });
+
+  test("returns not found for a missing product", async () => {
+    await expectApiError(getAdminProduct("missing", createRepository()), {
       code: "NOT_FOUND",
       status: 404,
       message: "Product not found.",

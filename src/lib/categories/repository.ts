@@ -23,6 +23,9 @@ export type CategoryRepository = {
   findActivePage(
     params: CategoryPageParams,
   ): Promise<{ items: Category[]; total: number }>;
+  findAdminPage(
+    params: CategoryPageParams,
+  ): Promise<{ items: Category[]; total: number }>;
   findById(id: string): Promise<Category | null>;
   create(data: CategoryCreateData): Promise<Category>;
   update(id: string, data: CategoryUpdateData): Promise<Category>;
@@ -38,6 +41,19 @@ export const categoryRepository: CategoryRepository = {
         take,
       }),
       prisma.category.count({ where: { isActive: true } }),
+    ]);
+
+    return { items, total };
+  },
+
+  async findAdminPage({ skip, take }) {
+    const [items, total] = await prisma.$transaction([
+      prisma.category.findMany({
+        orderBy: { name: "asc" },
+        skip,
+        take,
+      }),
+      prisma.category.count(),
     ]);
 
     return { items, total };

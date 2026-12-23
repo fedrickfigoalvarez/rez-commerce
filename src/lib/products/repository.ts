@@ -34,6 +34,16 @@ export type ProductPageParams = {
   order: SortOrder;
 };
 
+export type AdminProductPageParams = {
+  skip: number;
+  take: number;
+  q?: string;
+  category?: string;
+  status?: ProductStatus;
+  sortBy: ProductSortField;
+  order: SortOrder;
+};
+
 export type ProductCreateData = {
   categoryId: string;
   name: string;
@@ -55,6 +65,9 @@ export type ProductUpdateData = Partial<{
 export type ProductRepository = {
   findPublicPage(
     params: ProductPageParams,
+  ): Promise<{ items: ProductWithCategory[]; total: number }>;
+  findAdminPage(
+    params: AdminProductPageParams,
   ): Promise<{ items: ProductWithCategory[]; total: number }>;
   findPublicByIdentifier(identifier: string): Promise<ProductWithDetails | null>;
   findById(id: string): Promise<ProductWithDetails | null>;
@@ -122,6 +135,24 @@ function buildPublicWhere(params: ProductPageParams): Prisma.ProductWhereInput {
   return where;
 }
 
+function buildAdminWhere(params: AdminProductPageParams): Prisma.ProductWhereInput {
+  const where: Prisma.ProductWhereInput = {};
+
+  if (params.q) {
+    where.name = { contains: params.q, mode: "insensitive" };
+  }
+
+  if (params.category) {
+    where.category = { slug: params.category };
+  }
+
+  if (params.status !== undefined) {
+    where.status = params.status;
+  }
+
+  return where;
+}
+
 function buildOrderBy(
   sortBy: ProductSortField,
   order: SortOrder,
@@ -139,6 +170,23 @@ function buildOrderBy(
 export const productRepository: ProductRepository = {
   async findPublicPage(params) {
     const where = buildPublicWhere(params);
+
+    const [items, total] = await prisma.$transaction([
+      prisma.product.findMany({
+        where,
+        include: { category: { select: categorySummarySelect } },
+        orderBy: buildOrderBy(params.sortBy, params.order),
+        skip: params.skip,
+        take: params.take,
+      }),
+      prisma.product.count({ where }),
+    ]);
+
+    return { items, total };
+  },
+
+  async findAdminPage(params) {
+    const where = buildAdminWhere(params);
 
     const [items, total] = await prisma.$transaction([
       prisma.product.findMany({

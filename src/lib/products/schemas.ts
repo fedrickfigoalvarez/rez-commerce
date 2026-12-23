@@ -77,27 +77,45 @@ function nonNegativeIntegerQueryParam(label: string) {
     );
 }
 
+const productListQueryFields = {
+  q: searchQuerySchema.optional(),
+  category: filterSlugSchema.optional(),
+  minPrice: nonNegativeIntegerQueryParam("minPrice").optional(),
+  maxPrice: nonNegativeIntegerQueryParam("maxPrice").optional(),
+  size: variantFilterSchema.optional(),
+  color: variantFilterSchema.optional(),
+  sortBy: z.enum(["createdAt", "basePrice", "name"]).default("createdAt"),
+  order: z.enum(["asc", "desc"]).default("desc"),
+};
+
+function hasValidPriceRange(query: {
+  minPrice?: number;
+  maxPrice?: number;
+}): boolean {
+  return (
+    query.minPrice === undefined ||
+    query.maxPrice === undefined ||
+    query.minPrice <= query.maxPrice
+  );
+}
+
+const priceRangeRefinement = {
+  message: "minPrice must be less than or equal to maxPrice.",
+  path: ["minPrice"],
+};
+
 export const productListQuerySchema = paginationQuerySchema
+  .extend(productListQueryFields)
+  .refine(hasValidPriceRange, priceRangeRefinement);
+
+export const adminProductListQuerySchema = paginationQuerySchema
   .extend({
     q: searchQuerySchema.optional(),
     category: filterSlugSchema.optional(),
-    minPrice: nonNegativeIntegerQueryParam("minPrice").optional(),
-    maxPrice: nonNegativeIntegerQueryParam("maxPrice").optional(),
-    size: variantFilterSchema.optional(),
-    color: variantFilterSchema.optional(),
+    status: productStatusSchema.optional(),
     sortBy: z.enum(["createdAt", "basePrice", "name"]).default("createdAt"),
     order: z.enum(["asc", "desc"]).default("desc"),
-  })
-  .refine(
-    (query) =>
-      query.minPrice === undefined ||
-      query.maxPrice === undefined ||
-      query.minPrice <= query.maxPrice,
-    {
-      message: "minPrice must be less than or equal to maxPrice.",
-      path: ["minPrice"],
-    },
-  );
+  });
 
 export const createProductSchema = z.object({
   categoryId: categoryIdSchema,
@@ -126,5 +144,8 @@ export const productIdentifierParamSchema = z.object({
 });
 
 export type ProductListQuery = z.infer<typeof productListQuerySchema>;
+export type AdminProductListQuery = z.infer<
+  typeof adminProductListQuerySchema
+>;
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
