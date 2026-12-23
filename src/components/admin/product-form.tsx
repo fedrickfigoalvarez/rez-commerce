@@ -13,7 +13,7 @@ import { collectFieldErrors, parseNonNegativeInteger } from "@/lib/form";
 import { formatIdr } from "@/lib/format";
 import { createProductSchema } from "@/lib/products/schemas";
 import type { ProductDetailDto } from "@/lib/products/service";
-import { Button, buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
 import { FeedbackAlert } from "@/components/ui/feedback-alert";
 import { SelectField } from "@/components/ui/select-field";
 import { TextareaField } from "@/components/ui/textarea-field";
@@ -201,14 +201,14 @@ export function ProductForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-sm border border-border bg-surface p-5 sm:p-6"
+      className="rounded-xl border border-border bg-card p-5 sm:p-6"
     >
       <div className="space-y-5">
         <div>
           <h2 className="text-base font-semibold text-foreground">
             Product information
           </h2>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-muted-foreground">
             Fields marked as required must be completed before saving.
           </p>
         </div>
@@ -260,18 +260,15 @@ export function ProductForm({
             name="categoryId"
             label="Category"
             value={values.categoryId}
+            placeholder="Select a category"
+            options={categories.map((category) => ({
+              value: category.id,
+              label: `${category.name}${category.isActive ? "" : " (inactive)"}`,
+            }))}
             error={fieldErrors.categoryId}
             disabled={isSubmitting}
-            onChange={(event) => updateValue("categoryId", event.target.value)}
-          >
-            <option value="">Select a category</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-                {category.isActive ? "" : " (inactive)"}
-              </option>
-            ))}
-          </SelectField>
+            onValueChange={(value) => updateValue("categoryId", value)}
+          />
 
           <SelectField
             id="product-status"
@@ -279,16 +276,17 @@ export function ProductForm({
             label="Publication status"
             hint="Draft is hidden. Active is shown in the storefront. Archived is kept for records."
             value={values.status}
+            options={[
+              { value: "draft", label: "Draft" },
+              { value: "active", label: "Active" },
+              { value: "archived", label: "Archived" },
+            ]}
             error={fieldErrors.status}
             disabled={isSubmitting}
-            onChange={(event) =>
-              updateValue("status", event.target.value as ProductFormValues["status"])
+            onValueChange={(value) =>
+              updateValue("status", value as ProductFormValues["status"])
             }
-          >
-            <option value="draft">Draft</option>
-            <option value="active">Active</option>
-            <option value="archived">Archived</option>
-          </SelectField>
+          />
         </div>
 
         <div className="max-w-sm">
@@ -332,12 +330,9 @@ export function ProductForm({
               ? "Create product"
               : "Save changes"}
         </Button>
-        <Link
-          href="/admin/products"
-          className={buttonClassName("secondary")}
-        >
-          Cancel
-        </Link>
+        <Button variant="outline" asChild>
+          <Link href="/admin/products">Cancel</Link>
+        </Button>
       </div>
     </form>
   );

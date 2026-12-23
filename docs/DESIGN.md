@@ -55,56 +55,68 @@ Light theme:
 | Token | Value | Usage |
 |---|---|---|
 | `background` | `#E8FFFB` | Main page background |
-| `surface` | `#FFFFFF` | Cards, menus, forms |
 | `foreground` | `#004D4D` | Main text |
-| `muted` | `#3D6E6B` | Secondary text |
+| `card` | `#FFFFFF` | Cards, menus, forms |
+| `card-foreground` | `#004D4D` | Text on cards |
+| `popover` | `#FFFFFF` | Popovers and selects |
+| `popover-foreground` | `#004D4D` | Text in popovers |
+| `primary` | `#007E7A` | Primary actions, links, focus |
+| `primary-foreground` | `#FFFFFF` | Text on `primary` |
+| `secondary` | `#A6F4EA` | Badges, selected states, soft tint |
+| `secondary-foreground` | `#004D4D` | Text on `secondary` |
+| `muted` | `#D7F8F3` | Subtle surfaces |
+| `muted-foreground` | `#3D6E6B` | Secondary text |
+| `accent` | `#A6F4EA` | Hover and accent surfaces |
+| `accent-foreground` | `#004D4D` | Text on `accent` |
+| `destructive` | `#B33A32` | Error and destructive feedback |
+| `destructive-foreground` | `#FFFFFF` | Text on `destructive` |
 | `border` | `#8EDAD2` | Dividers and subtle borders |
-| `accent` | `#007E7A` | Primary actions, links, focus |
-| `accent-foreground` | `#FFFFFF` | Text on `accent` |
-| `accent-strong` | `#004D4D` | Hover/active emphasis for accent |
-| `accent-soft` | `#A6F4EA` | Badges, selected states, soft tint |
-| `highlight` | `#34DCC7` | Small decorative accents and active indicators |
-| `success` | `#287A55` | Success feedback |
-| `warning` | `#8A5A18` | Warning feedback |
-| `danger` | `#B33A32` | Error/destructive feedback |
+| `input` | `#8EDAD2` | Input borders |
+| `ring` | `#007E7A` | Focus rings |
 
 Dark theme:
 
 | Token | Value | Usage |
 |---|---|---|
 | `background` | `#052322` | Deep teal page background |
-| `surface` | `#0A3432` | Cards, menus, forms |
 | `foreground` | `#E8FFFB` | Main text |
-| `muted` | `#9BB3B0` | Secondary text |
+| `card` | `#0A3432` | Cards, menus, forms |
+| `card-foreground` | `#E8FFFB` | Text on cards |
+| `popover` | `#0A3432` | Popovers and selects |
+| `popover-foreground` | `#E8FFFB` | Text in popovers |
+| `primary` | `#34DCC7` | Primary actions, links, focus |
+| `primary-foreground` | `#004D4D` | Text on `primary` |
+| `secondary` | `#0F4A46` | Badges, selected states, soft tint |
+| `secondary-foreground` | `#E8FFFB` | Text on `secondary` |
+| `muted` | `#0F4A46` | Subtle surfaces |
+| `muted-foreground` | `#9BB3B0` | Secondary text |
+| `accent` | `#0F4A46` | Hover and accent surfaces |
+| `accent-foreground` | `#E8FFFB` | Text on `accent` |
+| `destructive` | `#F08A80` | Error and destructive feedback |
+| `destructive-foreground` | `#052322` | Text on `destructive` |
 | `border` | `#1F5C58` | Dividers and subtle borders |
-| `accent` | `#34DCC7` | Primary actions, links, focus |
-| `accent-foreground` | `#004D4D` | Text on `accent` |
-| `accent-strong` | `#A6F4EA` | Hover/active emphasis for accent |
-| `accent-soft` | `#0F4A46` | Badges, selected states, soft tint |
-| `highlight` | `#A6F4EA` | Small decorative accents and active indicators |
-| `success` | `#73C79D` | Success feedback |
-| `warning` | `#E5AE65` | Warning feedback |
-| `danger` | `#F08A80` | Error/destructive feedback |
+| `input` | `#1F5C58` | Input borders |
+| `ring` | `#34DCC7` | Focus rings |
 
-`surface` in light theme is neutral white. Dark background/surface and light `muted`/`border` are accessibility-driven tones derived from the same aqua-teal family; the rest map directly to or mix from the source palette.
+The token set follows the shadcn/ui CSS variable convention. Admin UI primitives live under `src/components/ui/shadcn/`. `card` in light theme is neutral white. Dark background/card and light `muted-foreground`/`border` are accessibility-driven tones derived from the same aqua-teal family; the rest map directly to or mix from the source palette.
 
 Guidelines:
 - Keep most screens neutral; do not turn whole sections into saturated aqua panels.
-- Use `accent` for primary buttons, links, focus rings, and selected states.
-- Use `accent-strong` for hover/active emphasis; use `accent-soft` for badges, selected backgrounds, and subtle tinted surfaces.
-- Use `highlight` only for thin accents such as short rules, underlines, or active indicators. Do not use bright aqua as body text on light backgrounds.
+- Use `primary` for primary buttons, links, focus rings, and selected states.
+- Use `secondary` for badges, selected backgrounds, and subtle tinted surfaces.
+- Use `primary` only for small accents such as short rules, underlines, or active indicators. Do not use bright aqua as body text on light backgrounds.
 - Do not use gradients, neon glows, or multiple competing accent colors. Small accent rules on the wordmark and auth shell are sufficient.
 - Never place white text on `#00B3A6`, `#34DCC7`, or `#A6F4EA`; use `#004D4D` ink when bright aqua is a surface.
-- Keep status colors semantic: green for success, amber for warning, red for danger. Pair color with text or icons.
+- Keep status feedback semantic: active/success uses `primary`, draft/warning uses `secondary`, archived/neutral uses `muted-foreground`, and error/destructive uses `destructive`. Pair color with text or icons.
 - Verify text and control contrast in both themes.
-- Use semantic tokens (`background`, `surface`, `foreground`, `muted`, `border`, `accent`, `accent-foreground`, `accent-strong`, `accent-soft`, `highlight`, status tokens) instead of hardcoded palette colors.
+- Use semantic tokens (`background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`) instead of hardcoded palette colors.
 - Follow system color preference by default; a user-selected theme is stored and applied through the `.dark` class on `<html>`.
 
 ### 2.3 Typography
 
 Use two web fonts loaded through `next/font/google` in the root layout:
 - UI, body, navigation, buttons, forms, prices, product names, and metadata: **Plus Jakarta Sans** (`font-sans`; default body font).
-- Display and editorial moments: **Playfair Display** (`font-display`).
+- Display and editorial moments: **Playfair Display** (`font-serif`).
 
 Usage rules:
 - Use Playfair Display selectively for hero headings, primary storefront page headings, collection titles, and editorial moments.

@@ -14,7 +14,15 @@ import {
   createVariantSchema,
   updateVariantSchema,
 } from "@/lib/variants/schemas";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/shadcn/table";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -225,10 +233,10 @@ export function VariantEditor({
   }
 
   return (
-    <section className="rounded-sm border border-border bg-surface p-5 sm:p-6">
+    <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold text-foreground">Variants</h2>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted-foreground">
           Stock is tracked per variant. Final price is the base price (
           {formatIdr(basePrice)}) plus the variant adjustment.
         </p>
@@ -245,7 +253,7 @@ export function VariantEditor({
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-sm border border-border bg-background/50 p-4"
+          className="rounded-xl border border-border bg-background/50 p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-foreground">
@@ -342,8 +350,8 @@ export function VariantEditor({
                 hint="Archived variants stay listed here but are unavailable to customers."
                 checked={values.isActive}
                 disabled={isSubmitting}
-                onChange={(event) =>
-                  updateValue("isActive", event.target.checked)
+                onCheckedChange={(checked) =>
+                  updateValue("isActive", checked)
                 }
               />
             </div>
@@ -361,50 +369,50 @@ export function VariantEditor({
         </form>
 
         {variants.length === 0 ? (
-          <div className="rounded-sm border border-dashed border-border">
+          <div className="rounded-xl border border-dashed border-border">
             <EmptyState
               title="No variants yet"
               description="Add at least one variant so customers can choose a size and color."
             />
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-sm border border-border">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="bg-background/60 text-xs uppercase tracking-wide text-muted">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
+          <div className="overflow-hidden rounded-xl border border-border">
+            <Table className="min-w-[760px]">
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead scope="col" className="px-4 py-3">
                     SKU
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3">
                     Size
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3">
                     Color
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3">
                     Price
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3">
                     Stock
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3">
                     Status
-                  </th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3 text-right">
                     Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {variants.map((variant) => (
-                  <tr key={variant.id} className="align-top">
-                    <td className="px-4 py-3 font-medium text-foreground">
+                  <TableRow key={variant.id} className="align-top">
+                    <TableCell className="px-4 py-3 font-medium text-foreground">
                       {variant.sku}
-                    </td>
-                    <td className="px-4 py-3 text-foreground">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-foreground">
                       {variant.size}
-                    </td>
-                    <td className="px-4 py-3 text-foreground">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-foreground">
                       <span className="inline-flex items-center gap-2">
                         {variant.colorCode ? (
                           <span
@@ -416,33 +424,33 @@ export function VariantEditor({
                         <span>
                           {variant.colorName}
                           {variant.colorCode ? (
-                            <span className="block text-xs text-muted">
+                            <span className="block text-xs text-muted-foreground">
                               {variant.colorCode}
                             </span>
                           ) : null}
                         </span>
                       </span>
-                    </td>
-                    <td className="px-4 py-3 text-foreground">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-foreground">
                       <span className="block">{formatIdr(variant.finalPrice)}</span>
-                      <span className="block text-xs text-muted">
+                      <span className="block text-xs text-muted-foreground">
                         {variant.priceAdjustment === 0
                           ? "No adjustment"
                           : `+ ${formatIdr(variant.priceAdjustment)}`}
                       </span>
-                    </td>
-                    <td className="px-4 py-3 text-foreground">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-foreground">
                       {variant.stockQuantity}
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
                       <StatusBadge tone={variant.isActive ? "success" : "neutral"}>
                         {variant.isActive ? "Active" : "Archived"}
                       </StatusBadge>
-                    </td>
-                    <td className="px-4 py-3">
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
                       <div className="flex justify-end gap-2">
                         <Button
-                          variant="secondary"
+                          variant="outline"
                           size="sm"
                           onClick={() => startEdit(variant)}
                           disabled={isSubmitting || isArchiving}
@@ -450,7 +458,7 @@ export function VariantEditor({
                           Edit
                         </Button>
                         <Button
-                          variant="danger-outline"
+                          variant="destructive"
                           size="sm"
                           onClick={() => setVariantToArchive(variant)}
                           disabled={
@@ -460,11 +468,11 @@ export function VariantEditor({
                           Archive
                         </Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>

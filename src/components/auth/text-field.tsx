@@ -29,15 +29,15 @@ export function TextField({
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={descriptionId}
-        className={`mt-1.5 min-h-11 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-background disabled:text-muted aria-invalid:border-danger ${className ?? ""}`}
+        className={`mt-1.5 min-h-11 w-full rounded-sm border border-border bg-card px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-background disabled:text-muted-foreground aria-invalid:border-destructive ${className ?? ""}`}
         {...inputProps}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-destructive">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
+        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted-foreground">
           {hint}
         </p>
       ) : null}

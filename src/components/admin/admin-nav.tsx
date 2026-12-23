@@ -35,10 +35,10 @@ export function AdminNav({
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`whitespace-nowrap rounded-sm px-3 py-2 text-sm font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                 active
-                  ? "bg-accent-soft text-accent-strong"
-                  : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
+                  ? "bg-secondary text-secondary-foreground"
+                  : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
               }`}
             >
               {item.label}
@@ -59,10 +59,10 @@ export function AdminNav({
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center rounded-sm px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+            className={`flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
               active
-                ? "bg-accent-soft text-accent-strong"
-                : "text-muted hover:bg-accent-soft/60 hover:text-foreground"
+                ? "bg-secondary text-secondary-foreground"
+                : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
             }`}
           >
             {item.label}

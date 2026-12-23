@@ -109,11 +109,11 @@ export function SignUpForm() {
   }
 
   return (
-    <section className="rounded-sm border border-border bg-surface p-6 sm:p-8">
-      <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+    <section className="rounded-sm border border-border bg-card p-6 sm:p-8">
+      <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
         Create account
       </h1>
-      <p className="mt-2 text-sm text-muted">
+      <p className="mt-2 text-sm text-muted-foreground">
         Join to shop, save addresses, and track your orders.
       </p>
 
@@ -122,7 +122,7 @@ export function SignUpForm() {
           <p
             role="alert"
             aria-live="polite"
-            className="rounded-sm border border-danger/30 bg-danger/5 px-3 py-2.5 text-sm text-danger"
+            className="rounded-sm border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive"
           >
             {formError}
           </p>
@@ -183,17 +183,17 @@ export function SignUpForm() {
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="min-h-11 w-full rounded-sm bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 w-full rounded-sm bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
+      <p className="mt-6 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link
           href="/sign-in"
-          className="font-medium text-accent underline underline-offset-4 outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent"
+          className="font-medium text-primary underline underline-offset-4 outline-none hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-ring"
         >
           Sign in
         </Link>

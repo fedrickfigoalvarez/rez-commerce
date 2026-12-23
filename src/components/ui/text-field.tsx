@@ -1,4 +1,11 @@
 import type { ComponentProps } from "react";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/shadcn/field";
+import { Input } from "@/components/ui/shadcn/input";
 
 type TextFieldProps = ComponentProps<"input"> & {
   id: string;
@@ -18,29 +25,20 @@ export function TextField({
   const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div>
-      <label
-        htmlFor={id}
-        className="block text-sm font-medium text-foreground"
-      >
-        {label}
-      </label>
-      <input
+    <Field data-invalid={error ? true : undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={descriptionId}
-        className={`mt-1.5 min-h-11 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-background disabled:text-muted aria-invalid:border-danger ${className ?? ""}`}
+        className={`h-10 ${className ?? ""}`}
         {...inputProps}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
-          {error}
-        </p>
+        <FieldError id={`${id}-error`}>{error}</FieldError>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
-          {hint}
-        </p>
+        <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
       ) : null}
-    </div>
+    </Field>
   );
 }

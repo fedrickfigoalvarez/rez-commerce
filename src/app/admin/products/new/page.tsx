@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
-import { buttonClassName } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
 import { requireAdmin } from "@/lib/auth/guards";
 import { listAdminCategories } from "@/lib/categories/service";
 
@@ -22,12 +22,9 @@ export default async function NewProductPage() {
         title="New product"
         description="Create a product, then add variants and stock on the edit page."
         action={
-          <Link
-            href="/admin/products"
-            className={buttonClassName("secondary")}
-          >
-            Back to products
-          </Link>
+          <Button asChild variant="outline">
+            <Link href="/admin/products">Back to products</Link>
+          </Button>
         }
       />
       <ProductForm mode="create" categories={categories.items} />

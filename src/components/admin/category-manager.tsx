@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/shadcn/button";
+import { Skeleton } from "@/components/ui/shadcn/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/shadcn/table";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedbackAlert } from "@/components/ui/feedback-alert";
@@ -53,11 +62,11 @@ function CategoryListSkeleton() {
         <div
           key={index}
           aria-hidden="true"
-          className="flex animate-pulse flex-wrap items-center gap-4 rounded-sm border border-border p-3 motion-reduce:animate-none"
+          className="flex flex-wrap items-center gap-4 rounded-lg border border-border p-3"
         >
-          <div className="h-4 w-40 rounded bg-accent-soft" />
-          <div className="h-4 w-24 rounded bg-accent-soft" />
-          <div className="h-4 w-20 rounded bg-accent-soft" />
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-20" />
         </div>
       ))}
     </div>
@@ -313,14 +322,14 @@ export function CategoryManager() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-sm border border-border bg-surface p-5"
+          className="rounded-xl border border-border bg-card p-5"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-foreground">
                 {editingId ? "Edit category" : "Create category"}
               </h2>
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-1 text-sm text-muted-foreground">
                 {editingId
                   ? "Update the category details and save your changes."
                   : "Add a category to organize catalog products."}
@@ -385,13 +394,13 @@ export function CategoryManager() {
           </div>
         </form>
 
-        <section className="overflow-hidden rounded-sm border border-border bg-surface">
+        <section className="overflow-hidden rounded-xl border border-border bg-card">
           <div className="border-b border-border px-4 py-3">
             <h2 className="text-sm font-semibold text-foreground">
               All categories
             </h2>
             {pagination && !isLoading ? (
-              <p className="mt-0.5 text-xs text-muted">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {pagination.total}{" "}
                 {pagination.total === 1 ? "category" : "categories"}
               </p>
@@ -404,7 +413,7 @@ export function CategoryManager() {
             <div className="space-y-3 p-4">
               <FeedbackAlert tone="error">{loadError}</FeedbackAlert>
               <Button
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 onClick={() => setReloadKey((current) => current + 1)}
               >
@@ -417,101 +426,101 @@ export function CategoryManager() {
               description="Create a category using the form to start organizing products."
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="bg-background/60 text-xs uppercase tracking-wide text-muted">
-                  <tr>
-                    <th scope="col" className="px-4 py-3 font-medium">
-                      Category
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-medium">
-                      Status
-                    </th>
-                    <th scope="col" className="px-4 py-3 font-medium">
-                      Updated
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-4 py-3 text-right font-medium"
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {categories.map((category) => (
-                    <tr key={category.id} className="align-top">
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-foreground">
-                          {category.name}
+            <Table className="min-w-[680px]">
+              <TableHeader>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead scope="col" className="px-4 py-3">
+                    Category
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3">
+                    Status
+                  </TableHead>
+                  <TableHead scope="col" className="px-4 py-3">
+                    Updated
+                  </TableHead>
+                  <TableHead
+                    scope="col"
+                    className="px-4 py-3 text-right"
+                  >
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {categories.map((category) => (
+                  <TableRow key={category.id} className="align-top">
+                    <TableCell className="px-4 py-3">
+                      <p className="font-medium text-foreground">
+                        {category.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {category.slug}
+                      </p>
+                      {category.description ? (
+                        <p className="mt-1 max-w-md text-sm text-muted-foreground">
+                          {category.description}
                         </p>
-                        <p className="text-xs text-muted">{category.slug}</p>
-                        {category.description ? (
-                          <p className="mt-1 max-w-md text-sm text-muted">
-                            {category.description}
-                          </p>
-                        ) : null}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge
-                          tone={category.isActive ? "success" : "neutral"}
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      <StatusBadge
+                        tone={category.isActive ? "success" : "neutral"}
+                      >
+                        {category.isActive ? "Active" : "Archived"}
+                      </StatusBadge>
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-muted-foreground">
+                      {formatDateTime(category.updatedAt)}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => startEdit(category)}
+                          disabled={rowActionsDisabled}
                         >
-                          {category.isActive ? "Active" : "Archived"}
-                        </StatusBadge>
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {formatDateTime(category.updatedAt)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-2">
+                          Edit
+                        </Button>
+                        {category.isActive ? (
                           <Button
-                            variant="secondary"
+                            variant="destructive"
                             size="sm"
-                            onClick={() => startEdit(category)}
+                            onClick={() => setArchiveTarget(category)}
                             disabled={rowActionsDisabled}
                           >
-                            Edit
+                            Archive
                           </Button>
-                          {category.isActive ? (
-                            <Button
-                              variant="danger-outline"
-                              size="sm"
-                              onClick={() => setArchiveTarget(category)}
-                              disabled={rowActionsDisabled}
-                            >
-                              Archive
-                            </Button>
-                          ) : (
-                            <Button
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => {
-                                void handleReactivate(category);
-                              }}
-                              disabled={rowActionsDisabled}
-                            >
-                              {reactivatingId === category.id
-                                ? "Reactivating..."
-                                : "Reactivate"}
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              void handleReactivate(category);
+                            }}
+                            disabled={rowActionsDisabled}
+                          >
+                            {reactivatingId === category.id
+                              ? "Reactivating..."
+                              : "Reactivate"}
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
 
           {!isLoading && !loadError && pagination && pagination.totalPages > 1 ? (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-              <p className="text-sm text-muted">
+              <p className="text-sm text-muted-foreground">
                 Page {pagination.page} of {pagination.totalPages}
               </p>
               <div className="flex gap-2">
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   size="sm"
                   disabled={pagination.page <= 1}
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
@@ -519,7 +528,7 @@ export function CategoryManager() {
                   Previous
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   size="sm"
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => setPage((current) => current + 1)}

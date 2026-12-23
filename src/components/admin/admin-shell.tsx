@@ -15,20 +15,20 @@ export function AdminShell({
   return (
     <div className="flex min-h-screen flex-1 flex-col bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-row">
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface px-4 py-6 lg:flex">
+        <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-card px-4 py-6 lg:flex">
           <Link
             href="/admin"
-            className="flex flex-col gap-1 rounded-sm px-2 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="flex flex-col gap-1 rounded-lg px-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <span className="font-display text-lg font-semibold uppercase tracking-[0.18em] text-foreground">
+            <span className="font-serif text-lg font-semibold uppercase tracking-[0.18em] text-foreground">
               Rez Commerce
             </span>
-            <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
               Admin
             </span>
           </Link>
           <div className="mt-8">
-            <p className="px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+            <p className="px-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Catalog
             </p>
             <div className="mt-2">
@@ -38,7 +38,7 @@ export function AdminShell({
           <div className="mt-auto pt-8">
             <Link
               href="/"
-              className="flex min-h-11 items-center rounded-sm px-3 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-accent-soft/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               View storefront
             </Link>
@@ -46,16 +46,16 @@ export function AdminShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="border-b border-border bg-surface">
+          <header className="border-b border-border bg-card">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
               <div className="min-w-0">
                 <Link
                   href="/admin"
-                  className="font-display text-base font-semibold uppercase tracking-[0.16em] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
+                  className="font-serif text-base font-semibold uppercase tracking-[0.16em] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
                 >
                   Rez Commerce Admin
                 </Link>
-                <p className="hidden text-sm text-muted lg:block">
+                <p className="hidden text-sm text-muted-foreground lg:block">
                   Catalog administration
                 </p>
               </div>
@@ -64,7 +64,9 @@ export function AdminShell({
                   <p className="truncate text-sm font-medium text-foreground">
                     {user.name}
                   </p>
-                  <p className="truncate text-xs text-muted">{user.email}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {user.email}
+                  </p>
                 </div>
                 <ThemeToggle />
                 <SignOutButton />

@@ -1,50 +1,78 @@
-import type { ComponentProps, ReactNode } from "react";
+"use client";
 
-type SelectFieldProps = ComponentProps<"select"> & {
-  id: string;
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/shadcn/field";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/shadcn/select";
+
+export type SelectFieldOption = {
+  value: string;
   label: string;
+};
+
+type SelectFieldProps = {
+  id: string;
+  name?: string;
+  label: string;
+  value: string;
+  options: SelectFieldOption[];
+  placeholder?: string;
   error?: string;
   hint?: string;
-  children: ReactNode;
+  disabled?: boolean;
+  className?: string;
+  onValueChange: (value: string) => void;
 };
 
 export function SelectField({
   id,
+  name,
   label,
+  value,
+  options,
+  placeholder,
   error,
   hint,
+  disabled,
   className,
-  children,
-  ...selectProps
+  onValueChange,
 }: SelectFieldProps) {
   const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div>
-      <label
-        htmlFor={id}
-        className="block text-sm font-medium text-foreground"
-      >
-        {label}
-      </label>
-      <select
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={descriptionId}
-        className={`mt-1.5 min-h-11 w-full rounded-sm border border-border bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-background disabled:text-muted aria-invalid:border-danger ${className ?? ""}`}
-        {...selectProps}
-      >
-        {children}
-      </select>
+    <Field data-invalid={error ? true : undefined}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Select value={value} onValueChange={onValueChange} disabled={disabled} name={name}>
+        <SelectTrigger
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={descriptionId}
+          className={`h-10 w-full ${className ?? ""}`}
+        >
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
-          {error}
-        </p>
+        <FieldError id={`${id}-error`}>{error}</FieldError>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">
-          {hint}
-        </p>
+        <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>
       ) : null}
-    </div>
+    </Field>
   );
 }

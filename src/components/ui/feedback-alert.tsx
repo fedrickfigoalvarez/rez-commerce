@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Alert, AlertDescription } from "@/components/ui/shadcn/alert";
 
 type FeedbackAlertProps = {
   tone: "error" | "success" | "info";
@@ -6,19 +7,20 @@ type FeedbackAlertProps = {
 };
 
 const toneClassNames = {
-  error: "border-danger/30 bg-danger/5 text-danger",
-  success: "border-success/30 bg-success/10 text-success",
-  info: "border-accent/30 bg-accent-soft/60 text-accent-strong",
+  error: "border-destructive/30 bg-destructive/5 text-destructive",
+  success: "border-primary/30 bg-primary/5 text-primary",
+  info: "border-secondary bg-secondary/40 text-secondary-foreground",
 } as const;
 
 export function FeedbackAlert({ tone, children }: FeedbackAlertProps) {
   return (
-    <div
+    <Alert
       role={tone === "error" ? "alert" : "status"}
       aria-live="polite"
-      className={`rounded-sm border px-3 py-2.5 text-sm ${toneClassNames[tone]}`}
+      variant={tone === "error" ? "destructive" : "default"}
+      className={toneClassNames[tone]}
     >
-      {children}
-    </div>
+      <AlertDescription className="text-current">{children}</AlertDescription>
+    </Alert>
   );
 }
