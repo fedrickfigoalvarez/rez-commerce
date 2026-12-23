@@ -10,7 +10,7 @@ async function AuthStatus() {
   if (session) {
     return (
       <div className="flex flex-col items-center gap-4">
-        <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
           Signed in as {session.user.name}
         </h1>
         <p className="text-sm text-muted-foreground">{session.user.email}</p>
@@ -37,7 +37,7 @@ async function AuthStatus() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <h1 className="font-serif max-w-md text-3xl font-semibold tracking-tight text-foreground">
+      <h1 className="font-display max-w-md text-3xl font-semibold tracking-tight text-foreground">
         Shop the collection
       </h1>
       <p className="text-sm text-muted-foreground">
@@ -68,7 +68,7 @@ export default function Home() {
         <ThemeToggle />
       </div>
       <div className="flex flex-col items-center gap-2">
-        <p className="font-serif text-xl uppercase tracking-[0.24em] text-foreground">
+        <p className="font-display text-xl uppercase tracking-[0.24em] text-foreground">
           Rez Commerce
         </p>
         <span

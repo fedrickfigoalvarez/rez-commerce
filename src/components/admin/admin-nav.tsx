@@ -2,6 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/shadcn/sidebar";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", exact: true },
@@ -17,58 +22,33 @@ function isActivePath(pathname: string, href: string, exact: boolean): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AdminNav({
-  variant = "desktop",
-}: {
-  variant?: "desktop" | "mobile";
-}) {
+export function AdminNav() {
   const pathname = usePathname();
 
-  if (variant === "mobile") {
-    return (
-      <nav aria-label="Admin navigation" className="flex gap-1 overflow-x-auto">
+  return (
+    <nav aria-label="Admin navigation">
+      <SidebarMenu className="gap-1">
         {navItems.map((item) => {
           const active = isActivePath(pathname, item.href, item.exact);
 
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
-              className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? "bg-secondary text-secondary-foreground"
-                  : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-              }`}
-            >
-              {item.label}
-            </Link>
+            <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={active}
+                className="min-h-11 px-3 py-2.5"
+              >
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           );
         })}
-      </nav>
-    );
-  }
-
-  return (
-    <nav aria-label="Admin navigation" className="flex flex-col gap-1">
-      {navItems.map((item) => {
-        const active = isActivePath(pathname, item.href, item.exact);
-
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
-              active
-                ? "bg-secondary text-secondary-foreground"
-                : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-            }`}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
+      </SidebarMenu>
     </nav>
   );
 }

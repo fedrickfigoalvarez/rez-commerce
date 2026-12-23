@@ -79,7 +79,7 @@ export function SignInForm() {
 
   return (
     <section className="rounded-sm border border-border bg-card p-6 sm:p-8">
-      <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground">
+      <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
         Sign in
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">

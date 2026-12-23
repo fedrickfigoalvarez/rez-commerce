@@ -17,7 +17,7 @@ export default async function AccountPage() {
       <p className="text-sm uppercase tracking-[0.24em] text-muted-foreground">
         Account
       </p>
-      <h1 className="font-serif text-3xl font-semibold tracking-tight">
+      <h1 className="font-display text-3xl font-semibold tracking-tight">
         Welcome, {user.name}
       </h1>
       <p className="text-sm text-muted-foreground">{user.email}</p>

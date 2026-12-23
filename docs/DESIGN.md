@@ -37,88 +37,57 @@ Do not invent a final store name or logo. Use a temporary text wordmark until th
 
 ### 2.2 Color palette
 
-Use the **Tropical Aqua** palette as the brand foundation: deep teal ink, cool pale aqua backgrounds, and restrained aqua accents. Most of the interface stays calm and product-first; aqua appears on primary actions, focus, selection, and small decorative accents rather than on large decorative surfaces.
+Use the **shadcn/ui theme tokens** defined in the global CSS file (Tailwind v4). That CSS is the source of truth.
 
-Source palette:
+| Token                    | Light                           | Dark                            |
+| ------------------------ | ------------------------------- | ------------------------------- |
+| `background`             | `oklch(0.9789 0.0082 121.6272)` | `oklch(0 0 0)`                  |
+| `foreground`             | `oklch(0 0 0)`                  | `oklch(1 0 0)`                  |
+| `card / popover`         | `oklch(1 0 0)`                  | `oklch(0.2455 0.0217 257.2823)` |
+| `primary`                | `oklch(0.5106 0.2301 276.9656)` | `oklch(0.6801 0.1583 276.9349)` |
+| `primary-foreground`     | `oklch(1 0 0)`                  | `oklch(0 0 0)`                  |
+| `secondary`              | `oklch(0.7038 0.1230 182.5025)` | `oklch(0.7845 0.1325 181.9120)` |
+| `secondary-foreground`   | `oklch(1 0 0)`                  | `oklch(0 0 0)`                  |
+| `muted`                  | `oklch(0.9551 0 0)`             | `oklch(0.3211 0 0)`             |
+| `muted-foreground`       | `oklch(0.3211 0 0)`             | `oklch(0.8452 0 0)`             |
+| `accent`                 | `oklch(0.6934 0.1883 332.1834)` | `oklch(0.6916 0.1851 333.6372)` |
+| `accent-foreground`      | `oklch(0 0 0)`                  | `oklch(0 0 0)`                  |
+| `destructive`            | `oklch(0.6368 0.2078 25.3313)`  | `oklch(0.7106 0.1661 22.2162)`  |
+| `destructive-foreground` | `oklch(1 0 0)`                  | `oklch(0 0 0)`                  |
+| `border`                 | `oklch(0 0 0)`                  | `oklch(0.4459 0 0)`             |
+| `input`                  | `oklch(0.5555 0 0)`             | `oklch(1 0 0)`                  |
+| `ring`                   | `oklch(0.7853 0.1041 274.7134)` | `oklch(0.6801 0.1583 276.9349)` |
 
-| Swatch | Value | Role |
-|---|---|---|
-| Deep Teal | `#004D4D` | Ink, strong emphasis, dark action hover |
-| Teal | `#007E7A` | Light-theme primary accent |
-| Aqua | `#00B3A6` | Supporting aqua for small secondary accents |
-| Bright Aqua | `#34DCC7` | Light-theme highlight and dark-theme primary accent |
-| Soft Aqua | `#A6F4EA` | Tinted surfaces, badges, dark-theme highlight |
-| Ice Aqua | `#E8FFFB` | Light background and dark foreground |
+`chart-1`–`chart-5` and the `sidebar-*` tokens follow the same CSS file.
 
-Light theme:
+Status tokens (add these to the CSS; the base theme does not include them):
 
-| Token | Value | Usage |
-|---|---|---|
-| `background` | `#E8FFFB` | Main page background |
-| `foreground` | `#004D4D` | Main text |
-| `card` | `#FFFFFF` | Cards, menus, forms |
-| `card-foreground` | `#004D4D` | Text on cards |
-| `popover` | `#FFFFFF` | Popovers and selects |
-| `popover-foreground` | `#004D4D` | Text in popovers |
-| `primary` | `#007E7A` | Primary actions, links, focus |
-| `primary-foreground` | `#FFFFFF` | Text on `primary` |
-| `secondary` | `#A6F4EA` | Badges, selected states, soft tint |
-| `secondary-foreground` | `#004D4D` | Text on `secondary` |
-| `muted` | `#D7F8F3` | Subtle surfaces |
-| `muted-foreground` | `#3D6E6B` | Secondary text |
-| `accent` | `#A6F4EA` | Hover and accent surfaces |
-| `accent-foreground` | `#004D4D` | Text on `accent` |
-| `destructive` | `#B33A32` | Error and destructive feedback |
-| `destructive-foreground` | `#FFFFFF` | Text on `destructive` |
-| `border` | `#8EDAD2` | Dividers and subtle borders |
-| `input` | `#8EDAD2` | Input borders |
-| `ring` | `#007E7A` | Focus rings |
-
-Dark theme:
-
-| Token | Value | Usage |
-|---|---|---|
-| `background` | `#052322` | Deep teal page background |
-| `foreground` | `#E8FFFB` | Main text |
-| `card` | `#0A3432` | Cards, menus, forms |
-| `card-foreground` | `#E8FFFB` | Text on cards |
-| `popover` | `#0A3432` | Popovers and selects |
-| `popover-foreground` | `#E8FFFB` | Text in popovers |
-| `primary` | `#34DCC7` | Primary actions, links, focus |
-| `primary-foreground` | `#004D4D` | Text on `primary` |
-| `secondary` | `#0F4A46` | Badges, selected states, soft tint |
-| `secondary-foreground` | `#E8FFFB` | Text on `secondary` |
-| `muted` | `#0F4A46` | Subtle surfaces |
-| `muted-foreground` | `#9BB3B0` | Secondary text |
-| `accent` | `#0F4A46` | Hover and accent surfaces |
-| `accent-foreground` | `#E8FFFB` | Text on `accent` |
-| `destructive` | `#F08A80` | Error and destructive feedback |
-| `destructive-foreground` | `#052322` | Text on `destructive` |
-| `border` | `#1F5C58` | Dividers and subtle borders |
-| `input` | `#1F5C58` | Input borders |
-| `ring` | `#34DCC7` | Focus rings |
-
-The token set follows the shadcn/ui CSS variable convention. Admin UI primitives live under `src/components/ui/shadcn/`. `card` in light theme is neutral white. Dark background/card and light `muted-foreground`/`border` are accessibility-driven tones derived from the same aqua-teal family; the rest map directly to or mix from the source palette.
+| Token     | Light                  | Dark                            |
+| --------- | ---------------------- | ------------------------------- |
+| `success` | `oklch(0.48 0.12 150)` | `oklch(0.8003 0.1821 151.7110)` |
+| `warning` | `oklch(0.50 0.11 70)`  | `oklch(0.8790 0.1534 91.6054)`  |
 
 Guidelines:
-- Keep most screens neutral; do not turn whole sections into saturated aqua panels.
-- Use `primary` for primary buttons, links, focus rings, and selected states.
-- Use `secondary` for badges, selected backgrounds, and subtle tinted surfaces.
-- Use `primary` only for small accents such as short rules, underlines, or active indicators. Do not use bright aqua as body text on light backgrounds.
-- Do not use gradients, neon glows, or multiple competing accent colors. Small accent rules on the wordmark and auth shell are sufficient.
-- Never place white text on `#00B3A6`, `#34DCC7`, or `#A6F4EA`; use `#004D4D` ink when bright aqua is a surface.
-- Keep status feedback semantic: active/success uses `primary`, draft/warning uses `secondary`, archived/neutral uses `muted-foreground`, and error/destructive uses `destructive`. Pair color with text or icons.
-- Verify text and control contrast in both themes.
-- Use semantic tokens (`background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`) instead of hardcoded palette colors.
+
+- Use `primary` for primary buttons, links, and active navigation.
+- Use `secondary` for supporting actions and badges. In the light theme, put black text on it (white is only about 2.5:1).
+- In shadcn, `accent` is the hover/highlight surface (menus, ghost buttons), not the primary action color.
+- `ring` is faint on the light background (about 1.9:1); use `primary` where focus must be clearly visible.
+- `destructive` is for destructive actions and errors. In the light theme it is below 4.5:1 for small text, so pair it with an icon and use large or bold labels.
+- Pair status colors with text or icons.
+- Use semantic tokens only; do not hardcode color values.
 - Follow system color preference by default; a user-selected theme is stored and applied through the `.dark` class on `<html>`.
+- Radius is `1rem`; shadows stay very subtle.
 
 ### 2.3 Typography
 
 Use two web fonts loaded through `next/font/google` in the root layout:
+
 - UI, body, navigation, buttons, forms, prices, product names, and metadata: **Plus Jakarta Sans** (`font-sans`; default body font).
-- Display and editorial moments: **Playfair Display** (`font-serif`).
+- Display and editorial moments: **Playfair Display** (`font-display`).
 
 Usage rules:
+
 - Use Playfair Display selectively for hero headings, primary storefront page headings, collection titles, and editorial moments.
 - Do not use Playfair Display for long body copy, labels, buttons, forms, prices, or small UI controls.
 - Use Plus Jakarta Sans for all remaining UI, including admin tables and operational screens.
@@ -126,6 +95,7 @@ Usage rules:
 - Prioritize readability and keep type sizes and weights consistent.
 
 Typography hierarchy:
+
 - Display heading: large, editorial, short — Playfair Display.
 - Page heading: clear and compact — Playfair Display on storefront pages; Plus Jakarta Sans in admin screens.
 - Section heading: medium weight — Plus Jakarta Sans.
@@ -142,6 +112,7 @@ Avoid using too many font sizes or weights.
 Use a consistent spacing scale based on Tailwind's spacing utilities.
 
 ### Storefront
+
 - Centered content container with a sensible maximum width.
 - Generous whitespace around editorial sections.
 - Product grid with consistent image ratios and gaps.
@@ -149,6 +120,7 @@ Use a consistent spacing scale based on Tailwind's spacing utilities.
 - Keep filter controls easy to access on mobile.
 
 ### Admin
+
 - Sidebar navigation on desktop.
 - Collapsible navigation or drawer on smaller screens.
 - Main content area with clear page title and primary action.
@@ -156,7 +128,9 @@ Use a consistent spacing scale based on Tailwind's spacing utilities.
 - Use compact but comfortable spacing.
 
 ### Suggested breakpoints
+
 Use Tailwind defaults unless the project already defines custom breakpoints:
+
 - Mobile: below `sm`.
 - Tablet: `md`.
 - Desktop: `lg` and above.
@@ -190,6 +164,7 @@ Suggested customer routes:
 ### 4.1 Header
 
 Include:
+
 - Temporary wordmark.
 - Primary navigation: Shop, Categories, New Arrivals.
 - Search entry point.
@@ -198,6 +173,7 @@ Include:
 - Cart icon with item count.
 
 Behavior:
+
 - Mobile navigation must be keyboard accessible.
 - Search should have a clear open, input, loading, and no-results state.
 - Cart count should reflect the current customer's cart when signed in.
@@ -205,6 +181,7 @@ Behavior:
 ### 4.2 Homepage
 
 Suggested section order:
+
 1. Header.
 2. Editorial hero with a strong fashion image and concise copy.
 3. Featured category links.
@@ -219,17 +196,20 @@ Avoid fake urgency banners, fake discounts, and invented social proof.
 ### 4.3 Product listing
 
 Desktop:
+
 - Page title and optional category description.
 - Filter controls in a sidebar or horizontal toolbar.
 - Product grid, typically 3–4 columns depending on width.
 
 Mobile:
+
 - Compact title and result count.
 - Filter and sort controls accessible through a drawer/sheet.
 - Product grid typically 2 columns.
 - Filters must be keyboard accessible and easy to clear.
 
 Product card:
+
 - Consistent image aspect ratio.
 - Product name.
 - Price.
@@ -241,6 +221,7 @@ Product card:
 ### 4.4 Product detail
 
 Suggested layout:
+
 - Breadcrumbs.
 - Image gallery.
 - Product name and price.
@@ -254,6 +235,7 @@ Suggested layout:
 - Reviews when the review feature is implemented.
 
 Important interaction rules:
+
 - Selected color and size must be visually explicit.
 - Unavailable variants are disabled and explained.
 - Add-to-cart has idle, loading, success, and error states.
@@ -262,12 +244,14 @@ Important interaction rules:
 ### 4.5 Cart and checkout
 
 Cart:
+
 - Clear item image, name, variant, unit price, quantity, and line subtotal.
 - Quantity controls and remove action.
 - Order summary with subtotal, shipping estimate, and total.
 - Empty cart state with a route back to shopping.
 
 Checkout:
+
 - Address selection.
 - Order summary.
 - Simulated flat-rate shipping.
@@ -275,6 +259,7 @@ Checkout:
 - Place order action with loading and error states.
 
 Payment (Midtrans Sandbox):
+
 - Clearly state that this is a demo and no real money is charged.
 - Pay button opens Midtrans Snap; do not build custom card or bank forms.
 - Provide success, pending, and failed screens using server-confirmed status.
@@ -284,12 +269,14 @@ Payment (Midtrans Sandbox):
 ### 4.6 Customer account
 
 Use a simple account navigation:
+
 - Profile.
 - Addresses.
 - Orders.
 - Wishlist.
 
 Order history should show:
+
 - Order reference.
 - Date.
 - Total.
@@ -324,6 +311,7 @@ Suggested admin routes:
 - Responsive navigation on mobile.
 
 Navigation groups:
+
 - Overview: Dashboard.
 - Catalog: Products, Categories.
 - Sales: Orders.
@@ -334,12 +322,14 @@ Do not add navigation links for features that are not implemented.
 ### 5.2 Dashboard
 
 Use a small number of meaningful summary metrics:
+
 - Total orders.
 - Paid revenue.
 - Product count.
 - Low-stock variants.
 
 Below metrics:
+
 - Recent orders table.
 - Low-stock list.
 
@@ -348,6 +338,7 @@ Avoid excessive cards, decorative charts, and fabricated data.
 ### 5.3 Product management
 
 Product list:
+
 - Search.
 - Status filter.
 - Category filter.
@@ -356,6 +347,7 @@ Product list:
 - Edit and archive actions.
 
 Product form:
+
 - Basic information.
 - Category.
 - Description.
@@ -367,6 +359,7 @@ Product form:
 Variant editor should make size, color, SKU, and stock easy to scan and edit.
 
 Image manager:
+
 - Upload progress.
 - Preview.
 - Primary image selection.
@@ -376,6 +369,7 @@ Image manager:
 ### 5.4 Order management
 
 Order list:
+
 - Order reference.
 - Customer.
 - Date.
@@ -384,6 +378,7 @@ Order list:
 - Fulfillment status.
 
 Order detail:
+
 - Customer and shipping details.
 - Item snapshot.
 - Payment information.
@@ -395,12 +390,14 @@ Do not show controls for invalid transitions.
 ### 5.5 Tables, forms, and feedback
 
 Tables:
+
 - Use clear column headings.
 - Keep row actions predictable.
 - Support horizontal overflow or a deliberate responsive alternative.
 - Provide loading, empty, and error states.
 
 Forms:
+
 - Always show labels.
 - Show field-level validation messages.
 - Preserve user input after recoverable errors.
@@ -408,6 +405,7 @@ Forms:
 - Show success feedback after server confirmation.
 
 Destructive actions:
+
 - Require confirmation when data may be lost or a significant state change occurs.
 - Explain the effect in plain language.
 
@@ -418,6 +416,7 @@ Destructive actions:
 Build reusable components only when they have a clear repeated use case.
 
 ### Shared UI
+
 - Button
 - Input
 - Textarea
@@ -435,6 +434,7 @@ Build reusable components only when they have a clear repeated use case.
 - Toast/feedback
 
 ### Storefront
+
 - StoreHeader
 - StoreFooter
 - MobileNavigation
@@ -452,6 +452,7 @@ Build reusable components only when they have a clear repeated use case.
 - OrderStatus
 
 ### Admin
+
 - AdminSidebar
 - AdminHeader
 - PageHeader
@@ -462,13 +463,14 @@ Build reusable components only when they have a clear repeated use case.
 - OrderStatusControl
 - MetricSummary
 
-Use the project's existing component library if one is already installed. Do not install a component library solely to obtain a few primitives without confirmation.
+Use **shadcn/ui** for shared primitives and the admin shell. Add only the components that are needed, and style them through the theme tokens.
 
 ---
 
 ## 7. Interaction and State Guidelines
 
 Every data-driven UI should account for:
+
 - Initial/loading state.
 - Success state.
 - Empty state.
@@ -477,6 +479,7 @@ Every data-driven UI should account for:
 - Disabled/pending state.
 
 Rules:
+
 - Server data is authoritative.
 - Never hardcode production product, order, customer, or dashboard data.
 - Use optimistic updates only where rollback behavior is implemented.
@@ -508,6 +511,7 @@ Rules:
 Photography is central to a fashion store.
 
 Guidelines:
+
 - Use consistent product photography backgrounds where possible.
 - Prefer high-quality, well-lit product images.
 - Use consistent aspect ratios in catalog grids.
