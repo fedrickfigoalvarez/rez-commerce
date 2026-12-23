@@ -307,6 +307,8 @@ Before the first application endpoint is merged:
 | `POST` | `/api/v1/products` | Admin | Create a product |
 | `PATCH` | `/api/v1/products/:id` | Admin | Update a product |
 | `DELETE` | `/api/v1/products/:id` | Admin | Archive a product |
+| `GET` | `/api/v1/admin/products` | Admin | List products in any status |
+| `GET` | `/api/v1/admin/products/:id` | Admin | Get any product by id |
 
 #### Product resource
 
@@ -357,6 +359,25 @@ Detail responses add `variants` and `images`. Each variant includes `finalPrice`
 
 - Public detail responses include only active variants. Admin create/update responses include all variants.
 - `images` is currently an empty array. Product image metadata is added in Task 4.2.
+
+#### `GET /api/v1/admin/products`
+
+- Access: Admin. Returns products in any status (`draft`, `active`, `archived`), sorted by newest first by default.
+- Query:
+  - `page` (default `1`), `limit` (default `20`, max `100`).
+  - `q`: case-insensitive product name search, maximum 100 characters.
+  - `category`: exact category slug.
+  - `status`: optional `draft`, `active`, or `archived` filter.
+  - `sortBy`: `createdAt`, `basePrice`, or `name`; default `createdAt`.
+  - `order`: `asc` or `desc`; default `desc`.
+- Returns product summary items using the standard collection envelope.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`.
+
+#### `GET /api/v1/admin/products/:id`
+
+- Access: Admin. `:id` is the product id.
+- Returns the product detail in `data`, including all variants regardless of active status.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
 #### `GET /api/v1/products`
 
@@ -421,11 +442,64 @@ Detail responses add `variants` and `images`. Each variant includes `finalPrice`
 - Success: `204 No Content`.
 - Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
+### Variants
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/api/v1/products/:id/variants` | Admin | Create a variant for a product |
+| `PATCH` | `/api/v1/variants/:id` | Admin | Update a variant |
+| `DELETE` | `/api/v1/variants/:id` | Admin | Archive (deactivate) a variant |
+
+Variant responses use the same variant shape as product detail responses, including the server-calculated `finalPrice`.
+
+#### `POST /api/v1/products/:id/variants`
+
+- Access: Admin.
+- Request body:
+
+```json
+{
+  "sku": "LINEN-M-SAND",
+  "size": "M",
+  "colorName": "Sand",
+  "colorCode": "#D8C3A5",
+  "priceAdjustment": 10000,
+  "stockQuantity": 12,
+  "isActive": true
+}
+```
+
+- `sku` is required, trimmed, 1–100 characters, and globally unique.
+- `size` and `colorName` are required, trimmed, 1–50 characters.
+- `colorCode` is optional or `null`, trimmed, and must match `^#[0-9a-fA-F]{6}$`.
+- `priceAdjustment` and `stockQuantity` are optional non-negative integers; both default to `0`.
+- `isActive` is optional and defaults to `true`.
+- Unknown fields are stripped.
+- Success: `201 Created` with the variant in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND` when the product is missing, `409 CONFLICT` when the SKU already exists.
+
+#### `PATCH /api/v1/variants/:id`
+
+- Access: Admin.
+- Request body: any non-empty subset of `sku`, `size`, `colorName`, `colorCode`, `priceAdjustment`, `stockQuantity`, `isActive`.
+- Send `null` for `colorCode` to clear it. Omitted fields remain unchanged.
+- Unknown fields are stripped. A body with no known fields returns `400 VALIDATION_ERROR`.
+- Success: `200 OK` with the updated variant in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 CONFLICT` when the new SKU already exists.
+
+#### `DELETE /api/v1/variants/:id`
+
+- Access: Admin.
+- Archives the variant by setting `isActive` to `false`. Repeated archive requests succeed for an existing variant.
+- Success: `204 No Content`.
+- Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
+
 ### Categories
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | `GET` | `/api/v1/categories` | Public | List active categories |
+| `GET` | `/api/v1/admin/categories` | Admin | List categories in any status |
 | `POST` | `/api/v1/categories` | Admin | Create a category |
 | `PATCH` | `/api/v1/categories/:id` | Admin | Update a category |
 | `DELETE` | `/api/v1/categories/:id` | Admin | Archive a category |
@@ -454,6 +528,13 @@ Detail responses add `variants` and `images`. Each variant includes `finalPrice`
 - Query: `page` (default `1`), `limit` (default `20`, max `100`).
 - Returns only active categories, sorted by `name` ascending, using the standard collection envelope.
 - Errors: `400 VALIDATION_ERROR`.
+
+#### `GET /api/v1/admin/categories`
+
+- Access: Admin.
+- Query: `page` (default `1`), `limit` (default `20`, max `100`).
+- Returns active and archived categories, sorted by `name` ascending, using the standard collection envelope.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`.
 
 #### `POST /api/v1/categories`
 

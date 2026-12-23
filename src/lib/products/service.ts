@@ -13,6 +13,7 @@ import {
   type ProductWithDetails,
 } from "@/lib/products/repository";
 import type {
+  AdminProductListQuery,
   CreateProductInput,
   ProductListQuery,
   UpdateProductInput,
@@ -172,11 +173,48 @@ export async function listPublicProducts(
   };
 }
 
+export async function listAdminProducts(
+  query: AdminProductListQuery,
+  repository: ProductRepository = productRepository,
+): Promise<PublicProductList> {
+  const { items, total } = await repository.findAdminPage({
+    skip: (query.page - 1) * query.limit,
+    take: query.limit,
+    q: query.q,
+    category: query.category,
+    status: query.status,
+    sortBy: query.sortBy,
+    order: query.order,
+  });
+
+  return {
+    items: items.map(toSummaryDto),
+    pagination: createPaginationMeta({
+      page: query.page,
+      limit: query.limit,
+      total,
+    }),
+  };
+}
+
 export async function getPublicProduct(
   identifier: string,
   repository: ProductRepository = productRepository,
 ): Promise<ProductDetailDto> {
   const product = await repository.findPublicByIdentifier(identifier);
+
+  if (!product) {
+    throw ApiError.notFound("Product not found.");
+  }
+
+  return toDetailDto(product);
+}
+
+export async function getAdminProduct(
+  id: string,
+  repository: ProductRepository = productRepository,
+): Promise<ProductDetailDto> {
+  const product = await repository.findById(id);
 
   if (!product) {
     throw ApiError.notFound("Product not found.");

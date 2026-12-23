@@ -35,6 +35,14 @@ mock.module("@/lib/auth/guards", () => ({
 
 const productsRoute = await import("@/app/api/v1/products/route");
 const productIdRoute = await import("@/app/api/v1/products/[id]/route");
+const adminProductsRoute = await import("@/app/api/v1/admin/products/route");
+const adminProductIdRoute = await import(
+  "@/app/api/v1/admin/products/[id]/route"
+);
+const productVariantsRoute = await import(
+  "@/app/api/v1/products/[id]/variants/route"
+);
+const variantIdRoute = await import("@/app/api/v1/variants/[id]/route");
 
 const validProductBody = {
   categoryId: "category-1",
@@ -162,5 +170,90 @@ describe("product route authorization", () => {
 
     expect(response.status).toBe(401);
     expect((await readError(response)).error.code).toBe("UNAUTHENTICATED");
+  });
+
+  test("rejects unauthenticated admin product listings", async () => {
+    guardMode = "unauthenticated";
+    const response = await adminProductsRoute.GET(
+      new Request("http://localhost/api/v1/admin/products"),
+    );
+
+    expect(response.status).toBe(401);
+    expect((await readError(response)).error.code).toBe("UNAUTHENTICATED");
+  });
+
+  test("rejects non-admin admin product detail requests", async () => {
+    guardMode = "forbidden";
+    const response = await adminProductIdRoute.GET(
+      new Request("http://localhost/api/v1/admin/products/product-1"),
+      { params: Promise.resolve({ id: "product-1" }) },
+    );
+
+    expect(response.status).toBe(403);
+    expect((await readError(response)).error.code).toBe("FORBIDDEN");
+  });
+
+  test("rejects non-admin variant creation", async () => {
+    guardMode = "forbidden";
+    const response = await productVariantsRoute.POST(
+      jsonRequest(
+        "http://localhost/api/v1/products/product-1/variants",
+        "POST",
+        {
+          sku: "LINEN-M-SAND",
+          size: "M",
+          colorName: "Sand",
+        },
+      ),
+      { params: Promise.resolve({ id: "product-1" }) },
+    );
+
+    expect(response.status).toBe(403);
+    expect((await readError(response)).error.code).toBe("FORBIDDEN");
+  });
+
+  test("rejects invalid variant payloads for admins", async () => {
+    const response = await productVariantsRoute.POST(
+      jsonRequest(
+        "http://localhost/api/v1/products/product-1/variants",
+        "POST",
+        {
+          sku: "LINEN-M-SAND",
+          size: "M",
+          colorName: "Sand",
+          stockQuantity: -1,
+        },
+      ),
+      { params: Promise.resolve({ id: "product-1" }) },
+    );
+
+    expect(response.status).toBe(400);
+    const body = await readError(response);
+    expect(body.error.code).toBe("VALIDATION_ERROR");
+    expect(body.error.details?.[0]?.field).toBe("body.stockQuantity");
+  });
+
+  test("rejects non-admin variant updates and unauthenticated variant archival", async () => {
+    guardMode = "forbidden";
+    const updateResponse = await variantIdRoute.PATCH(
+      jsonRequest("http://localhost/api/v1/variants/variant-1", "PATCH", {
+        stockQuantity: 4,
+      }),
+      { params: Promise.resolve({ id: "variant-1" }) },
+    );
+
+    expect(updateResponse.status).toBe(403);
+    expect((await readError(updateResponse)).error.code).toBe("FORBIDDEN");
+
+    guardMode = "unauthenticated";
+    const deleteResponse = await variantIdRoute.DELETE(
+      new Request("http://localhost/api/v1/variants/variant-1", {
+        method: "DELETE",
+      }),
+      { params: Promise.resolve({ id: "variant-1" }) },
+    );
+
+    expect(deleteResponse.status).toBe(401);
+    expect((await readError(deleteResponse)).error.code).toBe("UNAUTHENTICATED");
   });
 });

@@ -14,6 +14,7 @@ import {
   archiveCategory,
   createCategory,
   listActiveCategories,
+  listAdminCategories,
   updateCategory,
 } from "@/lib/categories/service";
 
@@ -45,6 +46,7 @@ function createRepository(
 ): CategoryRepository {
   return {
     findActivePage: async () => ({ items: [], total: 0 }),
+    findAdminPage: async () => ({ items: [], total: 0 }),
     findById: async () => null,
     create: async (data) => makeCategory(data),
     update: async (_id, data) => makeCategory(data),
@@ -108,6 +110,36 @@ describe("listActiveCategories", () => {
       createdAt: "2026-12-21T10:00:00.000Z",
       updatedAt: "2026-12-21T11:00:00.000Z",
     });
+  });
+});
+
+describe("listAdminCategories", () => {
+  test("returns inactive categories with pagination metadata", async () => {
+    const findAdminPage = mock(async () => ({
+      items: [
+        makeCategory(),
+        makeCategory({
+          id: "category-archived",
+          name: "Archived",
+          slug: "archived",
+          isActive: false,
+        }),
+      ],
+      total: 2,
+    }));
+    const repository = createRepository({ findAdminPage });
+
+    const result = await listAdminCategories(
+      { page: 1, limit: 20 },
+      repository,
+    );
+
+    expect(findAdminPage).toHaveBeenCalledWith({ skip: 0, take: 20 });
+    expect(result.items.map((category) => category.isActive)).toEqual([
+      true,
+      false,
+    ]);
+    expect(result.pagination.total).toBe(2);
   });
 });
 

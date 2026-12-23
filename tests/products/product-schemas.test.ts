@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  adminProductListQuerySchema,
   createProductSchema,
   productIdentifierParamSchema,
   productListQuerySchema,
@@ -61,6 +62,34 @@ describe("productListQuerySchema", () => {
     { limit: "101" },
   ])("rejects invalid query input %j", (input) => {
     expect(productListQuerySchema.safeParse(input).success).toBe(false);
+  });
+});
+
+describe("adminProductListQuerySchema", () => {
+  test("accepts an optional status filter with pagination defaults", () => {
+    expect(adminProductListQuerySchema.parse({ status: "draft" })).toEqual({
+      page: 1,
+      limit: 20,
+      status: "draft",
+      sortBy: "createdAt",
+      order: "desc",
+    });
+    expect(adminProductListQuerySchema.parse({})).toEqual({
+      page: 1,
+      limit: 20,
+      sortBy: "createdAt",
+      order: "desc",
+    });
+  });
+
+  test.each([
+    { status: "published" },
+    { category: "Invalid Category" },
+    { sortBy: "status" },
+    { order: "newest" },
+    { limit: "101" },
+  ])("rejects invalid admin query input %j", (input) => {
+    expect(adminProductListQuerySchema.safeParse(input).success).toBe(false);
   });
 });
 
