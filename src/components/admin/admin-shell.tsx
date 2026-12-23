@@ -30,7 +30,7 @@ export function AdminShell({
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
+        <SidebarHeader className="h-20 justify-center border-b border-sidebar-border px-3 py-0">
           <Link
             href="/admin"
             className="flex flex-col gap-1 rounded-lg px-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -53,7 +53,7 @@ export function AdminShell({
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className="border-t border-sidebar-border p-3">
+        <SidebarFooter className="border-t border-sidebar-border p-2">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild className="min-h-11 px-3 py-2.5">
@@ -65,21 +65,16 @@ export function AdminShell({
       </Sidebar>
 
       <SidebarInset>
-        <header className="border-b border-border bg-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <header className="flex min-h-20 border-b border-border bg-card">
+          <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2">
-              <SidebarTrigger className="size-11 shrink-0" />
-              <div className="min-w-0">
-                <Link
-                  href="/admin"
-                  className="font-display text-base font-semibold uppercase tracking-[0.16em] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
-                >
-                  Rez Commerce Admin
-                </Link>
-                <p className="hidden text-sm text-muted-foreground md:block">
-                  Catalog administration
-                </p>
-              </div>
+              <SidebarTrigger className="-ml-3.5 size-11 shrink-0" />
+              <Link
+                href="/admin"
+                className="font-display text-base font-semibold uppercase tracking-[0.16em] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+              >
+                Rez Commerce Admin
+              </Link>
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden text-right sm:block">
