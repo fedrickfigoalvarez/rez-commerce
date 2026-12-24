@@ -182,12 +182,12 @@
 - Missing configuration produces a clear server-side error.
 
 ### Task 4.2 — Implement secure upload flow
-- [ ] Add admin-only signed upload URL endpoint.
-- [ ] Validate MIME type, file size, and generated object key.
-- [ ] Add upload confirmation endpoint.
-- [ ] Persist image metadata in PostgreSQL.
-- [ ] Support primary image and sort order.
-- [ ] Handle failed/abandoned uploads and image removal.
+- [x] Add admin-only signed upload URL endpoint.
+- [x] Validate MIME type, file size, and generated object key.
+- [x] Add upload confirmation endpoint.
+- [x] Persist image metadata in PostgreSQL.
+- [x] Support primary image and sort order.
+- [x] Handle failed/abandoned uploads and image removal.
 
 **Acceptance criteria**
 - Only admins can request upload URLs.
