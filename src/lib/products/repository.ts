@@ -1,6 +1,7 @@
 import {
   Prisma,
   type Product,
+  type ProductImage,
   type ProductStatus,
   type ProductVariant,
 } from "@/generated/prisma/client";
@@ -19,6 +20,7 @@ export type ProductWithCategory = Product & {
 
 export type ProductWithDetails = ProductWithCategory & {
   variants: ProductVariant[];
+  images: ProductImage[];
 };
 
 export type ProductPageParams = {
@@ -87,9 +89,16 @@ const variantOrderBy: Prisma.ProductVariantOrderByWithRelationInput[] = [
   { id: "asc" },
 ];
 
+const imageOrderBy: Prisma.ProductImageOrderByWithRelationInput[] = [
+  { sortOrder: "asc" },
+  { createdAt: "asc" },
+  { id: "asc" },
+];
+
 const productDetailInclude = {
   category: { select: categorySummarySelect },
   variants: { orderBy: variantOrderBy },
+  images: { orderBy: imageOrderBy },
 } satisfies Prisma.ProductInclude;
 
 const publicProductDetailInclude = {
@@ -98,6 +107,7 @@ const publicProductDetailInclude = {
     where: { isActive: true },
     orderBy: variantOrderBy,
   },
+  images: { orderBy: imageOrderBy },
 } satisfies Prisma.ProductInclude;
 
 function buildPublicWhere(params: ProductPageParams): Prisma.ProductWhereInput {

@@ -17,6 +17,7 @@
     "db:seed": "bun scripts/seed.ts",
     "storage:setup": "bun --conditions=react-server scripts/setup-storage.ts",
     "storage:check": "bun --conditions=react-server scripts/check-storage.ts",
+    "storage:cleanup": "bun --conditions=react-server scripts/cleanup-storage.ts",
     "admin:grant": "bun scripts/grant-admin.ts"
   },
   "dependencies": {

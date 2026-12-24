@@ -106,6 +106,7 @@ model Product {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
   variants    ProductVariant[]
+  images      ProductImage[]
 
   @@index([categoryId])
   @@index([status])
@@ -131,4 +132,23 @@ model ProductVariant {
   @@index([productId, isActive])
   @@index([isActive])
   @@map("product_variants")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  objectKey String   @unique
+  altText   String?
+  mimeType  String
+  sizeBytes Int
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@index([productId, sortOrder])
+  @@index([productId, isPrimary])
+  @@map("product_images")
 }

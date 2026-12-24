@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { Prisma } from "@/generated/prisma/client";
 import {
   ApiError,
@@ -11,7 +11,10 @@ import type {
   ProductWithCategory,
   ProductWithDetails,
 } from "@/lib/products/repository";
-import {
+
+mock.module("server-only", () => ({}));
+
+const {
   archiveProduct,
   createProduct,
   getAdminProduct,
@@ -19,7 +22,7 @@ import {
   listAdminProducts,
   listPublicProducts,
   updateProduct,
-} from "@/lib/products/service";
+} = await import("@/lib/products/service");
 
 const createdAt = new Date("2026-12-21T10:00:00.000Z");
 const updatedAt = new Date("2026-12-21T11:00:00.000Z");
@@ -59,6 +62,7 @@ function makeProduct(
         updatedAt,
       },
     ],
+    images: [],
     ...overrides,
   };
 }
@@ -236,6 +240,52 @@ describe("getPublicProduct", () => {
       },
     ]);
     expect(product.images).toEqual([]);
+  });
+
+  test("returns product images with public Supabase Storage URLs", async () => {
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+    process.env.SUPABASE_STORAGE_BUCKET = "product-images";
+
+    const objectKey =
+      "products/0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60.webp";
+    const repository = createRepository({
+      findPublicByIdentifier: async () =>
+        makeProduct({
+          images: [
+            {
+              id: "image-1",
+              productId: "product-1",
+              objectKey,
+              altText: "Linen shirt front",
+              mimeType: "image/webp",
+              sizeBytes: 12345,
+              sortOrder: 0,
+              isPrimary: true,
+              createdAt,
+              updatedAt,
+            },
+          ],
+        }),
+    });
+
+    const product = await getPublicProduct("linen-shirt", repository);
+
+    expect(product.images).toEqual([
+      {
+        id: "image-1",
+        productId: "product-1",
+        objectKey,
+        publicUrl: `https://example.supabase.co/storage/v1/object/public/product-images/${objectKey}`,
+        altText: "Linen shirt front",
+        mimeType: "image/webp",
+        sizeBytes: 12345,
+        sortOrder: 0,
+        isPrimary: true,
+        createdAt: "2026-12-21T10:00:00.000Z",
+        updatedAt: "2026-12-21T11:00:00.000Z",
+      },
+    ]);
   });
 
   test("returns not found when no active product matches", async () => {

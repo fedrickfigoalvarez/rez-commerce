@@ -5,6 +5,10 @@ import {
   type PaginationMeta,
 } from "@/lib/api/schemas";
 import {
+  toProductImageDto,
+  type ProductImageDto,
+} from "@/lib/product-images/dto";
+import {
   productRepository,
   type ProductCreateData,
   type ProductRepository,
@@ -55,7 +59,7 @@ export type ProductVariantDto = {
 
 export type ProductDetailDto = ProductSummaryDto & {
   variants: ProductVariantDto[];
-  images: [];
+  images: ProductImageDto[];
 };
 
 export type PublicProductList = {
@@ -108,7 +112,7 @@ function toDetailDto(product: ProductWithDetails): ProductDetailDto {
     variants: product.variants.map((variant) =>
       toVariantDto(variant, product.basePrice),
     ),
-    images: [],
+    images: product.images.map(toProductImageDto),
   };
 }
 

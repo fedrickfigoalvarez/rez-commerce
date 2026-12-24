@@ -14,6 +14,8 @@ function guardError(
   return error;
 }
 
+mock.module("server-only", () => ({}));
+
 mock.module("@/lib/auth/guards", () => ({
   requireRequestAdmin: async () => {
     if (guardMode === "unauthenticated") {
