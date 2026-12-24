@@ -170,11 +170,11 @@
 ## Phase 4 — Supabase Storage
 
 ### Task 4.1 — Configure Supabase Storage client
-- [ ] Verify current `@supabase/supabase-js` Storage setup.
-- [ ] Configure server-only Supabase Storage client.
-- [ ] Add required environment variables to `.env.example`.
-- [ ] Create a public bucket for product images.
-- [ ] Add a small storage service with focused responsibilities.
+- [x] Verify current `@supabase/supabase-js` Storage setup.
+- [x] Configure server-only Supabase Storage client.
+- [x] Add required environment variables to `.env.example`.
+- [x] Create a public bucket for product images.
+- [x] Add a small storage service with focused responsibilities.
 
 **Acceptance criteria**
 - Server can communicate with the configured Supabase Storage bucket.
