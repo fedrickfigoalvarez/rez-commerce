@@ -9,8 +9,14 @@ export type StatusBadgeTone =
   | "accent";
 
 const toneConfig = {
-  success: { variant: "default", className: "" },
-  warning: { variant: "secondary", className: "" },
+  success: {
+    variant: "outline",
+    className: "border-success/30 bg-success/10 text-success",
+  },
+  warning: {
+    variant: "outline",
+    className: "border-warning/30 bg-warning/10 text-warning",
+  },
   danger: { variant: "destructive", className: "" },
   neutral: { variant: "outline", className: "text-muted-foreground" },
   accent: { variant: "secondary", className: "" },
