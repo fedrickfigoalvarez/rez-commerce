@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Button } from "@/components/ui/shadcn/button";
 import { getServerSession } from "@/lib/auth/session";
 
 async function AuthStatus() {
@@ -15,19 +16,21 @@ async function AuthStatus() {
         </h1>
         <p className="text-sm text-muted-foreground">{session.user.email}</p>
         <nav className="flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/account"
-            className="inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-11 rounded-sm bg-card px-4 py-2.5"
           >
-            My account
-          </Link>
+            <Link href="/account">My account</Link>
+          </Button>
           {session.user.role === "admin" ? (
-            <Link
-              href="/admin"
-              className="inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            <Button
+              asChild
+              variant="outline"
+              className="min-h-11 rounded-sm bg-card px-4 py-2.5"
             >
-              Admin
-            </Link>
+              <Link href="/admin">Admin</Link>
+            </Button>
           ) : null}
         </nav>
         <SignOutButton />
@@ -44,18 +47,16 @@ async function AuthStatus() {
         Sign in or create an account to continue.
       </p>
       <nav className="mt-2 flex flex-wrap items-center justify-center gap-3">
-        <Link
-          href="/sign-in"
-          className="inline-flex min-h-11 items-center rounded-sm bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        <Button asChild className="min-h-11 rounded-sm px-5 py-2.5">
+          <Link href="/sign-in">Sign in</Link>
+        </Button>
+        <Button
+          asChild
+          variant="outline"
+          className="min-h-11 rounded-sm bg-card px-5 py-2.5"
         >
-          Sign in
-        </Link>
-        <Link
-          href="/sign-up"
-          className="inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          Create account
-        </Link>
+          <Link href="/sign-up">Create account</Link>
+        </Button>
       </nav>
     </div>
   );

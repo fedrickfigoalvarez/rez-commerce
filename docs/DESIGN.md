@@ -54,7 +54,7 @@ Use the **shadcn/ui theme tokens** defined in the global CSS file (Tailwind v4).
 | `accent-foreground`      | `oklch(0 0 0)`                  | `oklch(0 0 0)`                  |
 | `destructive`            | `oklch(0.6368 0.2078 25.3313)`  | `oklch(0.7106 0.1661 22.2162)`  |
 | `destructive-foreground` | `oklch(1 0 0)`                  | `oklch(0 0 0)`                  |
-| `border`                 | `oklch(0 0 0)`                  | `oklch(0.4459 0 0)`             |
+| `border`                 | `oklch(0 0 0)`                  | `oklch(1 0 0 / 10%)`            |
 | `input`                  | `oklch(0.5555 0 0)`             | `oklch(1 0 0 / 15%)`            |
 | `ring`                   | `oklch(0.7853 0.1041 274.7134)` | `oklch(0.6801 0.1583 276.9349)` |
 
@@ -81,12 +81,14 @@ Guidelines:
 
 #### Borders and inputs
 
-- In dark mode, never use solid white for borders. `--input` is `oklch(1 0 0 / 15%)` and `--sidebar-border` is `oklch(1 0 0 / 10%)`.
-- Light mode keeps its strong black borders. This is intentional.
+- In dark mode, never use solid white for borders. `--border` is `oklch(1 0 0 / 10%)` for cards and dividers, `--input` is `oklch(1 0 0 / 15%)`, and `--sidebar-border` is `oklch(1 0 0 / 10%)`.
+- In dark mode, buttons have no border. Render buttons with the shadcn `Button` component, including button links via `<Button asChild><Link ... /></Button>`. Do not add custom border classes to buttons.
+- Keep non-button borders (cards, tables, dividers) through the tokens above; do not remove them.
+- Light mode keeps its strong black borders. This is intentional and must not be changed.
 - Set border colors only through tokens. Do not add `border-white` or hardcoded border colors in components.
 - Do not overwrite existing files in `components/ui`; some are customized.
 - If a border looks wrong, check the token in the global CSS before editing a component.
-- After pasting a theme from tweakcn, restore the dark `--input` and `--sidebar-border` values above and keep the font, `success`, and `warning` variables.
+- After pasting a theme from tweakcn, restore the dark `--border`, `--input`, and `--sidebar-border` values above and keep the font, `success`, and `warning` variables.
 - Check every new screen in both light and dark mode.
 
 ### 2.3 Typography

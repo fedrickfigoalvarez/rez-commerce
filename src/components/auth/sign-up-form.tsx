@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/auth/text-field";
+import { Button } from "@/components/ui/shadcn/button";
 import { authClient } from "@/lib/auth/auth-client";
 
 type FieldErrors = {
@@ -179,14 +180,14 @@ export function SignUpForm() {
           onChange={(event) => setConfirmPassword(event.target.value)}
         />
 
-        <button
+        <Button
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="min-h-11 w-full rounded-sm bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 w-full rounded-sm px-4 py-2.5"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

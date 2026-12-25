@@ -80,7 +80,7 @@ export function ThemeToggle() {
       onClick={handleToggle}
       aria-label={label}
       title={isHydrated ? label : undefined}
-      className="size-10 rounded-full bg-card p-0 hover:border-primary hover:text-primary"
+      className="size-10 rounded-full bg-card p-0 hover:text-primary"
     >
       <MoonIcon />
       <SunIcon />

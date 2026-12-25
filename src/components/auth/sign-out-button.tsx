@@ -43,7 +43,7 @@ export function SignOutButton() {
         onClick={handleSignOut}
         disabled={isPending}
         aria-busy={isPending}
-        className="min-h-11 rounded-sm bg-card px-4 py-2.5 hover:border-primary"
+        className="min-h-11 rounded-sm bg-card px-4 py-2.5"
       >
         {isPending ? "Signing out..." : "Sign out"}
       </Button>
