@@ -50,14 +50,14 @@ export default async function EditProductPage({
   const createdFlag = Array.isArray(created) ? created[0] : created;
   const successMessage =
     createdFlag === "1"
-      ? "Product created. You can now add variants and stock."
+      ? "Product created. You can now add images, variants, and stock."
       : null;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title={`Edit ${product.name}`}
-        description="Update product details, publication status, and variants."
+        description="Update product details, publication status, images, and variants."
         action={
           <Button asChild variant="outline">
             <Link href="/admin/products">Back to products</Link>

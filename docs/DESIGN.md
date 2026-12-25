@@ -55,7 +55,7 @@ Use the **shadcn/ui theme tokens** defined in the global CSS file (Tailwind v4).
 | `destructive`            | `oklch(0.6368 0.2078 25.3313)`  | `oklch(0.7106 0.1661 22.2162)`  |
 | `destructive-foreground` | `oklch(1 0 0)`                  | `oklch(0 0 0)`                  |
 | `border`                 | `oklch(0 0 0)`                  | `oklch(0.4459 0 0)`             |
-| `input`                  | `oklch(0.5555 0 0)`             | `oklch(1 0 0)`                  |
+| `input`                  | `oklch(0.5555 0 0)`             | `oklch(1 0 0 / 15%)`            |
 | `ring`                   | `oklch(0.7853 0.1041 274.7134)` | `oklch(0.6801 0.1583 276.9349)` |
 
 `chart-1`–`chart-5` and the `sidebar-*` tokens follow the same CSS file.
@@ -78,6 +78,16 @@ Guidelines:
 - Use semantic tokens only; do not hardcode color values.
 - Follow system color preference by default; a user-selected theme is stored and applied through the `.dark` class on `<html>`.
 - Radius is `1rem`; shadows stay very subtle.
+
+#### Borders and inputs
+
+- In dark mode, never use solid white for borders. `--input` is `oklch(1 0 0 / 15%)` and `--sidebar-border` is `oklch(1 0 0 / 10%)`.
+- Light mode keeps its strong black borders. This is intentional.
+- Set border colors only through tokens. Do not add `border-white` or hardcoded border colors in components.
+- Do not overwrite existing files in `components/ui`; some are customized.
+- If a border looks wrong, check the token in the global CSS before editing a component.
+- After pasting a theme from tweakcn, restore the dark `--input` and `--sidebar-border` values above and keep the font, `success`, and `warning` variables.
+- Check every new screen in both light and dark mode.
 
 ### 2.3 Typography
 

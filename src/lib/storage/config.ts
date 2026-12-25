@@ -1,19 +1,12 @@
+import { PRODUCT_IMAGE_BUCKET_OPTIONS } from "@/lib/storage/constants";
+
 export type StorageConfig = {
   url: string;
   secretKey: string;
   bucket: string;
 };
 
-export const PRODUCT_IMAGE_BUCKET_OPTIONS = {
-  public: true,
-  fileSizeLimit: 5 * 1024 * 1024,
-  allowedMimeTypes: [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/avif",
-  ],
-} as const;
+export { PRODUCT_IMAGE_BUCKET_OPTIONS };
 
 type StorageEnvironment = Record<string, string | undefined>;
 
