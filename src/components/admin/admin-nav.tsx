@@ -27,7 +27,7 @@ export function AdminNav() {
 
   return (
     <nav aria-label="Admin navigation">
-      <SidebarMenu>
+      <SidebarMenu className="gap-1">
         {navItems.map((item) => {
           const active = isActivePath(pathname, item.href, item.exact);
 
