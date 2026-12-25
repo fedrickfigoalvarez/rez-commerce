@@ -27,7 +27,7 @@ export function AdminNav() {
 
   return (
     <nav aria-label="Admin navigation">
-      <SidebarMenu className="gap-1">
+      <SidebarMenu>
         {navItems.map((item) => {
           const active = isActivePath(pathname, item.href, item.exact);
 
@@ -36,7 +36,7 @@ export function AdminNav() {
               <SidebarMenuButton
                 asChild
                 isActive={active}
-                className="min-h-11 px-3 py-2.5"
+                className="h-11 px-3 py-2.5 md:h-8 md:px-2 md:py-2"
               >
                 <Link
                   href={item.href}
