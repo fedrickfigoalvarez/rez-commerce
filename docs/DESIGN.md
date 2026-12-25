@@ -33,7 +33,7 @@ Working direction: **Contemporary Everyday Fashion**.
 
 The catalog can contain casual clothing, streetwear-inspired pieces, essentials, footwear, and accessories. The interface should remain neutral enough to support different fashion categories.
 
-Do not invent a final store name or logo. Use a temporary text wordmark until the brand identity is decided.
+The store uses **Rez Commerce** as its working name and temporary text wordmark. Do not invent a final store name or logo; the final brand identity remains to be decided.
 
 ### 2.2 Color palette
 
@@ -60,7 +60,7 @@ Use the **shadcn/ui theme tokens** defined in the global CSS file (Tailwind v4).
 
 `chart-1`–`chart-5` and the `sidebar-*` tokens follow the same CSS file.
 
-Status tokens (add these to the CSS; the base theme does not include them):
+Status tokens are defined in `src/app/globals.css` and mapped to Tailwind color utilities through `@theme inline`:
 
 | Token     | Light                  | Dark                            |
 | --------- | ---------------------- | ------------------------------- |
@@ -75,6 +75,7 @@ Guidelines:
 - `ring` is faint on the light background (about 1.9:1); use `primary` where focus must be clearly visible.
 - `destructive` is for destructive actions and errors. In the light theme it is below 4.5:1 for small text, so pair it with an icon and use large or bold labels.
 - Pair status colors with text or icons.
+- Use `success` and `warning` tokens for matching status badges and feedback.
 - Use semantic tokens only; do not hardcode color values.
 - Follow system color preference by default; a user-selected theme is stored and applied through the `.dark` class on `<html>`.
 - Radius is `1rem`; shadows stay very subtle.
@@ -177,7 +178,7 @@ Suggested customer routes:
 
 Include:
 
-- Temporary wordmark.
+- `Rez Commerce` temporary text wordmark.
 - Primary navigation: Shop, Categories, New Arrivals.
 - Search entry point.
 - Account entry point.

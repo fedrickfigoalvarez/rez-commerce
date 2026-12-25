@@ -1,59 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rez Commerce
+
+Single-vendor fashion e-commerce storefront and admin dashboard. **Rez Commerce** is the working name; the final brand identity is still to be decided.
+
+Current implementation covers the application foundation, Better Auth authentication and role guards, the product/category/variant REST API, the admin catalog UI, and secure product image uploads to Supabase Storage. Storefront, cart, checkout, orders, and Midtrans Sandbox payments are planned work tracked in `docs/TASKS.md`.
+
+## Stack
+
+- Next.js 16 App Router, React 19, and TypeScript strict mode
+- Tailwind CSS v4, shadcn/ui, and theme tokens defined in `src/app/globals.css`
+- Plus Jakarta Sans and Playfair Display via `next/font`
+- Prisma with Supabase PostgreSQL
+- Better Auth for sessions and customer/admin roles
+- Supabase Storage for product images
+- Zod for boundary validation
+
+## Documentation
+
+- `docs/PRD.md` — product requirements and scope
+- `docs/DESIGN.md` — visual direction, tokens, and UI rules
+- `docs/API.md` — REST API conventions and endpoint contracts
+- `docs/TASKS.md` — implementation checklist and current progress
+- `AGENTS.md` — contribution and agent rules
 
 ## Getting Started
 
-First, run the development server:
+Use Bun (`bun@1.4.5`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
-
-## Database
-
-Copy `.env.example` to `.env` and fill in the Supabase PostgreSQL connection strings. Use the pooled connection string for `DATABASE_URL` and the direct connection string for `DIRECT_URL`.
+Fill `.env` with the Supabase PostgreSQL connection strings, Better Auth secrets and URL, and Supabase Storage URL, secret key, and bucket. Midtrans variables are reserved for the planned Sandbox payment work and are not used yet. Never commit `.env`.
 
 ```bash
 bun run db:generate
-bun run db:migrate --name <migration-name>
-bun run db:deploy
-bun run db:check
+bun run db:migrate
+bun run storage:setup
+bun run storage:check
+bun run dev
 ```
 
-## Authentication and roles
+Open `http://localhost:3000`.
 
-Better Auth runs at `/api/auth/*`. Set `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in `.env` before starting the app. Public registration always creates a `customer` account; the `role` field is server-controlled and cannot be set through registration or profile updates.
+## Scripts
 
-For local development, register a user through the app first, then grant the admin role from the server:
+- `bun run dev` — start development server
+- `bun run build` / `bun run start` — production build and server
+- `bun run lint` — ESLint
+- `bun run typecheck` — TypeScript check
+- `bun run test` — Bun test suite
+- `bun run db:check` — database connectivity check
+- `bun run db:seed` — seed development data
+- `bun run storage:cleanup` — remove unconfirmed generated product image objects
+- `bun run admin:grant -- user@example.com` — grant admin role in local development
+
+## Authentication and Roles
+
+Better Auth runs at `/api/auth/*`. Public registration always creates a `customer`; the `role` field is server-controlled and cannot be granted through registration or profile updates. To create an admin locally, register first and run:
 
 ```bash
 bun run admin:grant -- user@example.com
 ```
 
-The provisioning script refuses to run when `NODE_ENV=production`.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The provisioning script refuses to run when `NODE_ENV=production`. Application REST endpoints live under `/api/v1` and are documented in `docs/API.md`.

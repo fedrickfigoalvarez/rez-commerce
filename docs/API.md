@@ -663,7 +663,9 @@ Upload rules:
 - Success: `204 No Content`.
 - Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
-### Payments (Midtrans Sandbox, Task 7.3)
+### Payments (Midtrans Sandbox, Planned — Task 7.3)
+
+The endpoints in this section are planned and are not implemented yet.
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
