@@ -397,7 +397,7 @@ Suggested error response:
 }
 ```
 
-The exact response envelope should be standardized before implementing the first endpoint.
+The response envelope is standardized in `API.md` and implemented in `src/lib/api/responses.ts`.
 
 ### 5.2 Initial endpoint inventory
 
@@ -430,7 +430,7 @@ The exact response envelope should be standardized before implementing the first
 | POST | `/api/v1/admin/uploads/confirm` | Admin | Confirm uploaded image |
 | GET | `/api/v1/admin/dashboard` | Admin | Dashboard summary |
 
-Additional endpoints for profile, wishlist, reviews, variants, and product images may be added during implementation planning.
+Current implemented endpoint contracts, including admin product and category operations, variants, product images, and uploads, are documented in `API.md` alongside still-planned endpoints.
 
 Better Auth manages its own authentication endpoints. Do not duplicate Better Auth authentication routes under the application resource API without a specific reason.
 
@@ -638,9 +638,9 @@ The first release is considered functionally complete when:
 
 ---
 
-## 11. Assumptions and Open Decisions
+## 11. Confirmed Defaults and Assumptions
 
-The following are initial defaults to confirm during implementation:
+The following defaults are confirmed for the current implementation:
 - Store identity is multi-category fashion, with an initial focus on casual clothing and accessories.
 - Currency is Indonesian Rupiah (IDR).
 - Shipping uses a configurable flat-rate simulation.

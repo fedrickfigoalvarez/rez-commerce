@@ -143,6 +143,11 @@ These rules apply to all AI agents and contributors working in this repository.
 ## 9. UI and Design Rules
 
 - Follow `docs/DESIGN.md` for visual direction, color tokens, typography, spacing, and component behavior.
+- Read `docs/DESIGN.md` before creating or changing any UI.
+- Use shadcn/ui components and theme tokens. Do not hardcode colors or borders in application components; the shadcn `bg-black/10` dialog and sheet overlay is the only allowed exception.
+- In dark mode, buttons must have no visible border. Keep `--border` and `--sidebar-border` at 10% and `--input` at 15%. In light mode, keep the strong Soft Pop borders.
+- Verify affected UI screens in both light and dark mode before marking a task complete.
+- If a UI requirement needs to deviate from `docs/DESIGN.md`, ask the user before proceeding.
 - Keep the storefront product-focused, responsive, and accessible.
 - Keep the admin dashboard clear and operational; avoid unnecessary cards and decorative elements.
 - Reuse existing components when appropriate.
@@ -162,7 +167,7 @@ After implementing a task:
 - Run the TypeScript type check.
 - Run relevant unit and integration tests.
 - Run or update end-to-end tests for critical user flows when applicable.
-- Verify the affected UI at relevant responsive sizes when UI changes are made.
+- Verify the affected UI at relevant responsive sizes in both light and dark mode when UI changes are made.
 - Add tests for business rules, validation, authorization, and failure cases—not only happy paths.
 - For checkout and inventory work, test insufficient stock, concurrent updates where practical, transaction rollback, and duplicate requests.
 - For payment simulation, test invalid transitions and ensure stock is not restored more than once.
