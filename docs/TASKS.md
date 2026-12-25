@@ -197,11 +197,11 @@
 - Product images render using the public Supabase Storage URL.
 
 ### Task 4.3 — Integrate image management UI
-- [ ] Add image selection and upload progress.
-- [ ] Show preview after upload.
-- [ ] Support multiple images and primary image selection.
-- [ ] Support removal with confirmation.
-- [ ] Show useful upload failure messages.
+- [x] Add image selection and upload progress.
+- [x] Show preview after upload.
+- [x] Support multiple images and primary image selection.
+- [x] Support removal with confirmation.
+- [x] Show useful upload failure messages.
 
 **Acceptance criteria**
 - Admin can upload and manage product images.

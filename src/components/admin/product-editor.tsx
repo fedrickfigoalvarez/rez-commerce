@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { CategoryDto } from "@/lib/categories/service";
 import type { ProductDetailDto } from "@/lib/products/service";
 import { ProductForm } from "@/components/admin/product-form";
+import { ProductImageManager } from "@/components/admin/product-image-manager";
 import { VariantEditor } from "@/components/admin/variant-editor";
 
 type ProductEditorProps = {
@@ -27,6 +28,10 @@ export function ProductEditor({
         initialProduct={product}
         initialSuccessMessage={initialSuccessMessage}
         onSaved={setProduct}
+      />
+      <ProductImageManager
+        productId={product.id}
+        initialImages={product.images}
       />
       <VariantEditor
         productId={product.id}

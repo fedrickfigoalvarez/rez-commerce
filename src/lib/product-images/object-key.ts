@@ -1,4 +1,4 @@
-import { PRODUCT_IMAGE_BUCKET_OPTIONS } from "@/lib/storage/config";
+import { PRODUCT_IMAGE_BUCKET_OPTIONS } from "@/lib/storage/constants";
 
 export const PRODUCT_IMAGE_MIME_TYPES =
   PRODUCT_IMAGE_BUCKET_OPTIONS.allowedMimeTypes;

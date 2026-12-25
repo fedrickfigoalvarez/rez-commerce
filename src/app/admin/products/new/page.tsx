@@ -20,7 +20,7 @@ export default async function NewProductPage() {
     <div className="space-y-6">
       <PageHeader
         title="New product"
-        description="Create a product, then add variants and stock on the edit page."
+        description="Create a product, then add images, variants, and stock on the edit page."
         action={
           <Button asChild variant="outline">
             <Link href="/admin/products">Back to products</Link>
