@@ -36,7 +36,7 @@ export function AdminNav() {
               <SidebarMenuButton
                 asChild
                 isActive={active}
-                className="min-h-11 px-3 py-2.5"
+                className="h-11 px-3 py-2.5 md:h-8 md:px-2 md:py-2"
               >
                 <Link
                   href={item.href}
