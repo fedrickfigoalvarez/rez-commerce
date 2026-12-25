@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SignOutButton } from "@/components/auth/sign-out-button";
+import { Button } from "@/components/ui/shadcn/button";
 import { requireUser } from "@/lib/auth/guards";
 
 export const instant = false;
@@ -25,12 +26,13 @@ export default async function AccountPage() {
         {user.role}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        <Button
+          asChild
+          variant="outline"
+          className="min-h-11 rounded-sm bg-card px-4 py-2.5"
         >
-          Back to home
-        </Link>
+          <Link href="/">Back to home</Link>
+        </Button>
         <SignOutButton />
       </div>
     </main>
