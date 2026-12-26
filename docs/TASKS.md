@@ -210,10 +210,10 @@
 ## Phase 5 — Storefront
 
 ### Task 5.1 — Build storefront shell
-- [ ] Implement responsive header and navigation.
-- [ ] Implement footer.
-- [ ] Implement mobile navigation.
-- [ ] Add consistent loading, error, and empty states.
+- [x] Implement responsive header and navigation.
+- [x] Implement footer.
+- [x] Implement mobile navigation.
+- [x] Add consistent loading, error, and empty states.
 
 **Acceptance criteria**
 - Shared storefront shell works on mobile, tablet, and desktop.
