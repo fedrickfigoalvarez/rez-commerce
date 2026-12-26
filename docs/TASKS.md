@@ -220,11 +220,11 @@
 - Navigation is keyboard accessible.
 
 ### Task 5.2 — Build homepage
-- [ ] Add hero/editorial section.
-- [ ] Add category navigation.
-- [ ] Add featured and latest products.
-- [ ] Add product card component.
-- [ ] Fetch product content from REST API.
+- [x] Add hero/editorial section.
+- [x] Add category navigation.
+- [x] Add featured and latest products.
+- [x] Add product card component.
+- [x] Fetch product content from REST API.
 
 **Acceptance criteria**
 - No production catalog content is hardcoded.
