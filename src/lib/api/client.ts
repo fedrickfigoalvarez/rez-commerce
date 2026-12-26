@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import type { PaginationMeta } from "@/lib/api/schemas";
 
 export type ApiClientErrorDetail = {
@@ -101,7 +102,9 @@ async function request(
       ...init,
       headers,
     });
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
+
     throw new ApiClientError(
       "NETWORK_ERROR",
       "Unable to reach the server. Check your connection and try again.",

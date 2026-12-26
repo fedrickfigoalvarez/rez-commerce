@@ -8,8 +8,8 @@ import {
 import type {
   ProductPageParams,
   ProductRepository,
-  ProductWithCategory,
   ProductWithDetails,
+  ProductWithSummary,
 } from "@/lib/products/repository";
 
 mock.module("server-only", () => ({}));
@@ -129,7 +129,7 @@ describe("listPublicProducts", () => {
         order: "asc",
       });
 
-      return { items: [makeProduct() as ProductWithCategory], total: 42 };
+      return { items: [makeProduct() as ProductWithSummary], total: 42 };
     };
     const repository = createRepository({ findPublicPage });
 
@@ -164,6 +164,58 @@ describe("listPublicProducts", () => {
       description: "Breathable shirt.",
       basePrice: 249000,
       status: "active",
+      primaryImage: null,
+      createdAt: "2026-12-21T10:00:00.000Z",
+      updatedAt: "2026-12-21T11:00:00.000Z",
+    });
+  });
+
+  test("maps the primary summary image with its public storage URL", async () => {
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+    process.env.SUPABASE_STORAGE_BUCKET = "product-images";
+
+    const objectKey =
+      "products/0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60.webp";
+    const repository = createRepository({
+      findPublicPage: async () => ({
+        items: [
+          makeProduct({
+            images: [
+              {
+                id: "image-1",
+                productId: "product-1",
+                objectKey,
+                altText: "Linen shirt front",
+                mimeType: "image/webp",
+                sizeBytes: 12345,
+                sortOrder: 0,
+                isPrimary: true,
+                createdAt,
+                updatedAt,
+              },
+            ],
+          }),
+        ],
+        total: 1,
+      }),
+    });
+
+    const result = await listPublicProducts(
+      { page: 1, limit: 20, sortBy: "createdAt", order: "desc" },
+      repository,
+    );
+
+    expect(result.items[0]?.primaryImage).toEqual({
+      id: "image-1",
+      productId: "product-1",
+      objectKey,
+      publicUrl: `https://example.supabase.co/storage/v1/object/public/product-images/${objectKey}`,
+      altText: "Linen shirt front",
+      mimeType: "image/webp",
+      sizeBytes: 12345,
+      sortOrder: 0,
+      isPrimary: true,
       createdAt: "2026-12-21T10:00:00.000Z",
       updatedAt: "2026-12-21T11:00:00.000Z",
     });
@@ -190,7 +242,7 @@ describe("listAdminProducts", () => {
               id: "product-archived",
               slug: "archived-jacket",
               status: "archived",
-            }) as ProductWithCategory,
+            }) as ProductWithSummary,
           ],
           total: 1,
         };
@@ -271,21 +323,22 @@ describe("getPublicProduct", () => {
 
     const product = await getPublicProduct("linen-shirt", repository);
 
-    expect(product.images).toEqual([
-      {
-        id: "image-1",
-        productId: "product-1",
-        objectKey,
-        publicUrl: `https://example.supabase.co/storage/v1/object/public/product-images/${objectKey}`,
-        altText: "Linen shirt front",
-        mimeType: "image/webp",
-        sizeBytes: 12345,
-        sortOrder: 0,
-        isPrimary: true,
-        createdAt: "2026-12-21T10:00:00.000Z",
-        updatedAt: "2026-12-21T11:00:00.000Z",
-      },
-    ]);
+    const expectedImage = {
+      id: "image-1",
+      productId: "product-1",
+      objectKey,
+      publicUrl: `https://example.supabase.co/storage/v1/object/public/product-images/${objectKey}`,
+      altText: "Linen shirt front",
+      mimeType: "image/webp",
+      sizeBytes: 12345,
+      sortOrder: 0,
+      isPrimary: true,
+      createdAt: "2026-12-21T10:00:00.000Z",
+      updatedAt: "2026-12-21T11:00:00.000Z",
+    };
+
+    expect(product.images).toEqual([expectedImage]);
+    expect(product.primaryImage).toEqual(expectedImage);
   });
 
   test("returns not found when no active product matches", async () => {

@@ -13,8 +13,8 @@ import {
   type ProductCreateData,
   type ProductRepository,
   type ProductUpdateData,
-  type ProductWithCategory,
   type ProductWithDetails,
+  type ProductWithSummary,
 } from "@/lib/products/repository";
 import type {
   AdminProductListQuery,
@@ -38,6 +38,7 @@ export type ProductSummaryDto = {
   description: string | null;
   basePrice: number;
   status: ProductStatus;
+  primaryImage: ProductImageDto | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -67,7 +68,12 @@ export type PublicProductList = {
   pagination: PaginationMeta;
 };
 
-function toSummaryDto(product: ProductWithCategory): ProductSummaryDto {
+function toSummaryDto(product: ProductWithSummary): ProductSummaryDto {
+  const primaryImage =
+    product.images.find((image) => image.isPrimary) ??
+    product.images[0] ??
+    null;
+
   return {
     id: product.id,
     categoryId: product.categoryId,
@@ -81,6 +87,7 @@ function toSummaryDto(product: ProductWithCategory): ProductSummaryDto {
     description: product.description,
     basePrice: product.basePrice,
     status: product.status,
+    primaryImage: primaryImage ? toProductImageDto(primaryImage) : null,
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
   };

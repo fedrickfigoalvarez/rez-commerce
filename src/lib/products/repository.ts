@@ -18,9 +18,12 @@ export type ProductWithCategory = Product & {
   };
 };
 
-export type ProductWithDetails = ProductWithCategory & {
-  variants: ProductVariant[];
+export type ProductWithSummary = ProductWithCategory & {
   images: ProductImage[];
+};
+
+export type ProductWithDetails = ProductWithSummary & {
+  variants: ProductVariant[];
 };
 
 export type ProductPageParams = {
@@ -67,10 +70,10 @@ export type ProductUpdateData = Partial<{
 export type ProductRepository = {
   findPublicPage(
     params: ProductPageParams,
-  ): Promise<{ items: ProductWithCategory[]; total: number }>;
+  ): Promise<{ items: ProductWithSummary[]; total: number }>;
   findAdminPage(
     params: AdminProductPageParams,
-  ): Promise<{ items: ProductWithCategory[]; total: number }>;
+  ): Promise<{ items: ProductWithSummary[]; total: number }>;
   findPublicByIdentifier(identifier: string): Promise<ProductWithDetails | null>;
   findById(id: string): Promise<ProductWithDetails | null>;
   categoryExists(id: string): Promise<boolean>;
@@ -94,6 +97,19 @@ const imageOrderBy: Prisma.ProductImageOrderByWithRelationInput[] = [
   { createdAt: "asc" },
   { id: "asc" },
 ];
+
+const primaryImageOrderBy: Prisma.ProductImageOrderByWithRelationInput[] = [
+  { isPrimary: "desc" },
+  ...imageOrderBy,
+];
+
+const productSummaryInclude = {
+  category: { select: categorySummarySelect },
+  images: {
+    orderBy: primaryImageOrderBy,
+    take: 1,
+  },
+} satisfies Prisma.ProductInclude;
 
 const productDetailInclude = {
   category: { select: categorySummarySelect },
@@ -184,7 +200,7 @@ export const productRepository: ProductRepository = {
     const [items, total] = await prisma.$transaction([
       prisma.product.findMany({
         where,
-        include: { category: { select: categorySummarySelect } },
+        include: productSummaryInclude,
         orderBy: buildOrderBy(params.sortBy, params.order),
         skip: params.skip,
         take: params.take,
@@ -201,7 +217,7 @@ export const productRepository: ProductRepository = {
     const [items, total] = await prisma.$transaction([
       prisma.product.findMany({
         where,
-        include: { category: { select: categorySummarySelect } },
+        include: productSummaryInclude,
         orderBy: buildOrderBy(params.sortBy, params.order),
         skip: params.skip,
         take: params.take,
