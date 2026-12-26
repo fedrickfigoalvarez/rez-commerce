@@ -328,12 +328,15 @@ List items:
   "description": "Breathable shirt.",
   "basePrice": 249000,
   "status": "active",
+  "primaryImage": null,
   "createdAt": "2026-12-21T10:15:30.000Z",
   "updatedAt": "2026-12-21T10:15:30.000Z"
 }
 ```
 
-Detail responses add `variants` and `images`. Each variant includes `finalPrice`, calculated by the server as `basePrice + priceAdjustment`.
+List items include `primaryImage`, which is the product's primary image DTO (the same shape as items in `images`) or `null` when the product has no images.
+
+Detail responses add `variants` and `images`. `primaryImage` mirrors the product's primary image in `images`. Each variant includes `finalPrice`, calculated by the server as `basePrice + priceAdjustment`.
 
 ```json
 {
