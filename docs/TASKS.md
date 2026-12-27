@@ -258,11 +258,12 @@
 ## Phase 6 — Cart and Customer Account
 
 ### Task 6.1 — Create cart data model and API
-- [ ] Create cart and cart item schema.
+- [x] Create cart and cart item schema.
 - [ ] Implement get current cart.
-- [ ] Implement add/update/remove item.
-- [ ] Validate ownership, variant status, quantity, and stock.
-- [ ] Return trusted item prices and totals.
+- [x] Implement add item (`POST /api/v1/cart/items`, needed by Task 5.4).
+- [ ] Implement update/remove item.
+- [x] Validate ownership, variant status, quantity, and total quantity against stock for add item.
+- [x] Return trusted item prices and totals in the add item response.
 
 **Acceptance criteria**
 - Cart is private to the signed-in customer.
