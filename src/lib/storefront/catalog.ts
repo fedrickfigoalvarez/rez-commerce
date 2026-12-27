@@ -2,16 +2,24 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { apiCollectionRequest } from "@/lib/api/client";
+import type { PaginationMeta } from "@/lib/api/schemas";
 import type { CategoryDto } from "@/lib/categories/service";
 import type { ProductSummaryDto } from "@/lib/products/service";
 import {
   buildStorefrontApiUrl,
   resolveStorefrontApiBaseUrl,
 } from "@/lib/storefront/api-url";
+import type { CatalogQueryState } from "@/lib/storefront/catalog-params";
 
 export const HOMEPAGE_CATEGORY_LIMIT = 6;
 export const HOMEPAGE_FEATURED_PRODUCT_LIMIT = 4;
 export const HOMEPAGE_LATEST_PRODUCT_LIMIT = 8;
+export const CATALOG_CATEGORY_LIMIT = 100;
+
+export type CatalogProductList = {
+  items: ProductSummaryDto[];
+  pagination: PaginationMeta;
+};
 
 async function getStorefrontApiBaseUrl(): Promise<string> {
   const requestHeaders = await headers();
@@ -60,3 +68,54 @@ export const getHomepageLatestProducts = cache(
       limit: String(HOMEPAGE_LATEST_PRODUCT_LIMIT),
     }),
 );
+
+export async function getCatalogCategories(): Promise<CategoryDto[]> {
+  return fetchStorefrontCollection<CategoryDto>("/api/v1/categories", {
+    limit: String(CATALOG_CATEGORY_LIMIT),
+  });
+}
+
+export async function getCatalogProducts(
+  query: CatalogQueryState,
+): Promise<CatalogProductList> {
+  const queryParams: Record<string, string> = {};
+
+  if (query.q) {
+    queryParams.q = query.q;
+  }
+
+  if (query.category) {
+    queryParams.category = query.category;
+  }
+
+  if (query.minPrice !== undefined) {
+    queryParams.minPrice = String(query.minPrice);
+  }
+
+  if (query.maxPrice !== undefined) {
+    queryParams.maxPrice = String(query.maxPrice);
+  }
+
+  if (query.size) {
+    queryParams.size = query.size;
+  }
+
+  if (query.color) {
+    queryParams.color = query.color;
+  }
+
+  queryParams.sortBy = query.sortBy;
+  queryParams.order = query.order;
+  queryParams.page = String(query.page);
+  queryParams.limit = String(query.limit);
+
+  const baseUrl = await getStorefrontApiBaseUrl();
+  const url = buildStorefrontApiUrl(
+    baseUrl,
+    "/api/v1/products",
+    queryParams,
+  );
+  const result = await apiCollectionRequest<ProductSummaryDto>(url);
+
+  return { items: result.data, pagination: result.pagination };
+}

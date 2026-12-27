@@ -2,6 +2,8 @@ import { z } from "zod";
 import { paginationQuerySchema } from "@/lib/api/schemas";
 
 export const MAX_PRODUCT_PRICE = 2_147_483_647;
+export const MAX_PRODUCT_SEARCH_LENGTH = 100;
+export const MAX_VARIANT_FILTER_LENGTH = 50;
 
 const productNameSchema = z
   .string()
@@ -44,7 +46,10 @@ export const productStatusSchema = z.enum(["draft", "active", "archived"]);
 const searchQuerySchema = z
   .string()
   .trim()
-  .max(100, "Search query must be 100 characters or fewer.");
+  .max(
+    MAX_PRODUCT_SEARCH_LENGTH,
+    `Search query must be ${MAX_PRODUCT_SEARCH_LENGTH} characters or fewer.`,
+  );
 
 const filterSlugSchema = z
   .string()
@@ -60,7 +65,10 @@ const variantFilterSchema = z
   .string()
   .trim()
   .min(1, "Filter value is required.")
-  .max(50, "Filter value must be 50 characters or fewer.");
+  .max(
+    MAX_VARIANT_FILTER_LENGTH,
+    `Filter value must be ${MAX_VARIANT_FILTER_LENGTH} characters or fewer.`,
+  );
 
 function nonNegativeIntegerQueryParam(label: string) {
   return z
