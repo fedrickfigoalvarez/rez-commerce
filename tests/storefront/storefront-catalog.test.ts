@@ -35,6 +35,8 @@ function createCollectionResponse(data: unknown[]) {
 }
 
 const {
+  getCatalogCategories,
+  getCatalogProducts,
   getHomepageCategories,
   getHomepageFeaturedProducts,
   getHomepageLatestProducts,
@@ -111,5 +113,87 @@ describe("homepage catalog requests", () => {
     await expect(getHomepageLatestProducts()).rejects.toBeInstanceOf(
       ApiClientError,
     );
+  });
+});
+
+describe("catalog page requests", () => {
+  test("loads active categories with the maximum page size", async () => {
+    await expect(getCatalogCategories()).resolves.toEqual([]);
+    expect(requestedUrls).toEqual([
+      "http://localhost:3000/api/v1/categories?limit=100",
+    ]);
+  });
+
+  test("forwards every catalog query parameter to the public products endpoint", async () => {
+    const products = [
+      {
+        id: "product-1",
+        categoryId: "category-1",
+        category: { id: "category-1", name: "Tops", slug: "tops" },
+        name: "Linen Shirt",
+        slug: "linen-shirt",
+        description: null,
+        basePrice: 249000,
+        status: "active" as const,
+        primaryImage: null,
+        createdAt: "2026-12-21T10:00:00.000Z",
+        updatedAt: "2026-12-21T11:00:00.000Z",
+      },
+    ];
+    responseBody = {
+      success: true,
+      data: products,
+      meta: {
+        pagination: {
+          page: 2,
+          limit: 12,
+          total: 30,
+          totalPages: 3,
+        },
+      },
+    };
+
+    await expect(
+      getCatalogProducts({
+        q: "linen",
+        category: "tops",
+        minPrice: 100000,
+        maxPrice: 500000,
+        size: "M",
+        color: "Black",
+        sortBy: "basePrice",
+        order: "asc",
+        page: 2,
+        limit: 12,
+      }),
+    ).resolves.toEqual({
+      items: products,
+      pagination: {
+        page: 2,
+        limit: 12,
+        total: 30,
+        totalPages: 3,
+      },
+    });
+    expect(requestedUrls).toEqual([
+      "http://localhost:3000/api/v1/products?q=linen&category=tops&minPrice=100000&maxPrice=500000&size=M&color=Black&sortBy=basePrice&order=asc&page=2&limit=12",
+    ]);
+  });
+
+  test("propagates catalog API errors for the storefront error state", async () => {
+    responseStatus = 500;
+    responseBody = {
+      success: false,
+      error: { code: "INTERNAL_ERROR", message: "Unexpected failure." },
+    };
+
+    await expect(
+      getCatalogProducts({
+        sortBy: "createdAt",
+        order: "desc",
+        page: 1,
+        limit: 20,
+      }),
+    ).rejects.toBeInstanceOf(ApiClientError);
   });
 });
