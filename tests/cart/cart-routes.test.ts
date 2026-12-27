@@ -5,6 +5,7 @@ type GuardMode = "customer" | "unauthenticated";
 let guardMode: GuardMode = "customer";
 let repositoryResult: unknown;
 const repositoryCalls: Array<{ name: string; args: unknown[] }> = [];
+let repositoryItems: unknown[] = [];
 
 const createdAt = new Date("2026-12-21T10:00:00.000Z");
 const updatedAt = new Date("2026-12-21T11:00:00.000Z");
@@ -63,14 +64,28 @@ mock.module("@/lib/auth/auth", () => ({
 
 mock.module("@/lib/cart/repository", () => ({
   cartRepository: {
+    findItems: async (userId: string) => {
+      repositoryCalls.push({ name: "findItems", args: [userId] });
+      return repositoryItems;
+    },
     addItem: async (params: unknown) => {
       repositoryCalls.push({ name: "addItem", args: [params] });
+      return repositoryResult;
+    },
+    updateItem: async (params: unknown) => {
+      repositoryCalls.push({ name: "updateItem", args: [params] });
+      return repositoryResult;
+    },
+    removeItem: async (params: unknown) => {
+      repositoryCalls.push({ name: "removeItem", args: [params] });
       return repositoryResult;
     },
   },
 }));
 
 const cartItemsRoute = await import("@/app/api/v1/cart/items/route");
+const cartItemRoute = await import("@/app/api/v1/cart/items/[id]/route");
+const cartRoute = await import("@/app/api/v1/cart/route");
 
 function jsonRequest(body: unknown): Request {
   return new Request("http://localhost/api/v1/cart/items", {
@@ -93,11 +108,118 @@ async function readError(response: Response) {
 beforeEach(() => {
   guardMode = "customer";
   repositoryCalls.length = 0;
+  repositoryItems = [];
   repositoryResult = {
     status: "added",
     item: cartItem,
     created: true,
   };
+});
+
+describe("GET /api/v1/cart", () => {
+  test("requires an authenticated user", async () => {
+    guardMode = "unauthenticated";
+
+    const response = await cartRoute.GET(new Request("http://localhost/api/v1/cart"));
+
+    expect(response.status).toBe(401);
+    expect(repositoryCalls).toHaveLength(0);
+  });
+
+  test("returns only the current user's cart and trusted subtotal", async () => {
+    repositoryItems = [cartItem, { ...cartItem, id: "cart-item-2", quantity: 1 }];
+
+    const response = await cartRoute.GET(new Request("http://localhost/api/v1/cart"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await response.json()).toMatchObject({
+      success: true,
+      data: {
+        totalItems: 3,
+        subtotal: 777000,
+        items: [
+          { id: "cart-item-1", quantity: 2, unitPrice: 259000, lineTotal: 518000 },
+          { id: "cart-item-2", quantity: 1, unitPrice: 259000, lineTotal: 259000 },
+        ],
+      },
+    });
+    expect(repositoryCalls).toEqual([{ name: "findItems", args: ["user-1"] }]);
+  });
+});
+
+describe("PATCH /api/v1/cart/items/:id", () => {
+  test("validates quantity and passes authenticated owner to the service", async () => {
+    const invalid = await cartItemRoute.PATCH(
+      jsonRequest({ quantity: 0 }),
+      { params: Promise.resolve({ id: "cart-item-1" }) },
+    );
+    expect(invalid.status).toBe(400);
+
+    repositoryResult = { status: "updated", item: { ...cartItem, quantity: 4 } };
+    const response = await cartItemRoute.PATCH(
+      jsonRequest({ quantity: 4, unitPrice: 1 }),
+      { params: Promise.resolve({ id: "cart-item-1" }) },
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      success: true,
+      data: { quantity: 4, unitPrice: 259000, lineTotal: 1036000 },
+    });
+    expect(repositoryCalls).toContainEqual({
+      name: "updateItem",
+      args: [{ userId: "user-1", itemId: "cart-item-1", quantity: 4 }],
+    });
+  });
+
+  test("hides items not owned by the current user", async () => {
+    repositoryResult = { status: "not_found" };
+    const response = await cartItemRoute.PATCH(
+      jsonRequest({ quantity: 1 }),
+      { params: Promise.resolve({ id: "other-customer-item" }) },
+    );
+
+    expect(response.status).toBe(404);
+    expect((await readError(response)).error.code).toBe("NOT_FOUND");
+  });
+
+  test("rejects quantity above current stock", async () => {
+    repositoryResult = { status: "insufficient_stock", available: 1 };
+    const response = await cartItemRoute.PATCH(
+      jsonRequest({ quantity: 2 }),
+      { params: Promise.resolve({ id: "cart-item-1" }) },
+    );
+
+    expect(response.status).toBe(409);
+  });
+});
+
+describe("DELETE /api/v1/cart/items/:id", () => {
+  test("removes an owned item without returning a body", async () => {
+    repositoryResult = true;
+    const response = await cartItemRoute.DELETE(
+      new Request("http://localhost/api/v1/cart/items/cart-item-1", { method: "DELETE" }),
+      { params: Promise.resolve({ id: "cart-item-1" }) },
+    );
+
+    expect(response.status).toBe(204);
+    expect(await response.text()).toBe("");
+    expect(repositoryCalls).toContainEqual({
+      name: "removeItem",
+      args: [{ userId: "user-1", itemId: "cart-item-1" }],
+    });
+  });
+
+  test("returns not found for an item outside the user's cart", async () => {
+    repositoryResult = false;
+    const response = await cartItemRoute.DELETE(
+      new Request("http://localhost/api/v1/cart/items/other", { method: "DELETE" }),
+      { params: Promise.resolve({ id: "other" }) },
+    );
+
+    expect(response.status).toBe(404);
+  });
 });
 
 describe("POST /api/v1/cart/items", () => {

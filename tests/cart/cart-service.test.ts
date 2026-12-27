@@ -12,7 +12,9 @@ import type {
 
 mock.module("server-only", () => ({}));
 
-const { addCartItem } = await import("@/lib/cart/service");
+const { addCartItem, getCart, removeCartItem, updateCartItem } = await import(
+  "@/lib/cart/service"
+);
 
 const createdAt = new Date("2026-12-21T10:00:00.000Z");
 const updatedAt = new Date("2026-12-21T11:00:00.000Z");
@@ -50,9 +52,14 @@ function makeCartItem(): CartItemWithDetails {
 
 function createRepository(
   result: AddCartItemRecordResult,
+  overrides: Partial<CartRepository> = {},
 ): CartRepository {
   return {
+    findItems: async () => [],
     addItem: async () => result,
+    updateItem: async () => ({ status: "not_found" }),
+    removeItem: async () => false,
+    ...overrides,
   };
 }
 
@@ -79,6 +86,7 @@ describe("addCartItem", () => {
   test("forwards the user id and returns server-derived prices", async () => {
     let received: unknown;
     const repository: CartRepository = {
+      findItems: async () => [],
       addItem: async (params) => {
         received = params;
         return {
@@ -87,6 +95,8 @@ describe("addCartItem", () => {
           created: true,
         };
       },
+      updateItem: async () => ({ status: "not_found" }),
+      removeItem: async () => false,
     };
 
     const result = await addCartItem(
@@ -211,6 +221,130 @@ describe("addCartItem", () => {
         code: "CONFLICT",
         status: 409,
         message: "Only 1 unit is available.",
+      },
+    );
+  });
+});
+
+describe("getCart", () => {
+  test("returns server-priced items, item count, and subtotal", async () => {
+    const result = await getCart(
+      "user-1",
+      createRepository(
+        { status: "variant_unavailable" },
+        { findItems: async (userId) => (userId === "user-1" ? [makeCartItem()] : []) },
+      ),
+    );
+
+    expect(result).toMatchObject({
+      totalItems: 2,
+      subtotal: 518000,
+      items: [{ unitPrice: 259000, lineTotal: 518000 }],
+    });
+  });
+
+  test("returns an empty cart when customer has no cart yet", async () => {
+    await expect(
+      getCart("user-1", createRepository({ status: "variant_unavailable" })),
+    ).resolves.toEqual({ items: [], totalItems: 0, subtotal: 0 });
+  });
+});
+
+describe("updateCartItem", () => {
+  test("uses authenticated owner and returns recalculated price", async () => {
+    let received: unknown;
+    const item = makeCartItem();
+    const result = await updateCartItem(
+      "user-1",
+      "cart-item-1",
+      { quantity: 3 },
+      createRepository(
+        { status: "variant_unavailable" },
+        {
+          updateItem: async (params) => {
+            received = params;
+            return { status: "updated", item: { ...item, quantity: 3 } };
+          },
+        },
+      ),
+    );
+
+    expect(received).toEqual({ userId: "user-1", itemId: "cart-item-1", quantity: 3 });
+    expect(result).toMatchObject({ quantity: 3, unitPrice: 259000, lineTotal: 777000 });
+  });
+
+  test("maps missing or unavailable items to not found", async () => {
+    for (const status of ["not_found", "variant_unavailable"] as const) {
+      await expectApiError(
+        updateCartItem(
+          "user-1",
+          "cart-item-1",
+          { quantity: 1 },
+          createRepository(
+            { status: "variant_unavailable" },
+            { updateItem: async () => ({ status }) },
+          ),
+        ),
+        {
+          code: "NOT_FOUND",
+          status: 404,
+          message:
+            status === "not_found"
+              ? "Cart item not found."
+              : "Product variant is not available.",
+        },
+      );
+    }
+  });
+
+  test("rejects quantity above stock", async () => {
+    await expectApiError(
+      updateCartItem(
+        "user-1",
+        "cart-item-1",
+        { quantity: 3 },
+        createRepository(
+          { status: "variant_unavailable" },
+          { updateItem: async () => ({ status: "insufficient_stock", available: 2 }) },
+        ),
+      ),
+      {
+        code: "CONFLICT",
+        status: 409,
+        message: "Only 2 units are available.",
+      },
+    );
+  });
+});
+
+describe("removeCartItem", () => {
+  test("removes only via authenticated owner scope", async () => {
+    let received: unknown;
+    await expect(
+      removeCartItem(
+        "user-1",
+        "cart-item-1",
+        createRepository(
+          { status: "variant_unavailable" },
+          {
+            removeItem: async (params) => {
+              received = params;
+              return true;
+            },
+          },
+        ),
+      ),
+    ).resolves.toBeUndefined();
+    expect(received).toEqual({ userId: "user-1", itemId: "cart-item-1" });
+  });
+
+  test("maps items outside the user's cart to not found", async () => {
+    await expectApiError(
+      removeCartItem("user-1", "other-item", createRepository({ status: "variant_unavailable" })),
+      {
+        code: "NOT_FOUND",
+        status: 404,
+        message: "Cart item not found.",
       },
     );
   });

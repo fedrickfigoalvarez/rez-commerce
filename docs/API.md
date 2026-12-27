@@ -666,9 +666,9 @@ Upload rules:
 - Success: `204 No Content`.
 - Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
-### Cart (Partially implemented — Task 6.1)
+### Cart (Task 6.1 API implemented; cart UI is Task 6.2)
 
-The cart endpoints below are the currently implemented subset. Cart update/remove and the cart page remain pending. All cart endpoints require an authenticated user and are scoped to that user's own cart.
+All cart endpoints require an authenticated user and operate only on that user's cart. Authenticated cart responses use `Cache-Control: private, no-store`.
 
 #### Cart model behavior
 
@@ -681,7 +681,17 @@ The cart endpoints below are the currently implemented subset. Cart update/remov
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
+| `GET` | `/api/v1/cart` | Customer | Get current user's cart |
 | `POST` | `/api/v1/cart/items` | Customer | Add a variant to the current user's cart |
+| `PATCH` | `/api/v1/cart/items/:id` | Customer | Set current user's cart item quantity |
+| `DELETE` | `/api/v1/cart/items/:id` | Customer | Remove current user's cart item |
+
+#### `GET /api/v1/cart`
+
+- Access: Customer. Returns an empty cart when the customer has no cart yet.
+- Success `data` contains `items`, `totalItems` (sum of item quantities), and `subtotal` (sum of server-calculated line totals).
+- Each item uses the cart item shape shown below. Items are ordered by creation time ascending.
+- Errors: `401 UNAUTHENTICATED`, `500 INTERNAL_ERROR`.
 
 #### `POST /api/v1/cart/items`
 
@@ -729,6 +739,20 @@ The cart endpoints below are the currently implemented subset. Cart update/remov
 ```
 
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND` when the variant does not exist or its product/variant is unavailable, `409 CONFLICT` when the resulting cart quantity exceeds available stock.
+
+#### `PATCH /api/v1/cart/items/:id`
+
+- Access: Customer. `:id` is the cart item id; missing or non-owned items return the same `404 NOT_FOUND` response.
+- Request body: `{ "quantity": 3 }`. `quantity` must be a positive integer up to `2147483647`; unknown fields are stripped.
+- The quantity is replaced, not incremented. The server verifies that the item still references an active variant of an active product and that requested quantity does not exceed current stock.
+- Success: `200 OK` with the updated cart item in `data`; prices and line total are recalculated from current database values.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND` for missing/non-owned item or unavailable variant, `409 CONFLICT` when quantity exceeds stock.
+
+#### `DELETE /api/v1/cart/items/:id`
+
+- Access: Customer. Missing or non-owned items return the same `404 NOT_FOUND` response.
+- Success: `204 No Content` with no response body. Repeating the request after removal returns `404 NOT_FOUND`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
 
 ### Payments (Midtrans Sandbox, Planned — Task 7.3)
 
