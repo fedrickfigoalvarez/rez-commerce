@@ -666,6 +666,70 @@ Upload rules:
 - Success: `204 No Content`.
 - Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
+### Cart (Partially implemented — Task 6.1)
+
+The cart endpoints below are the currently implemented subset. Cart update/remove and the cart page remain pending. All cart endpoints require an authenticated user and are scoped to that user's own cart.
+
+#### Cart model behavior
+
+- Each user has at most one cart (`carts.userId` is unique).
+- Cart items reference a product variant and store the requested quantity. `(cartId, variantId)` is unique, so adding the same variant again merges quantities into the existing row instead of creating a second row.
+- Cart items do not reserve stock.
+- Prices are always read from the database: the variant unit price is `product.basePrice + variant.priceAdjustment`.
+- A variant can be added only when its product is `active` and the variant is active.
+- The resulting quantity for the variant (`existing quantity + requested quantity`) must not exceed the variant's `stockQuantity`.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/api/v1/cart/items` | Customer | Add a variant to the current user's cart |
+
+#### `POST /api/v1/cart/items`
+
+- Request body:
+
+```json
+{
+  "variantId": "6d60e6d0-8e14-4c20-a2e3-d4f5a6b7c8d9",
+  "quantity": 2
+}
+```
+
+- `variantId` is required, trimmed, 1–100 characters.
+- `quantity` is required, a positive integer up to `2147483647`.
+- Unknown fields, including client-supplied prices or totals, are stripped and ignored.
+- If the variant is not already in the cart, a new item is created and the response is `201 Created`.
+- If the variant is already in the cart, its quantity is increased by the requested quantity, subject to stock, and the response is `200 OK`.
+- Success `data`:
+
+```json
+{
+  "id": "cart-item-1",
+  "cartId": "cart-1",
+  "variantId": "6d60e6d0-8e14-4c20-a2e3-d4f5a6b7c8d9",
+  "quantity": 2,
+  "unitPrice": 259000,
+  "lineTotal": 518000,
+  "variant": {
+    "id": "6d60e6d0-8e14-4c20-a2e3-d4f5a6b7c8d9",
+    "productId": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+    "sku": "LINEN-M-SAND",
+    "size": "M",
+    "colorName": "Sand",
+    "colorCode": "#D8C3A5",
+    "finalPrice": 259000,
+    "stockQuantity": 12,
+    "isActive": true
+  },
+  "product": {
+    "id": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+    "name": "Linen Shirt",
+    "slug": "linen-shirt"
+  }
+}
+```
+
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND` when the variant does not exist or its product/variant is unavailable, `409 CONFLICT` when the resulting cart quantity exceeds available stock.
+
 ### Payments (Midtrans Sandbox, Planned — Task 7.3)
 
 The endpoints in this section are planned and are not implemented yet.
