@@ -232,11 +232,11 @@
 - Layout follows `DESIGN.md`.
 
 ### Task 5.3 — Build catalog page
-- [ ] Add product grid.
-- [ ] Add search.
-- [ ] Add category, price, size, and color filters where available.
-- [ ] Add sorting and pagination.
-- [ ] Keep filter state reflected in URL query parameters where practical.
+- [x] Add product grid.
+- [x] Add search.
+- [x] Add category, price, size, and color filters where available.
+- [x] Add sorting and pagination.
+- [x] Keep filter state reflected in URL query parameters where practical.
 
 **Acceptance criteria**
 - Search, filters, sorting, and pagination work.
