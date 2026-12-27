@@ -1,10 +1,13 @@
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
-import { apiCollectionRequest } from "@/lib/api/client";
+import { apiCollectionRequest, apiRequest } from "@/lib/api/client";
 import type { PaginationMeta } from "@/lib/api/schemas";
 import type { CategoryDto } from "@/lib/categories/service";
-import type { ProductSummaryDto } from "@/lib/products/service";
+import type {
+  ProductDetailDto,
+  ProductSummaryDto,
+} from "@/lib/products/service";
 import {
   buildStorefrontApiUrl,
   resolveStorefrontApiBaseUrl,
@@ -118,4 +121,16 @@ export async function getCatalogProducts(
   const result = await apiCollectionRequest<ProductSummaryDto>(url);
 
   return { items: result.data, pagination: result.pagination };
+}
+
+export async function getStorefrontProductDetail(
+  identifier: string,
+): Promise<ProductDetailDto> {
+  const baseUrl = await getStorefrontApiBaseUrl();
+  const url = buildStorefrontApiUrl(
+    baseUrl,
+    `/api/v1/products/${encodeURIComponent(identifier)}`,
+  );
+
+  return apiRequest<ProductDetailDto>(url);
 }

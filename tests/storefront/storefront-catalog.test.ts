@@ -40,6 +40,7 @@ const {
   getHomepageCategories,
   getHomepageFeaturedProducts,
   getHomepageLatestProducts,
+  getStorefrontProductDetail,
 } = await import("@/lib/storefront/catalog");
 
 beforeEach(() => {
@@ -195,5 +196,52 @@ describe("catalog page requests", () => {
         limit: 20,
       }),
     ).rejects.toBeInstanceOf(ApiClientError);
+  });
+});
+
+describe("product detail page requests", () => {
+  test("loads a product detail by its URL-encoded identifier", async () => {
+    const product = {
+      id: "product-1",
+      categoryId: "category-1",
+      category: { id: "category-1", name: "Tops", slug: "tops" },
+      name: "Linen Shirt",
+      slug: "linen/shirt",
+      description: "Relaxed linen shirt.",
+      basePrice: 249000,
+      status: "active" as const,
+      primaryImage: null,
+      createdAt: "2026-12-21T10:00:00.000Z",
+      updatedAt: "2026-12-21T11:00:00.000Z",
+      variants: [],
+      images: [],
+    };
+    responseBody = { success: true, data: product };
+
+    await expect(getStorefrontProductDetail("linen/shirt")).resolves.toEqual(
+      product,
+    );
+    expect(requestedUrls).toEqual([
+      "http://localhost:3000/api/v1/products/linen%2Fshirt",
+    ]);
+  });
+
+  test("propagates not-found responses so the page can show its 404 state", async () => {
+    responseStatus = 404;
+    responseBody = {
+      success: false,
+      error: {
+        code: "NOT_FOUND",
+        message: "Product not found.",
+      },
+    };
+
+    await expect(
+      getStorefrontProductDetail("missing-product"),
+    ).rejects.toMatchObject({
+      name: "ApiClientError",
+      code: "NOT_FOUND",
+      status: 404,
+    });
   });
 });
