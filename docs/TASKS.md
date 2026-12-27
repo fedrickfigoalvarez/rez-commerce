@@ -244,11 +244,11 @@
 - Filtered results come from the API.
 
 ### Task 5.4 — Build product detail page
-- [ ] Add product image gallery.
-- [ ] Add size and color selectors.
-- [ ] Show selected variant availability.
-- [ ] Show price and product details.
-- [ ] Add quantity control and add-to-cart action.
+- [x] Add product image gallery.
+- [x] Add size and color selectors.
+- [x] Show selected variant availability.
+- [x] Show price and product details.
+- [x] Add quantity control and add-to-cart action.
 
 **Acceptance criteria**
 - Unavailable variants cannot be added to cart.
@@ -259,9 +259,9 @@
 
 ### Task 6.1 — Create cart data model and API
 - [x] Create cart and cart item schema.
-- [ ] Implement get current cart.
+- [x] Implement get current cart.
 - [x] Implement add item (`POST /api/v1/cart/items`, needed by Task 5.4).
-- [ ] Implement update/remove item.
+- [x] Implement update/remove item.
 - [x] Validate ownership, variant status, quantity, and total quantity against stock for add item.
 - [x] Return trusted item prices and totals in the add item response.
 

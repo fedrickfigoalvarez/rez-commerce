@@ -5,6 +5,11 @@ import { requireRequestUser } from "@/lib/auth/guards";
 import { addCartItemSchema } from "@/lib/cart/schemas";
 import { addCartItem } from "@/lib/cart/service";
 
+function privateResponse(response: Response): Response {
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
 export async function POST(request: Request) {
   try {
     const user = await requireRequestUser(request);
@@ -12,8 +17,10 @@ export async function POST(request: Request) {
     const input = parseInput(addCartItemSchema, body, "body");
     const result = await addCartItem(user.id, input);
 
-    return apiSuccess(result.item, result.created ? 201 : 200);
+    return privateResponse(
+      apiSuccess(result.item, result.created ? 201 : 200),
+    );
   } catch (error) {
-    return apiErrorResponse(error);
+    return privateResponse(apiErrorResponse(error));
   }
 }

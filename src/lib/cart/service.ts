@@ -4,7 +4,10 @@ import {
   type CartItemWithDetails,
   type CartRepository,
 } from "@/lib/cart/repository";
-import type { AddCartItemInput } from "@/lib/cart/schemas";
+import type {
+  AddCartItemInput,
+  UpdateCartItemInput,
+} from "@/lib/cart/schemas";
 
 export type CartItemVariantDto = {
   id: string;
@@ -38,6 +41,12 @@ export type CartItemDto = {
 export type AddCartItemResult = {
   item: CartItemDto;
   created: boolean;
+};
+
+export type CartDto = {
+  items: CartItemDto[];
+  totalItems: number;
+  subtotal: number;
 };
 
 function toCartItemDto(item: CartItemWithDetails): CartItemDto {
@@ -104,4 +113,62 @@ export async function addCartItem(
     item: toCartItemDto(result.item),
     created: result.created,
   };
+}
+
+export async function getCart(
+  userId: string,
+  repository: CartRepository = cartRepository,
+): Promise<CartDto> {
+  const items = (await repository.findItems(userId)).map(toCartItemDto);
+
+  return {
+    items,
+    totalItems: items.reduce((total, item) => total + item.quantity, 0),
+    subtotal: items.reduce((total, item) => total + item.lineTotal, 0),
+  };
+}
+
+export async function updateCartItem(
+  userId: string,
+  itemId: string,
+  input: UpdateCartItemInput,
+  repository: CartRepository = cartRepository,
+): Promise<CartItemDto> {
+  const result = await repository.updateItem({
+    userId,
+    itemId,
+    quantity: input.quantity,
+  });
+
+  if (result.status === "not_found") {
+    throw ApiError.notFound("Cart item not found.");
+  }
+
+  if (result.status === "variant_unavailable") {
+    throw ApiError.notFound("Product variant is not available.");
+  }
+
+  if (result.status === "insufficient_stock") {
+    throw ApiError.conflict(
+      result.available === 0
+        ? "This product variant is out of stock."
+        : `Only ${result.available} ${
+            result.available === 1 ? "unit is" : "units are"
+          } available.`,
+    );
+  }
+
+  return toCartItemDto(result.item);
+}
+
+export async function removeCartItem(
+  userId: string,
+  itemId: string,
+  repository: CartRepository = cartRepository,
+): Promise<void> {
+  const removed = await repository.removeItem({ userId, itemId });
+
+  if (!removed) {
+    throw ApiError.notFound("Cart item not found.");
+  }
 }
