@@ -1,20 +1,24 @@
 import {
   Prisma,
   type CartItem,
+  type ProductImage,
   type ProductStatus,
   type ProductVariant,
 } from "@/generated/prisma/client";
 import { resolveCartQuantity } from "@/lib/cart/rules";
 import { prisma } from "@/lib/db/prisma";
 
+export type CartItemProductRecord = {
+  id: string;
+  name: string;
+  slug: string;
+  basePrice: number;
+  status: ProductStatus;
+  images: ProductImage[];
+};
+
 export type CartItemVariantRecord = ProductVariant & {
-  product: {
-    id: string;
-    name: string;
-    slug: string;
-    basePrice: number;
-    status: ProductStatus;
-  };
+  product: CartItemProductRecord;
 };
 
 export type CartItemWithDetails = CartItem & {
@@ -63,6 +67,14 @@ const cartItemInclude = {
           slug: true,
           basePrice: true,
           status: true,
+          images: {
+            orderBy: [
+              { isPrimary: "desc" },
+              { sortOrder: "asc" },
+              { createdAt: "asc" },
+            ],
+            take: 1,
+          },
         },
       },
     },
@@ -93,6 +105,14 @@ async function runAddItemTransaction(
               slug: true,
               basePrice: true,
               status: true,
+              images: {
+                orderBy: [
+                  { isPrimary: "desc" },
+                  { sortOrder: "asc" },
+                  { createdAt: "asc" },
+                ],
+                take: 1,
+              },
             },
           },
         },

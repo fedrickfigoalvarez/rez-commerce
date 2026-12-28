@@ -666,7 +666,7 @@ Upload rules:
 - Success: `204 No Content`.
 - Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
-### Cart (Task 6.1 API implemented; cart UI is Task 6.2)
+### Cart (Task 6.1 API and Task 6.2 UI implemented)
 
 All cart endpoints require an authenticated user and operate only on that user's cart. Authenticated cart responses use `Cache-Control: private, no-store`.
 

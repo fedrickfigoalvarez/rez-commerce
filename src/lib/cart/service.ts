@@ -4,6 +4,10 @@ import {
   type CartItemWithDetails,
   type CartRepository,
 } from "@/lib/cart/repository";
+import {
+  toProductImageDto,
+  type ProductImageDto,
+} from "@/lib/product-images/dto";
 import type {
   AddCartItemInput,
   UpdateCartItemInput,
@@ -25,6 +29,7 @@ export type CartItemProductDto = {
   id: string;
   name: string;
   slug: string;
+  primaryImage: Pick<ProductImageDto, "id" | "publicUrl" | "altText"> | null;
 };
 
 export type CartItemDto = {
@@ -52,6 +57,15 @@ export type CartDto = {
 function toCartItemDto(item: CartItemWithDetails): CartItemDto {
   const unitPrice =
     item.variant.product.basePrice + item.variant.priceAdjustment;
+  const primaryImage = item.variant.product.images[0];
+  const primaryImageDto = primaryImage ? toProductImageDto(primaryImage) : null;
+  const primaryImageSummary = primaryImageDto
+    ? {
+        id: primaryImageDto.id,
+        publicUrl: primaryImageDto.publicUrl,
+        altText: primaryImageDto.altText,
+      }
+    : null;
 
   return {
     id: item.id,
@@ -75,6 +89,7 @@ function toCartItemDto(item: CartItemWithDetails): CartItemDto {
       id: item.variant.product.id,
       name: item.variant.product.name,
       slug: item.variant.product.slug,
+      primaryImage: primaryImageSummary,
     },
   };
 }

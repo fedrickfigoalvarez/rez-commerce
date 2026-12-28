@@ -10,11 +10,11 @@ import type {
   CartRepository,
 } from "@/lib/cart/repository";
 
+process.env.SUPABASE_URL = "https://example.supabase.co";
+process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+process.env.SUPABASE_STORAGE_BUCKET = "product-images";
+
 mock.module("server-only", () => ({}));
-mock.module("@/lib/storage/service", () => ({
-  getProductImagePublicUrl: (objectKey: string) =>
-    `https://example.supabase.co/storage/v1/object/public/product-images/${objectKey}`,
-}));
 
 const { addCartItem, getCart, removeCartItem, updateCartItem } = await import(
   "@/lib/cart/service"
