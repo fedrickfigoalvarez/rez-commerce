@@ -6,6 +6,8 @@ import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/auth/text-field";
 import { Button } from "@/components/ui/shadcn/button";
 import { authClient } from "@/lib/auth/auth-client";
+import { resolvePostSignInDestination } from "@/lib/auth/navigation";
+import { isUserRole } from "@/lib/auth/roles";
 
 type FieldErrors = {
   email?: string;
@@ -30,7 +32,11 @@ function validateFields(email: string, password: string): FieldErrors {
   return errors;
 }
 
-export function SignInForm() {
+export function SignInForm({
+  callbackUrl = null,
+}: {
+  callbackUrl?: string | null;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,7 +61,7 @@ export function SignInForm() {
     setIsSubmitting(true);
 
     try {
-      const { error } = await authClient.signIn.email({
+      const { data, error } = await authClient.signIn.email({
         email: email.trim(),
         password,
       });
@@ -69,7 +75,9 @@ export function SignInForm() {
         return;
       }
 
-      router.replace("/");
+      const role =
+        data?.user && isUserRole(data.user.role) ? data.user.role : "customer";
+      router.replace(resolvePostSignInDestination(role, callbackUrl));
       router.refresh();
     } catch {
       setFormError("Unable to sign in right now. Please try again.");

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/shadcn/button";
 import { requireUser } from "@/lib/auth/guards";
+import { getAdminDashboardHref } from "@/lib/auth/navigation";
 
 export const instant = false;
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 
 export default async function AccountPage() {
   const user = await requireUser();
+  const adminDashboardHref = getAdminDashboardHref(user.role);
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 bg-background px-6 py-16 text-center text-foreground">
@@ -26,6 +28,11 @@ export default async function AccountPage() {
         {user.role}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-3">
+        {adminDashboardHref ? (
+          <Button asChild className="min-h-11 rounded-sm px-4 py-2.5">
+            <Link href={adminDashboardHref}>Admin Dashboard</Link>
+          </Button>
+        ) : null}
         <Button
           asChild
           variant="outline"
