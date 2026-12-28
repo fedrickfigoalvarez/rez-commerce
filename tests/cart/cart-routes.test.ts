@@ -35,6 +35,7 @@ const cartItem = {
       slug: "linen-shirt",
       basePrice: 249000,
       status: "active",
+      images: [],
     },
   },
 };
@@ -146,9 +147,32 @@ describe("GET /api/v1/cart", () => {
     });
     expect(repositoryCalls).toEqual([{ name: "findItems", args: ["user-1"] }]);
   });
+
+  test("returns an empty cart with zero totals for a new customer", async () => {
+    const response = await cartRoute.GET(
+      new Request("http://localhost/api/v1/cart"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      success: true,
+      data: { items: [], totalItems: 0, subtotal: 0 },
+    });
+  });
 });
 
 describe("PATCH /api/v1/cart/items/:id", () => {
+  test("requires authentication", async () => {
+    guardMode = "unauthenticated";
+    const response = await cartItemRoute.PATCH(
+      jsonRequest({ quantity: 1 }),
+      { params: Promise.resolve({ id: "cart-item-1" }) },
+    );
+
+    expect(response.status).toBe(401);
+    expect(repositoryCalls).toHaveLength(0);
+  });
+
   test("validates quantity and passes authenticated owner to the service", async () => {
     const invalid = await cartItemRoute.PATCH(
       jsonRequest({ quantity: 0 }),
@@ -196,6 +220,17 @@ describe("PATCH /api/v1/cart/items/:id", () => {
 });
 
 describe("DELETE /api/v1/cart/items/:id", () => {
+  test("requires authentication", async () => {
+    guardMode = "unauthenticated";
+    const response = await cartItemRoute.DELETE(
+      new Request("http://localhost/api/v1/cart/items/cart-item-1", { method: "DELETE" }),
+      { params: Promise.resolve({ id: "cart-item-1" }) },
+    );
+
+    expect(response.status).toBe(401);
+    expect(repositoryCalls).toHaveLength(0);
+  });
+
   test("removes an owned item without returning a body", async () => {
     repositoryResult = true;
     const response = await cartItemRoute.DELETE(
@@ -274,6 +309,7 @@ describe("POST /api/v1/cart/items", () => {
           id: "product-1",
           name: "Linen Shirt",
           slug: "linen-shirt",
+          primaryImage: null,
         },
       },
     });

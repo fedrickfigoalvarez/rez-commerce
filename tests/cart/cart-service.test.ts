@@ -10,6 +10,10 @@ import type {
   CartRepository,
 } from "@/lib/cart/repository";
 
+process.env.SUPABASE_URL = "https://example.supabase.co";
+process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+process.env.SUPABASE_STORAGE_BUCKET = "product-images";
+
 mock.module("server-only", () => ({}));
 
 const { addCartItem, getCart, removeCartItem, updateCartItem } = await import(
@@ -45,6 +49,7 @@ function makeCartItem(): CartItemWithDetails {
         slug: "linen-shirt",
         basePrice: 249000,
         status: "active",
+        images: [],
       },
     },
   };
@@ -134,6 +139,7 @@ describe("addCartItem", () => {
           id: "product-1",
           name: "Linen Shirt",
           slug: "linen-shirt",
+          primaryImage: null,
         },
       },
     });
@@ -247,6 +253,39 @@ describe("getCart", () => {
     await expect(
       getCart("user-1", createRepository({ status: "variant_unavailable" })),
     ).resolves.toEqual({ items: [], totalItems: 0, subtotal: 0 });
+  });
+
+  test("includes the primary product image summary for cart rows", async () => {
+    const item = makeCartItem();
+    item.variant.product.images = [
+      {
+        id: "image-1",
+        productId: "product-1",
+        objectKey: "products/linen-shirt.webp",
+        altText: "Linen shirt front",
+        mimeType: "image/webp",
+        sizeBytes: 12345,
+        sortOrder: 0,
+        isPrimary: true,
+        createdAt,
+        updatedAt,
+      },
+    ];
+
+    const result = await getCart(
+      "user-1",
+      createRepository(
+        { status: "variant_unavailable" },
+        { findItems: async () => [item] },
+      ),
+    );
+
+    expect(result.items[0]?.product.primaryImage).toEqual({
+      id: "image-1",
+      publicUrl:
+        "https://example.supabase.co/storage/v1/object/public/product-images/products/linen-shirt.webp",
+      altText: "Linen shirt front",
+    });
   });
 });
 

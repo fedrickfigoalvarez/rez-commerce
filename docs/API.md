@@ -666,7 +666,7 @@ Upload rules:
 - Success: `204 No Content`.
 - Errors: `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
 
-### Cart (Task 6.1 API implemented; cart UI is Task 6.2)
+### Cart (Task 6.1 API and Task 6.2 UI implemented)
 
 All cart endpoints require an authenticated user and operate only on that user's cart. Authenticated cart responses use `Cache-Control: private, no-store`.
 
@@ -733,10 +733,17 @@ All cart endpoints require an authenticated user and operate only on that user's
   "product": {
     "id": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
     "name": "Linen Shirt",
-    "slug": "linen-shirt"
+    "slug": "linen-shirt",
+    "primaryImage": {
+      "id": "8f2a1b3c-4d5e-4f6a-8b9c-0d1e2f3a4b5c",
+      "publicUrl": "https://example.supabase.co/storage/v1/object/public/product-images/products/linen-shirt.webp",
+      "altText": "Linen shirt front"
+    }
   }
 }
 ```
+
+The cart `GET`, `POST`, and `PATCH` item product summary includes `primaryImage` with `id`, `publicUrl`, and `altText`, or `null` when no image exists. The image is selected by primary status, then sort order, then creation time.
 
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND` when the variant does not exist or its product/variant is unavailable, `409 CONFLICT` when the resulting cart quantity exceeds available stock.
 

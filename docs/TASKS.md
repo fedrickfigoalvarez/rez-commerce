@@ -272,15 +272,18 @@
 - Quantity cannot exceed available stock.
 
 ### Task 6.2 — Build cart UI
-- [ ] Build cart page and item rows.
-- [ ] Add quantity update and remove actions.
-- [ ] Add subtotal summary.
-- [ ] Add empty, loading, and error states.
+- [x] Build cart page and item rows.
+- [x] Add quantity update and remove actions.
+- [x] Add subtotal summary.
+- [x] Add empty, loading, and error states.
 
 **Acceptance criteria**
-- Cart UI reflects API state.
-- Price and subtotal are based on server response.
-- Customer can proceed to checkout.
+- [x] Cart UI reflects API state.
+- [x] Price and subtotal are based on server response.
+- [ ] Customer can proceed to checkout — deferred to Task 7.4. The checkout button stays disabled with an explanation until the checkout flow exists; it must not link to an unimplemented `/checkout` route.
+
+**Follow-ups**
+- Header cart icon item count from `DESIGN.md` §4.1 is not implemented in `StoreCartLink`; track and implement it in a separate PR outside Task 6.2.
 
 ### Task 6.3 — Build profile and address management
 - [ ] Add customer profile page.
