@@ -36,8 +36,21 @@ export type AddCartItemRecordResult =
       currentQuantity: number;
     };
 
+export type UpdateCartItemRecordResult =
+  | { status: "updated"; item: CartItemWithDetails }
+  | { status: "not_found" }
+  | { status: "variant_unavailable" }
+  | { status: "insufficient_stock"; available: number };
+
 export type CartRepository = {
+  findItems(userId: string): Promise<CartItemWithDetails[]>;
   addItem(params: AddCartItemParams): Promise<AddCartItemRecordResult>;
+  updateItem(params: {
+    userId: string;
+    itemId: string;
+    quantity: number;
+  }): Promise<UpdateCartItemRecordResult>;
+  removeItem(params: { userId: string; itemId: string }): Promise<boolean>;
 };
 
 const cartItemInclude = {
@@ -146,7 +159,69 @@ async function runAddItemTransaction(
   );
 }
 
+async function runUpdateItemTransaction(params: {
+  userId: string;
+  itemId: string;
+  quantity: number;
+}): Promise<UpdateCartItemRecordResult> {
+  return prisma.$transaction(
+    async (tx) => {
+      const item = await tx.cartItem.findFirst({
+        where: {
+          id: params.itemId,
+          cart: { userId: params.userId },
+        },
+        include: cartItemInclude,
+      });
+
+      if (!item) {
+        return { status: "not_found" };
+      }
+
+      if (!item.variant.isActive || item.variant.product.status !== "active") {
+        return { status: "variant_unavailable" };
+      }
+
+      const quantityResult = resolveCartQuantity({
+        currentQuantity: 0,
+        requestedQuantity: params.quantity,
+        stockQuantity: item.variant.stockQuantity,
+      });
+
+      if (!quantityResult.ok) {
+        return {
+          status: "insufficient_stock",
+          available: quantityResult.available,
+        };
+      }
+
+      const updatedItem = await tx.cartItem.update({
+        where: { id: item.id },
+        data: { quantity: quantityResult.nextQuantity },
+        include: cartItemInclude,
+      });
+
+      return { status: "updated", item: updatedItem };
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+  );
+}
+
 export const cartRepository: CartRepository = {
+  async findItems(userId) {
+    const cart = await prisma.cart.findUnique({
+      where: { userId },
+      select: {
+        items: {
+          orderBy: { createdAt: "asc" },
+          include: cartItemInclude,
+        },
+      },
+    });
+
+    return cart?.items ?? [];
+  },
+
   async addItem(params) {
     for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
       try {
@@ -164,5 +239,35 @@ export const cartRepository: CartRepository = {
     }
 
     throw new Error("Unable to add item to cart.");
+  },
+
+  async updateItem(params) {
+    for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
+      try {
+        return await runUpdateItemTransaction(params);
+      } catch (error) {
+        if (
+          isRetryableCartTransactionError(error) &&
+          attempt < MAX_TRANSACTION_ATTEMPTS
+        ) {
+          continue;
+        }
+
+        throw error;
+      }
+    }
+
+    throw new Error("Unable to update cart item.");
+  },
+
+  async removeItem(params) {
+    const result = await prisma.cartItem.deleteMany({
+      where: {
+        id: params.itemId,
+        cart: { userId: params.userId },
+      },
+    });
+
+    return result.count > 0;
   },
 };

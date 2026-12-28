@@ -23,3 +23,7 @@ export const addCartItemSchema = z.object({
 });
 
 export type AddCartItemInput = z.infer<typeof addCartItemSchema>;
+
+export const updateCartItemSchema = z.object({ quantity: quantitySchema });
+
+export type UpdateCartItemInput = z.infer<typeof updateCartItemSchema>;
