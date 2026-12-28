@@ -668,7 +668,7 @@ Upload rules:
 
 ### Cart (Task 6.1 API and Task 6.2 UI implemented)
 
-All cart endpoints require an authenticated user and operate only on that user's cart. Authenticated cart responses use `Cache-Control: private, no-store`.
+All cart endpoints require an authenticated user and operate only on that user's cart. Both customers and admins may use the cart. Authenticated cart responses use `Cache-Control: private, no-store`.
 
 #### Cart model behavior
 
@@ -681,14 +681,14 @@ All cart endpoints require an authenticated user and operate only on that user's
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
-| `GET` | `/api/v1/cart` | Customer | Get current user's cart |
-| `POST` | `/api/v1/cart/items` | Customer | Add a variant to the current user's cart |
-| `PATCH` | `/api/v1/cart/items/:id` | Customer | Set current user's cart item quantity |
-| `DELETE` | `/api/v1/cart/items/:id` | Customer | Remove current user's cart item |
+| `GET` | `/api/v1/cart` | Customer or Admin | Get current user's cart |
+| `POST` | `/api/v1/cart/items` | Customer or Admin | Add a variant to the current user's cart |
+| `PATCH` | `/api/v1/cart/items/:id` | Customer or Admin | Set current user's cart item quantity |
+| `DELETE` | `/api/v1/cart/items/:id` | Customer or Admin | Remove current user's cart item |
 
 #### `GET /api/v1/cart`
 
-- Access: Customer. Returns an empty cart when the customer has no cart yet.
+- Access: Customer or Admin. Returns an empty cart when the user has no cart yet.
 - Success `data` contains `items`, `totalItems` (sum of item quantities), and `subtotal` (sum of server-calculated line totals).
 - Each item uses the cart item shape shown below. Items are ordered by creation time ascending.
 - Errors: `401 UNAUTHENTICATED`, `500 INTERNAL_ERROR`.
@@ -749,7 +749,7 @@ The cart `GET`, `POST`, and `PATCH` item product summary includes `primaryImage`
 
 #### `PATCH /api/v1/cart/items/:id`
 
-- Access: Customer. `:id` is the cart item id; missing or non-owned items return the same `404 NOT_FOUND` response.
+- Access: Customer or Admin. `:id` is the cart item id; missing or non-owned items return the same `404 NOT_FOUND` response.
 - Request body: `{ "quantity": 3 }`. `quantity` must be a positive integer up to `2147483647`; unknown fields are stripped.
 - The quantity is replaced, not incremented. The server verifies that the item still references an active variant of an active product and that requested quantity does not exceed current stock.
 - Success: `200 OK` with the updated cart item in `data`; prices and line total are recalculated from current database values.
@@ -757,7 +757,7 @@ The cart `GET`, `POST`, and `PATCH` item product summary includes `primaryImage`
 
 #### `DELETE /api/v1/cart/items/:id`
 
-- Access: Customer. Missing or non-owned items return the same `404 NOT_FOUND` response.
+- Access: Customer or Admin. Missing or non-owned items return the same `404 NOT_FOUND` response.
 - Success: `204 No Content` with no response body. Repeating the request after removal returns `404 NOT_FOUND`.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
 

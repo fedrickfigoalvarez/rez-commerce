@@ -182,6 +182,7 @@ Include:
 - Primary navigation: Shop, Categories, New Arrivals.
 - Search entry point.
 - Account entry point.
+- Admin dashboard link for users with the `admin` role.
 - Wishlist shortcut where appropriate.
 - Cart icon with item count.
 
@@ -189,7 +190,8 @@ Behavior:
 
 - Mobile navigation must be keyboard accessible.
 - Search should have a clear open, input, loading, and no-results state.
-- Cart count should reflect the current customer's cart when signed in.
+- Show the Admin Dashboard link only to signed-in admins; it points to `/admin`.
+- Cart count should reflect the current signed-in user's cart, including admins.
 
 ### 4.2 Homepage
 
