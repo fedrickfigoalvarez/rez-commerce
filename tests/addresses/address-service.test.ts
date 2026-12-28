@@ -56,7 +56,7 @@ function createRepository(
     findPageByUser: async () => ({ items: [], total: 0 }),
     findByIdForUser: async () => null,
     createForUser: async (data) => makeAddress(data),
-    updateForUser: async (_params) => makeAddress(),
+    updateForUser: async () => makeAddress(),
     deleteForUser: async () => false,
     ...overrides,
   };
@@ -228,8 +228,10 @@ describe("updateAddress", () => {
 
   test("passes only provided fields and the owning user to the repository", async () => {
     const updateForUser = mock(
-      async (_params: { userId: string; id: string; data: AddressUpdateData }) =>
-        makeAddress({ city: "Jakarta", notes: "Leave at lobby" }),
+      async (params: { userId: string; id: string; data: AddressUpdateData }) => {
+        void params;
+        return makeAddress({ city: "Jakarta", notes: "Leave at lobby" });
+      },
     );
     const repository = createRepository({
       findByIdForUser: async () => makeAddress({ isDefault: false }),
