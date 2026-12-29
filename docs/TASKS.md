@@ -286,11 +286,11 @@
 - Header cart icon item count from `DESIGN.md` §4.1 is not implemented in `StoreCartLink`; track and implement it in a separate PR outside Task 6.2.
 
 ### Task 6.3 — Build profile and address management
-- [ ] Add customer profile page.
-- [ ] Create address schema and API.
-- [ ] Add address CRUD UI.
-- [ ] Add default address behavior.
-- [ ] Enforce ownership on every address operation.
+- [x] Add customer profile page.
+- [x] Create address schema and API.
+- [x] Add address CRUD UI.
+- [x] Add default address behavior.
+- [x] Enforce ownership on every address operation.
 
 **Acceptance criteria**
 - Customer can manage their own addresses.

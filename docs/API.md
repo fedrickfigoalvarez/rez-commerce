@@ -668,7 +668,7 @@ Upload rules:
 
 ### Cart (Task 6.1 API and Task 6.2 UI implemented)
 
-All cart endpoints require an authenticated user and operate only on that user's cart. Authenticated cart responses use `Cache-Control: private, no-store`.
+All cart endpoints require an authenticated user and operate only on that user's cart. Both customers and admins may use the cart. Authenticated cart responses use `Cache-Control: private, no-store`.
 
 #### Cart model behavior
 
@@ -681,14 +681,14 @@ All cart endpoints require an authenticated user and operate only on that user's
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
-| `GET` | `/api/v1/cart` | Customer | Get current user's cart |
-| `POST` | `/api/v1/cart/items` | Customer | Add a variant to the current user's cart |
-| `PATCH` | `/api/v1/cart/items/:id` | Customer | Set current user's cart item quantity |
-| `DELETE` | `/api/v1/cart/items/:id` | Customer | Remove current user's cart item |
+| `GET` | `/api/v1/cart` | Customer or Admin | Get current user's cart |
+| `POST` | `/api/v1/cart/items` | Customer or Admin | Add a variant to the current user's cart |
+| `PATCH` | `/api/v1/cart/items/:id` | Customer or Admin | Set current user's cart item quantity |
+| `DELETE` | `/api/v1/cart/items/:id` | Customer or Admin | Remove current user's cart item |
 
 #### `GET /api/v1/cart`
 
-- Access: Customer. Returns an empty cart when the customer has no cart yet.
+- Access: Customer or Admin. Returns an empty cart when the user has no cart yet.
 - Success `data` contains `items`, `totalItems` (sum of item quantities), and `subtotal` (sum of server-calculated line totals).
 - Each item uses the cart item shape shown below. Items are ordered by creation time ascending.
 - Errors: `401 UNAUTHENTICATED`, `500 INTERNAL_ERROR`.
@@ -749,7 +749,7 @@ The cart `GET`, `POST`, and `PATCH` item product summary includes `primaryImage`
 
 #### `PATCH /api/v1/cart/items/:id`
 
-- Access: Customer. `:id` is the cart item id; missing or non-owned items return the same `404 NOT_FOUND` response.
+- Access: Customer or Admin. `:id` is the cart item id; missing or non-owned items return the same `404 NOT_FOUND` response.
 - Request body: `{ "quantity": 3 }`. `quantity` must be a positive integer up to `2147483647`; unknown fields are stripped.
 - The quantity is replaced, not incremented. The server verifies that the item still references an active variant of an active product and that requested quantity does not exceed current stock.
 - Success: `200 OK` with the updated cart item in `data`; prices and line total are recalculated from current database values.
@@ -757,8 +757,83 @@ The cart `GET`, `POST`, and `PATCH` item product summary includes `primaryImage`
 
 #### `DELETE /api/v1/cart/items/:id`
 
-- Access: Customer. Missing or non-owned items return the same `404 NOT_FOUND` response.
+- Access: Customer or Admin. Missing or non-owned items return the same `404 NOT_FOUND` response.
 - Success: `204 No Content` with no response body. Repeating the request after removal returns `404 NOT_FOUND`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
+
+### Addresses (Task 6.3 implemented)
+
+All address endpoints require an authenticated user and operate only on that user's addresses. Both customers and admins may manage their own addresses. Authenticated address responses use `Cache-Control: private, no-store`.
+
+#### Address model behavior
+
+- Addresses belong to a user; `addresses.userId` references `user.id` with cascade delete.
+- Each user may have at most one default address, enforced by a partial unique index in PostgreSQL.
+- The first address created for a user becomes the default automatically, even when `isDefault` is omitted or `false`.
+- Creating or updating an address with `isDefault: true` clears the previous default for that user inside the same transaction.
+- Deleting the current default address promotes the oldest remaining address for that user to default.
+- The current default address cannot be explicitly unset through `PATCH`; set another address as default instead.
+- Address listings are ordered by default first, then newest first.
+
+#### Address resource
+
+```json
+{
+  "id": "address-1",
+  "recipientName": "Ayu Lestari",
+  "phoneNumber": "+62 812-3456-7890",
+  "addressLine": "Jl. Melati No. 12",
+  "city": "Bandung",
+  "province": "Jawa Barat",
+  "postalCode": "40115",
+  "notes": null,
+  "isDefault": true,
+  "createdAt": "2026-12-28T10:00:00.000Z",
+  "updatedAt": "2026-12-28T11:00:00.000Z"
+}
+```
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/addresses` | Customer or Admin (owner) | List the current user's addresses |
+| `POST` | `/api/v1/addresses` | Customer or Admin (owner) | Create an address |
+| `PATCH` | `/api/v1/addresses/:id` | Customer or Admin (owner) | Update an owned address |
+| `DELETE` | `/api/v1/addresses/:id` | Customer or Admin (owner) | Delete an owned address |
+
+#### `GET /api/v1/addresses`
+
+- Query parameters: `page` (default `1`) and `limit` (default `20`, maximum `100`).
+- Success: paginated collection envelope containing the current user's addresses.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`.
+
+#### `POST /api/v1/addresses`
+
+- Request body fields:
+  - `recipientName`: required, trimmed, 1–120 characters.
+  - `phoneNumber`: required, trimmed, 6–30 characters, digits plus spaces, `+`, `-`, and parentheses only.
+  - `addressLine`: required, trimmed, 1–255 characters.
+  - `city`: required, trimmed, 1–100 characters.
+  - `province`: required, trimmed, 1–100 characters.
+  - `postalCode`: required, trimmed, 3–12 characters using letters, numbers, spaces, or hyphens.
+  - `notes`: optional, trimmed, up to 500 characters; an empty string is stored as `null`.
+  - `isDefault`: optional boolean.
+- Unknown fields, including client-supplied `userId`, are stripped and ignored.
+- Success: `201 Created` with the created address in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `409 CONFLICT` when the single-default constraint is violated.
+
+#### `PATCH /api/v1/addresses/:id`
+
+- Access: Customer or Admin (owner). Missing or non-owned addresses return the same `404 NOT_FOUND` response.
+- Request body accepts any subset of the address fields from `POST`, with the same validation rules, plus `notes: null` to clear notes. At least one field is required; unknown fields are stripped.
+- `isDefault: true` makes this address the user's default. Sending `isDefault: false` for the current default address returns `409 CONFLICT`.
+- Success: `200 OK` with the updated address in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`, `409 CONFLICT`.
+
+#### `DELETE /api/v1/addresses/:id`
+
+- Access: Customer or Admin (owner). Missing or non-owned addresses return the same `404 NOT_FOUND` response.
+- Success: `204 No Content` with no response body.
+- Deleting the default address promotes the oldest remaining address to default.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
 
 ### Payments (Midtrans Sandbox, Planned — Task 7.3)
