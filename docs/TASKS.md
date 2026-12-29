@@ -309,11 +309,11 @@
 ## Phase 7 — Checkout, Orders, and Simulated Payment
 
 ### Task 7.1 — Create order and payment data model
-- [ ] Create orders schema.
-- [ ] Create immutable order item snapshot schema.
-- [ ] Create payment schema.
-- [ ] Add status constraints and indexes.
-- [ ] Document allowed state transitions.
+- [x] Create orders schema.
+- [x] Create immutable order item snapshot schema.
+- [x] Create payment schema.
+- [x] Add status constraints and indexes.
+- [x] Document allowed state transitions.
 
 **Acceptance criteria**
 - Payment status and order status are separate.
