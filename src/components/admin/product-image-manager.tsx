@@ -474,7 +474,7 @@ export function ProductImageManager({
             accept={PRODUCT_IMAGE_BUCKET_OPTIONS.allowedMimeTypes.join(",")}
             aria-describedby="product-image-upload-hint"
             disabled={isBusy}
-            className="mt-3 h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:bg-muted file:px-3 file:py-1.5 hover:file:bg-muted/80"
+            className="mt-3 h-auto cursor-pointer py-2 file:mr-3 file:h-8 file:items-center file:justify-center file:rounded-md file:bg-muted file:px-3 file:py-0 hover:file:bg-muted/80"
             onChange={(event) => {
               void handleFileSelection(event);
             }}
