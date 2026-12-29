@@ -339,12 +339,12 @@
 - Concurrent checkout cannot oversell stock.
 
 ### Task 7.3 — Integrate Midtrans Sandbox payment
-- [ ] Verify current Midtrans Snap and webhook documentation.
-- [ ] Add sandbox keys to `.env.example` (placeholders only).
-- [ ] Create Snap token endpoint with customer ownership check.
-- [ ] Implement webhook with `signature_key` verification.
-- [ ] Reject invalid transitions and handle repeated notifications.
-- [ ] Implement idempotent stock restoration on failed/cancelled orders.
+- [x] Verify current Midtrans Snap and webhook documentation.
+- [x] Add sandbox keys to `.env.example` (placeholders only).
+- [x] Create Snap token endpoint with customer ownership check.
+- [x] Implement webhook with `signature_key` verification.
+- [x] Reject invalid transitions and handle repeated notifications.
+- [x] Implement idempotent stock restoration on failed/cancelled orders.
 - [ ] Test the webhook through a tunnel or deployed URL.
 
 **Acceptance criteria**

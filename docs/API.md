@@ -223,6 +223,7 @@ Rules:
 | `NOT_FOUND` | `404` | Resource is missing or not visible to the caller. |
 | `METHOD_NOT_ALLOWED` | `405` | Method is not supported by the route. |
 | `CONFLICT` | `409` | Request conflicts with current state. |
+| `INVALID_STATUS_TRANSITION` | `409` | Requested workflow status transition is not allowed. |
 | `PAYLOAD_TOO_LARGE` | `413` | Body or upload exceeds the allowed size. |
 | `UNSUPPORTED_MEDIA_TYPE` | `415` | Request body is not JSON. |
 | `RATE_LIMITED` | `429` | Rate limit exceeded. |
@@ -838,7 +839,7 @@ All address endpoints require an authenticated user and operate only on that use
 
 ### Orders and payments lifecycle
 
-The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`) is implemented in Task 7.2. Customer and admin order read endpoints remain planned for Tasks 7.5 and 8.1; Midtrans payment endpoints remain planned for Task 7.3.
+The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`) and Midtrans Sandbox payment endpoints are implemented in Tasks 7.2 and 7.3. Customer and admin order read endpoints remain planned for Tasks 7.5 and 8.1.
 
 #### Order creation
 
@@ -940,26 +941,36 @@ The `orders`, `order_items`, and `payments` tables and their status enums are im
 
 `pending` notifications and `capture` with `fraud_status` `challenge` leave the payment `pending`. Repeated or out-of-order notifications are no-ops; a `paid` payment is never downgraded. `failed` is terminal for the current payment; `refunded` is terminal and reserved.
 
-### Payments (Midtrans Sandbox, Planned — Task 7.3)
+### Payments (Midtrans Sandbox)
 
-The endpoints in this section are planned and are not implemented yet.
+The Snap token and notification endpoints are implemented. Sandbox endpoints are hardcoded; production Midtrans endpoints and production keys are not supported.
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
-| `POST` | `/api/v1/orders/:id/payments` | Customer (owner) | Create a Snap token |
+| `POST` | `/api/v1/orders/:id/payments` | Customer or Admin (owner) | Create or reuse a Snap token |
 | `POST` | `/api/v1/payments/midtrans/notification` | Signature | Receive payment status |
 
 #### `POST /api/v1/orders/:id/payments`
 
-- No request body. The amount comes from the order on the server.
-- Success: `200 OK` with `{ "token": "...", "redirectUrl": "..." }` in `data`.
-- Errors: `401`, `404 NOT_FOUND` (missing or not owned), `409 INVALID_STATUS_TRANSITION` (order not payable), `503 SERVICE_UNAVAILABLE` (Midtrans unreachable).
+- Access: authenticated user who owns the order.
+- No request body. The amount comes from the server-side order total; `payments.id` is sent to Midtrans as `order_id`.
+- Only an order with `pending` order status and `pending` payment status is payable. Other states return `409 INVALID_STATUS_TRANSITION`.
+- If a Snap token and redirect URL are already stored for the payment, they are returned without calling Midtrans again.
+- Otherwise the server calls the Midtrans Snap Sandbox endpoint with the server key and stores the returned token and redirect URL on the payment.
+- Success: `200 OK` with `{ "token": "...", "redirectUrl": "..." }` in `data`, with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND` (missing or not owned), `409 INVALID_STATUS_TRANSITION` (order not payable), `409 CONFLICT` (inconsistent payment amount), `503 SERVICE_UNAVAILABLE` (Midtrans unreachable or invalid response).
 
 #### `POST /api/v1/payments/midtrans/notification`
 
-- Body is defined by Midtrans and uses snake_case. Do not reject unknown fields.
-- Verify `signature_key`: SHA512(`order_id` + `status_code` + `gross_amount` + Signature Secret Key), using the values exactly as received.
-- Check that the order exists and the amount matches before changing anything.
-- `settlement`, or `capture` with `fraud_status` `accept`, maps to `paid`; `pending`, or `capture` with `fraud_status` `challenge`, stays `pending`; `deny`, `cancel`, `expire`, `failure` map to `failed`.
-- Repeated notifications return `200` and change nothing. A `paid` payment is never downgraded by a late notification.
-- Errors: `400 VALIDATION_ERROR`, `403 FORBIDDEN` (bad signature), `404 NOT_FOUND`.
+- Body is defined by Midtrans and uses snake_case. Unknown fields are ignored; `Content-Type` must be `application/json`.
+- Required fields: `order_id`, `status_code`, `gross_amount`, `signature_key`, and `transaction_status`. Optional metadata fields include `transaction_id`, `fraud_status`, and `payment_type`.
+- Verify `signature_key` before reading payment state: SHA512(`order_id` + `status_code` + `gross_amount` + `MIDTRANS_SIGNATURE_SECRET_KEY`), using the field values exactly as received. Invalid signatures return `403 FORBIDDEN`.
+- `order_id` is the payment id. Unknown payments return `404 NOT_FOUND`.
+- `gross_amount` is parsed as a whole-rupiah amount (optional `.00` decimals) and must equal both `payments.amount` and `orders.total`; otherwise the request returns `400 VALIDATION_ERROR` with a `body.gross_amount` detail.
+- `settlement`, or `capture` with `fraud_status` `accept`, maps to `paid`; `pending`, `capture` with `fraud_status` `challenge`, and unhandled statuses are no-ops; `deny`, `cancel`, `expire`, and `failure` map to `failed`.
+- Paid notifications run in a serializable transaction: the payment row is locked, `pending` payment becomes `paid` with provider metadata and `paidAt`, and a `pending` order becomes `processing`.
+- Failed notifications run in a serializable transaction: the payment row is locked, the order transitions `pending` to `cancelled` while setting `stockRestoredAt`, each order item quantity is restored to its variant stock, and the payment becomes `failed` with provider metadata and `failedAt`. Any failure rolls back all changes.
+- Repeated or out-of-order notifications return `200` and change nothing. A `paid` payment is never downgraded, and its stock is never restored. Stock restoration is guarded by payment status, order status, and `orders.stockRestoredAt`, so repeated notifications cannot double-restock inventory.
+- If a `pending` payment belongs to an order that is no longer `pending`, the notification returns `409 INVALID_STATUS_TRANSITION` without changing state.
+- Success: `200 OK` with `{ "received": true }` in `data`, with `Cache-Control: no-store`.
+- Errors: `400 VALIDATION_ERROR`, `403 FORBIDDEN` (bad signature), `404 NOT_FOUND`, `409 INVALID_STATUS_TRANSITION`, `415 UNSUPPORTED_MEDIA_TYPE`.
