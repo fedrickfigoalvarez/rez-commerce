@@ -836,6 +836,40 @@ All address endpoints require an authenticated user and operate only on that use
 - Deleting the default address promotes the oldest remaining address to default.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
 
+### Orders and payments lifecycle (Task 7.1 data model)
+
+The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Order and payment endpoints remain planned for Tasks 7.2 and 7.3.
+
+#### Model behavior
+
+- Monetary values are whole-rupiah integers. Order `total` must equal `subtotal + shippingFee`; order item `lineTotal` must equal `unitPrice * quantity`; quantities must be positive and monetary values non-negative.
+- Order fulfillment status (`OrderStatus`) is separate from payment status (`PaymentStatus`).
+- Shipping details are copied onto the order at checkout. `orders.addressId` is an optional reference to the source address and becomes `null` if that address is deleted, so address changes or deletion do not alter order history.
+- `order_items` store purchase-time snapshots: product name, SKU, size, color, unit price, quantity, and line total. Product and variant references remain for traceability. Order items have no update path after creation.
+- Each order has at most one payment record, enforced by a unique `orderId`. `payments.amount` must equal the order total on the server. `payments.id` is used as the Midtrans `order_id`; `providerTransactionId` uniquely stores the Midtrans `transaction_id` when available.
+- `orders.stockRestoredAt` guards stock restoration. A cancellation restores stock only when this field is still `null`, then records the timestamp in the same guarded transaction.
+
+#### Allowed order status transitions
+
+| From | To | Trigger |
+|---|---|---|
+| `pending` | `processing` | Verified payment becomes `paid` |
+| `pending` | `cancelled` | Verified payment becomes `failed`; stock restored once |
+| `processing` | `shipped` | Admin action |
+| `shipped` | `delivered` | Admin action |
+
+`delivered` and `cancelled` are terminal. Invalid transitions are rejected.
+
+#### Allowed payment status transitions
+
+| From | To | Trigger |
+|---|---|---|
+| `pending` | `paid` | Verified Midtrans notification: `settlement`, or `capture` with `fraud_status` `accept` |
+| `pending` | `failed` | Verified Midtrans notification: `deny`, `cancel`, `expire`, or `failure` |
+| `paid` | `refunded` | Reserved for future refund workflow; not implemented in v1 |
+
+`pending` notifications and `capture` with `fraud_status` `challenge` leave the payment `pending`. Repeated or out-of-order notifications are no-ops; a `paid` payment is never downgraded. `failed` is terminal for the current payment; `refunded` is terminal and reserved.
+
 ### Payments (Midtrans Sandbox, Planned — Task 7.3)
 
 The endpoints in this section are planned and are not implemented yet.
