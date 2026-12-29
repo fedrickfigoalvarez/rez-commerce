@@ -2,7 +2,7 @@
 
 Single-vendor fashion e-commerce storefront and admin dashboard. **Rez Commerce** is the working name; the final brand identity is still to be decided.
 
-Current implementation covers the application foundation, Better Auth authentication and role guards, the product/category/variant REST API, the admin catalog UI, secure product image uploads to Supabase Storage, storefront and cart flows, address management, and transactional checkout order creation. Midtrans Sandbox payments, customer order pages, and admin order management are planned work tracked in `docs/TASKS.md`.
+Current implementation covers the application foundation, Better Auth authentication and role guards, the product/category/variant REST API, the admin catalog UI, secure product image uploads to Supabase Storage, storefront and cart flows, address management, transactional checkout order creation, and Midtrans Sandbox payment APIs. Customer payment UI, customer order pages, and admin order management are planned work tracked in `docs/TASKS.md`.
 
 ## Stack
 
@@ -31,7 +31,7 @@ bun install
 cp .env.example .env
 ```
 
-Fill `.env` with the Supabase PostgreSQL connection strings, Better Auth secrets and URL, Supabase Storage URL, secret key, and bucket, and the flat simulated shipping fee (`SIMULATED_SHIPPING_FEE`) in whole rupiah. Midtrans variables are reserved for the planned Sandbox payment work and are not used yet. Never commit `.env`.
+Fill `.env` with the Supabase PostgreSQL connection strings, Better Auth secrets and URL, Supabase Storage URL, secret key, and bucket, the flat simulated shipping fee (`SIMULATED_SHIPPING_FEE`) in whole rupiah, and Midtrans Sandbox server key, signature secret key, and client key. Use sandbox keys only. Configure the public notification URL in Midtrans to `/api/v1/payments/midtrans/notification` (use a tunnel for local testing). Never commit `.env`.
 
 ```bash
 bun run db:generate
