@@ -345,7 +345,7 @@
 - [x] Implement webhook with `signature_key` verification.
 - [x] Reject invalid transitions and handle repeated notifications.
 - [x] Implement idempotent stock restoration on failed/cancelled orders.
-- [ ] Test the webhook through a tunnel or deployed URL.
+- [x] Test the webhook through a tunnel or deployed URL.
 
 **Acceptance criteria**
 - Sandbox only; no real money or real credentials.
