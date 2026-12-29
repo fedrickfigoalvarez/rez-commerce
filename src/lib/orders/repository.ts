@@ -1,0 +1,318 @@
+import {
+  Prisma,
+  type Order,
+  type OrderItem,
+  type Payment,
+} from "@/generated/prisma/client";
+import { prisma } from "@/lib/db/prisma";
+import {
+  calculateCheckoutLinePricing,
+  calculateCheckoutTotals,
+} from "@/lib/orders/rules";
+
+export type OrderWithCheckoutDetails = Order & {
+  items: OrderItem[];
+  payment: Payment | null;
+};
+
+export type CreateOrderFromCartParams = {
+  userId: string;
+  addressId: string;
+  shippingFee: number;
+};
+
+export type CreateOrderRecordResult =
+  | { status: "created"; order: OrderWithCheckoutDetails }
+  | { status: "address_not_found" }
+  | { status: "cart_empty" }
+  | { status: "item_unavailable"; productName: string }
+  | {
+      status: "insufficient_stock";
+      productName: string;
+      available: number;
+      requested: number;
+    }
+  | { status: "stock_conflict" }
+  | { status: "amount_out_of_range" };
+
+export type OrderRepository = {
+  createOrderFromCart(
+    params: CreateOrderFromCartParams,
+  ): Promise<CreateOrderRecordResult>;
+};
+
+const checkoutCartItemInclude = {
+  variant: {
+    include: {
+      product: {
+        select: {
+          id: true,
+          name: true,
+          basePrice: true,
+          status: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.CartItemInclude;
+
+type CheckoutCartItem = Prisma.CartItemGetPayload<{
+  include: typeof checkoutCartItemInclude;
+}>;
+
+const orderInclude = {
+  items: {
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+  },
+  payment: true,
+} satisfies Prisma.OrderInclude;
+
+type CheckoutLine = {
+  productId: string;
+  variantId: string;
+  productName: string;
+  sku: string;
+  size: string;
+  colorName: string;
+  colorCode: string | null;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+};
+
+type CheckoutLinesResult =
+  | { status: "ok"; lines: CheckoutLine[] }
+  | { status: "item_unavailable"; productName: string }
+  | {
+      status: "insufficient_stock";
+      productName: string;
+      available: number;
+      requested: number;
+    }
+  | { status: "amount_out_of_range" };
+
+const MAX_TRANSACTION_ATTEMPTS = 3;
+
+class StockUpdateConflictError extends Error {
+  readonly variantId: string;
+
+  constructor(variantId: string) {
+    super(`Stock changed for variant ${variantId}.`);
+    this.name = "StockUpdateConflictError";
+    this.variantId = variantId;
+  }
+}
+
+function isRetryableTransactionError(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    (error.code === "P2034" || error.code === "P2002")
+  );
+}
+
+function resolveCheckoutLines(
+  items: CheckoutCartItem[],
+): CheckoutLinesResult {
+  const lines: CheckoutLine[] = [];
+
+  for (const item of items) {
+    const { variant } = item;
+    const { product } = variant;
+
+    if (!variant.isActive || product.status !== "active") {
+      return { status: "item_unavailable", productName: product.name };
+    }
+
+    if (item.quantity > variant.stockQuantity) {
+      return {
+        status: "insufficient_stock",
+        productName: product.name,
+        available: Math.max(variant.stockQuantity, 0),
+        requested: item.quantity,
+      };
+    }
+
+    const pricing = calculateCheckoutLinePricing({
+      basePrice: product.basePrice,
+      priceAdjustment: variant.priceAdjustment,
+      quantity: item.quantity,
+    });
+
+    if (!pricing.ok) {
+      return { status: "amount_out_of_range" };
+    }
+
+    lines.push({
+      productId: product.id,
+      variantId: variant.id,
+      productName: product.name,
+      sku: variant.sku,
+      size: variant.size,
+      colorName: variant.colorName,
+      colorCode: variant.colorCode,
+      unitPrice: pricing.unitPrice,
+      quantity: item.quantity,
+      lineTotal: pricing.lineTotal,
+    });
+  }
+
+  return { status: "ok", lines };
+}
+
+async function runCheckoutTransaction(
+  params: CreateOrderFromCartParams,
+): Promise<CreateOrderRecordResult> {
+  return prisma.$transaction(
+    async (tx) => {
+      const address = await tx.address.findFirst({
+        where: { id: params.addressId, userId: params.userId },
+      });
+
+      if (!address) {
+        return { status: "address_not_found" };
+      }
+
+      const lockedCarts = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT "id" FROM "carts" WHERE "userId" = ${params.userId} FOR UPDATE
+      `;
+
+      if (lockedCarts.length === 0) {
+        return { status: "cart_empty" };
+      }
+
+      const cart = await tx.cart.findUnique({
+        where: { userId: params.userId },
+        select: {
+          id: true,
+          items: {
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+            include: checkoutCartItemInclude,
+          },
+        },
+      });
+
+      if (!cart || cart.items.length === 0) {
+        return { status: "cart_empty" };
+      }
+
+      const linesResult = resolveCheckoutLines(cart.items);
+
+      if (linesResult.status !== "ok") {
+        return linesResult;
+      }
+
+      const totals = calculateCheckoutTotals(
+        linesResult.lines.map((line) => line.lineTotal),
+        params.shippingFee,
+      );
+
+      if (!totals.ok) {
+        return { status: "amount_out_of_range" };
+      }
+
+      const stockLines = [...linesResult.lines].sort((left, right) =>
+        left.variantId.localeCompare(right.variantId),
+      );
+
+      for (const line of stockLines) {
+        const updated = await tx.productVariant.updateMany({
+          where: {
+            id: line.variantId,
+            isActive: true,
+            stockQuantity: { gte: line.quantity },
+            product: { status: "active" },
+          },
+          data: {
+            stockQuantity: { decrement: line.quantity },
+          },
+        });
+
+        if (updated.count !== 1) {
+          throw new StockUpdateConflictError(line.variantId);
+        }
+      }
+
+      const order = await tx.order.create({
+        data: {
+          userId: params.userId,
+          addressId: address.id,
+          status: "pending",
+          subtotal: totals.subtotal,
+          shippingFee: params.shippingFee,
+          total: totals.total,
+          shippingRecipientName: address.recipientName,
+          shippingPhoneNumber: address.phoneNumber,
+          shippingAddressLine: address.addressLine,
+          shippingCity: address.city,
+          shippingProvince: address.province,
+          shippingPostalCode: address.postalCode,
+          shippingNotes: address.notes,
+          items: {
+            create: linesResult.lines.map((line) => ({
+              productId: line.productId,
+              variantId: line.variantId,
+              productName: line.productName,
+              sku: line.sku,
+              size: line.size,
+              colorName: line.colorName,
+              colorCode: line.colorCode,
+              unitPrice: line.unitPrice,
+              quantity: line.quantity,
+              lineTotal: line.lineTotal,
+            })),
+          },
+          payment: {
+            create: {
+              status: "pending",
+              amount: totals.total,
+            },
+          },
+        },
+        include: orderInclude,
+      });
+
+      await tx.cartItem.deleteMany({
+        where: {
+          cartId: cart.id,
+          id: { in: cart.items.map((item) => item.id) },
+        },
+      });
+
+      return { status: "created", order };
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+  );
+}
+
+export const orderRepository: OrderRepository = {
+  async createOrderFromCart(params) {
+    for (
+      let attempt = 1;
+      attempt <= MAX_TRANSACTION_ATTEMPTS;
+      attempt += 1
+    ) {
+      try {
+        return await runCheckoutTransaction(params);
+      } catch (error) {
+        if (error instanceof StockUpdateConflictError) {
+          if (attempt < MAX_TRANSACTION_ATTEMPTS) {
+            continue;
+          }
+
+          return { status: "stock_conflict" };
+        }
+
+        if (
+          isRetryableTransactionError(error) &&
+          attempt < MAX_TRANSACTION_ATTEMPTS
+        ) {
+          continue;
+        }
+
+        throw error;
+      }
+    }
+
+    throw new Error("Unable to create order.");
+  },
+};

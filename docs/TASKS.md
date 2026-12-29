@@ -321,15 +321,15 @@
 - Schema supports the defined lifecycle.
 
 ### Task 7.2 — Implement transactional checkout
-- [ ] Validate customer and selected address.
-- [ ] Read cart items and current product/variant data.
-- [ ] Recalculate all prices and totals on the server.
-- [ ] Validate stock.
-- [ ] Create order and order item snapshots in a database transaction.
-- [ ] Deduct stock atomically.
-- [ ] Create pending payment record.
-- [ ] Clear purchased cart items only after successful transaction.
-- [ ] Add duplicate-submission protection.
+- [x] Validate customer and selected address.
+- [x] Read cart items and current product/variant data.
+- [x] Recalculate all prices and totals on the server.
+- [x] Validate stock.
+- [x] Create order and order item snapshots in a database transaction.
+- [x] Deduct stock atomically.
+- [x] Create pending payment record.
+- [x] Clear purchased cart items only after successful transaction.
+- [x] Add duplicate-submission protection.
 
 **Acceptance criteria**
 - Checkout cannot trust client totals.

@@ -836,9 +836,79 @@ All address endpoints require an authenticated user and operate only on that use
 - Deleting the default address promotes the oldest remaining address to default.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
 
-### Orders and payments lifecycle (Task 7.1 data model)
+### Orders and payments lifecycle
 
-The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Order and payment endpoints remain planned for Tasks 7.2 and 7.3.
+The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`) is implemented in Task 7.2. Customer and admin order read endpoints remain planned for Tasks 7.5 and 8.1; Midtrans payment endpoints remain planned for Task 7.3.
+
+#### Order creation
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/api/v1/orders` | Customer or Admin (owner) | Create an order from the current user's cart |
+
+##### Order resource
+
+```json
+{
+  "id": "5f2e3d4c-6b7a-4c8d-9e0f-1a2b3c4d5e6f",
+  "addressId": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+  "status": "pending",
+  "subtotal": 518000,
+  "shippingFee": 20000,
+  "total": 538000,
+  "shipping": {
+    "recipientName": "Ayu Lestari",
+    "phoneNumber": "+62 812-3456-7890",
+    "addressLine": "Jl. Melati No. 12",
+    "city": "Bandung",
+    "province": "Jawa Barat",
+    "postalCode": "40115",
+    "notes": null
+  },
+  "items": [
+    {
+      "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "productId": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+      "variantId": "6d60e6d0-8e14-4c20-a2e3-d4f5a6b7c8d9",
+      "productName": "Linen Shirt",
+      "sku": "LINEN-M-SAND",
+      "size": "M",
+      "colorName": "Sand",
+      "colorCode": "#D8C3A5",
+      "unitPrice": 259000,
+      "quantity": 2,
+      "lineTotal": 518000
+    }
+  ],
+  "payment": {
+    "id": "4c3b2a1d-0e9f-4a8b-9c7d-6e5f4a3b2c1d",
+    "status": "pending",
+    "amount": 538000
+  },
+  "createdAt": "2026-12-29T10:15:30.000Z",
+  "updatedAt": "2026-12-29T10:15:30.000Z"
+}
+```
+
+##### `POST /api/v1/orders`
+
+- Access: authenticated user. Both customers and admins can check out from their own cart.
+- Request body:
+
+```json
+{
+  "addressId": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60"
+}
+```
+
+- `addressId` is required, trimmed, 1–100 characters, and must reference an address owned by the authenticated user. Missing or non-owned addresses return `404 NOT_FOUND`.
+- Unknown fields, including client-supplied prices, totals, shipping fees, statuses, and user ids, are stripped and ignored.
+- The server reads the authenticated user's cart and current database product/variant data. Unit price is `product.basePrice + variant.priceAdjustment`; line total, subtotal, flat shipping fee, and total are recalculated on the server. The flat shipping fee is configured by `SIMULATED_SHIPPING_FEE` in whole rupiah.
+- A variant must be active, its product must be `active`, and the requested quantity must not exceed current stock. An empty cart, unavailable item, insufficient stock, stock contention, or out-of-range total returns `409 CONFLICT`.
+- Checkout runs in a single serializable database transaction. It locks the user's cart row, validates the address and cart lines, deducts stock with guarded conditional updates, creates the order with immutable item snapshots and a `pending` payment whose `amount` equals the order total, then removes the purchased cart items. Any failure rolls back all order, payment, stock, and cart changes.
+- Duplicate-submission protection: the cart row lock serializes concurrent checkout requests for the same user, and cart clearing happens in the same transaction. After a successful checkout, a repeated or concurrent duplicate request finds an empty cart and returns `409 CONFLICT` instead of creating another order.
+- Success: `201 Created` with the order resource in `data`, with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`, `409 CONFLICT`, `415 UNSUPPORTED_MEDIA_TYPE`, `500 INTERNAL_ERROR`.
 
 #### Model behavior
 
