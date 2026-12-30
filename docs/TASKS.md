@@ -387,10 +387,10 @@
 ## Phase 8 — Admin Orders and Dashboard
 
 ### Task 8.1 — Implement admin order APIs
-- [ ] List and filter all orders.
-- [ ] View order details.
-- [ ] Implement allowed fulfillment status transitions.
-- [ ] Add pagination and search.
+- [x] List and filter all orders.
+- [x] View order details.
+- [x] Implement allowed fulfillment status transitions.
+- [x] Add pagination and search.
 
 **Acceptance criteria**
 - Admin-only access is enforced server-side.

@@ -76,7 +76,7 @@ function stockErrorMessage(productName: string, available: number): string {
       } of ${productName} ${available === 1 ? "is" : "are"} available.`;
 }
 
-function toOrderDto(order: OrderWithCheckoutDetails): OrderDto {
+export function toOrderDto(order: OrderWithCheckoutDetails): OrderDto {
   if (!order.payment) {
     throw new Error("Order is missing its payment record.");
   }
