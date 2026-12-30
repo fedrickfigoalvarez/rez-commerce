@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
+import type { OrderStatus } from "@/generated/prisma/client";
 import { getShippingConfig } from "@/lib/orders/config";
 import {
   MAX_ORDER_AMOUNT,
   calculateCheckoutLinePricing,
   calculateCheckoutTotals,
+  isAllowedAdminOrderStatusTransition,
 } from "@/lib/orders/rules";
 
 describe("calculateCheckoutLinePricing", () => {
@@ -99,5 +101,36 @@ describe("getShippingConfig", () => {
         SIMULATED_SHIPPING_FEE: String(MAX_ORDER_AMOUNT + 1),
       }),
     ).toThrow(`must be at most ${MAX_ORDER_AMOUNT}`);
+  });
+});
+
+describe("isAllowedAdminOrderStatusTransition", () => {
+  test("allows only admin fulfillment transitions", () => {
+    expect(
+      isAllowedAdminOrderStatusTransition("processing", "shipped"),
+    ).toBe(true);
+    expect(isAllowedAdminOrderStatusTransition("shipped", "delivered")).toBe(
+      true,
+    );
+  });
+
+  test("rejects payment-driven, reverse, terminal, and no-op transitions", () => {
+    const statuses: OrderStatus[] = [
+      "pending",
+      "processing",
+      "shipped",
+      "delivered",
+      "cancelled",
+    ];
+
+    for (const from of statuses) {
+      for (const to of statuses) {
+        const expected =
+          (from === "processing" && to === "shipped") ||
+          (from === "shipped" && to === "delivered");
+
+        expect(isAllowedAdminOrderStatusTransition(from, to)).toBe(expected);
+      }
+    }
   });
 });

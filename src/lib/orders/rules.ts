@@ -1,4 +1,20 @@
+import type { OrderStatus } from "@/generated/prisma/client";
+
 export const MAX_ORDER_AMOUNT = 2_147_483_647;
+
+const ADMIN_ORDER_STATUS_TRANSITIONS: Partial<
+  Record<OrderStatus, OrderStatus>
+> = {
+  processing: "shipped",
+  shipped: "delivered",
+};
+
+export function isAllowedAdminOrderStatusTransition(
+  from: OrderStatus,
+  to: OrderStatus,
+): boolean {
+  return ADMIN_ORDER_STATUS_TRANSITIONS[from] === to;
+}
 
 export type CheckoutLinePricing =
   | { ok: true; unitPrice: number; lineTotal: number }

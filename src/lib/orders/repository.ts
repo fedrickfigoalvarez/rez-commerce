@@ -2,7 +2,9 @@ import {
   Prisma,
   type Order,
   type OrderItem,
+  type OrderStatus,
   type Payment,
+  type PaymentStatus,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import {
@@ -13,6 +15,14 @@ import {
 export type OrderWithCheckoutDetails = Order & {
   items: OrderItem[];
   payment: Payment | null;
+};
+
+export type AdminOrderRecord = OrderWithCheckoutDetails & {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
 };
 
 export type CreateOrderFromCartParams = {
@@ -62,6 +72,30 @@ export type OrderQueryRepository = {
   ): Promise<OrderWithCheckoutDetails | null>;
 };
 
+export type AdminOrderPageParams = {
+  skip: number;
+  take: number;
+  q?: string;
+  status?: OrderStatus;
+  paymentStatus?: PaymentStatus;
+};
+
+export type UpdateOrderStatusParams = {
+  orderId: string;
+  expectedStatus: OrderStatus;
+  nextStatus: OrderStatus;
+};
+
+export type AdminOrderRepository = {
+  findPage(
+    params: AdminOrderPageParams,
+  ): Promise<{ items: AdminOrderRecord[]; total: number }>;
+  findById(orderId: string): Promise<AdminOrderRecord | null>;
+  updateStatusIfCurrent(
+    params: UpdateOrderStatusParams,
+  ): Promise<AdminOrderRecord | null>;
+};
+
 const checkoutCartItemInclude = {
   variant: {
     include: {
@@ -86,6 +120,17 @@ const orderInclude = {
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   },
   payment: true,
+} satisfies Prisma.OrderInclude;
+
+const adminOrderInclude = {
+  ...orderInclude,
+  user: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+    },
+  },
 } satisfies Prisma.OrderInclude;
 
 type CheckoutLine = {
@@ -358,6 +403,84 @@ export const orderQueryRepository: OrderQueryRepository = {
     return prisma.order.findFirst({
       where: isAdmin ? { id: orderId } : { id: orderId, userId },
       include: orderInclude,
+    });
+  },
+};
+
+function buildAdminOrderWhere(
+  params: AdminOrderPageParams,
+): Prisma.OrderWhereInput {
+  const where: Prisma.OrderWhereInput = {};
+
+  if (params.status !== undefined) {
+    where.status = params.status;
+  }
+
+  if (params.paymentStatus !== undefined) {
+    where.payment = { is: { status: params.paymentStatus } };
+  }
+
+  if (params.q) {
+    where.OR = [
+      { id: { contains: params.q, mode: "insensitive" } },
+      {
+        shippingRecipientName: {
+          contains: params.q,
+          mode: "insensitive",
+        },
+      },
+      {
+        shippingPhoneNumber: {
+          contains: params.q,
+          mode: "insensitive",
+        },
+      },
+      { user: { name: { contains: params.q, mode: "insensitive" } } },
+      { user: { email: { contains: params.q, mode: "insensitive" } } },
+    ];
+  }
+
+  return where;
+}
+
+export const adminOrderRepository: AdminOrderRepository = {
+  async findPage(params) {
+    const where = buildAdminOrderWhere(params);
+
+    const [items, total] = await prisma.$transaction([
+      prisma.order.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: params.skip,
+        take: params.take,
+        include: adminOrderInclude,
+      }),
+      prisma.order.count({ where }),
+    ]);
+
+    return { items, total };
+  },
+
+  findById(orderId) {
+    return prisma.order.findUnique({
+      where: { id: orderId },
+      include: adminOrderInclude,
+    });
+  },
+
+  async updateStatusIfCurrent({ orderId, expectedStatus, nextStatus }) {
+    const updated = await prisma.order.updateMany({
+      where: { id: orderId, status: expectedStatus },
+      data: { status: nextStatus },
+    });
+
+    if (updated.count !== 1) {
+      return null;
+    }
+
+    return prisma.order.findUnique({
+      where: { id: orderId },
+      include: adminOrderInclude,
     });
   },
 };

@@ -839,7 +839,7 @@ All address endpoints require an authenticated user and operate only on that use
 
 ### Orders and payments lifecycle
 
-The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`), Midtrans Sandbox payment endpoints, and the owner-only payment status read endpoint are implemented in Tasks 7.2–7.4. Customer order history and detail endpoints are implemented in Task 7.5. Dedicated admin order endpoints remain planned for Task 8.1.
+The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`), Midtrans Sandbox payment endpoints, and the owner-only payment status read endpoint are implemented in Tasks 7.2–7.4. Customer order history and detail endpoints are implemented in Task 7.5. Admin order list, detail, and fulfillment status endpoints are implemented in Task 8.1.
 
 #### Order creation
 
@@ -930,6 +930,64 @@ The `orders`, `order_items`, and `payments` tables and their status enums are im
 - Access: authenticated owner or admin. Missing and non-owned orders return the same `404 NOT_FOUND` response.
 - Success: `200 OK` with the full order resource in `data` (including shipping details and immutable item snapshots), with `Cache-Control: private, no-store`.
 - Errors: `400 VALIDATION_ERROR` (invalid id), `401 UNAUTHENTICATED`, `404 NOT_FOUND`, `500 INTERNAL_ERROR`.
+
+#### Admin order management
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/admin/orders` | Admin | List, filter, and search all orders |
+| `GET` | `/api/v1/admin/orders/:id` | Admin | Get any order with customer details |
+| `PATCH` | `/api/v1/admin/orders/:id/status` | Admin | Update an order's fulfillment status |
+
+All admin order endpoints require a valid `admin` session on the server. Guests receive `401 UNAUTHENTICATED`; authenticated non-admin users receive `403 FORBIDDEN`. Responses use `Cache-Control: private, no-store`.
+
+Admin order resources use the same order resource shape documented above plus a `customer` object:
+
+```json
+{
+  "customer": {
+    "id": "9f1e2d3c-4b5a-4968-8776-655443322110",
+    "name": "Ayu Lestari",
+    "email": "ayu@example.com"
+  }
+}
+```
+
+##### `GET /api/v1/admin/orders`
+
+- Access: Admin. Returns orders across all customers, newest first.
+- Query parameters:
+  - `page` (default `1`, integer `1` or greater) and `limit` (default `20`, integer from `1` to `100`).
+  - `status`: optional fulfillment status filter: `pending`, `processing`, `shipped`, `delivered`, or `cancelled`.
+  - `paymentStatus`: optional payment status filter: `pending`, `paid`, `failed`, or `refunded`.
+  - `q`: optional trimmed search string, maximum 100 characters. Case-insensitive substring match against order id, customer name, customer email, shipping recipient name, and shipping phone number.
+- Filters, search, and pagination compose together. Unknown query parameters are ignored.
+- Success: `200 OK` with a paginated `data` array of admin order resources and `meta.pagination`, with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `500 INTERNAL_ERROR`.
+
+##### `GET /api/v1/admin/orders/:id`
+
+- Access: Admin. `:id` is the order id. Missing orders return `404 NOT_FOUND`.
+- Success: `200 OK` with the full admin order resource in `data`, including customer details, shipping details, immutable item snapshots, and the payment summary/status, with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR` (invalid id), `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `500 INTERNAL_ERROR`.
+
+##### `PATCH /api/v1/admin/orders/:id/status`
+
+- Access: Admin.
+- Request body:
+
+```json
+{
+  "status": "shipped"
+}
+```
+
+- `status` is required and must be one of `pending`, `processing`, `shipped`, `delivered`, or `cancelled`. Unknown body fields, including `paymentStatus`, `payment`, `userId`, prices, totals, and stock values, are stripped and ignored.
+- This endpoint updates only order fulfillment status. Payment status cannot be changed through it; payment status changes only through a signature-verified Midtrans notification.
+- Only the admin fulfillment transitions in the allowed order status table are accepted: `processing` to `shipped`, and `shipped` to `delivered`. Every other transition, including payment-driven, reverse, terminal, and same-status changes, returns `409 INVALID_STATUS_TRANSITION`.
+- The write is conditional on the current status observed by the server, so concurrent updates cannot force an invalid transition. Payment records, stock, totals, and shipping snapshots are not modified.
+- Success: `200 OK` with the updated admin order resource in `data`, reflecting the server's authoritative status, with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 INVALID_STATUS_TRANSITION`, `415 UNSUPPORTED_MEDIA_TYPE`, `500 INTERNAL_ERROR`.
 
 #### Model behavior
 
