@@ -839,7 +839,7 @@ All address endpoints require an authenticated user and operate only on that use
 
 ### Orders and payments lifecycle
 
-The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`), Midtrans Sandbox payment endpoints, and the owner-only payment status read endpoint are implemented in Tasks 7.2–7.4. Customer order history/detail and admin order read endpoints remain planned for Tasks 7.5 and 8.1.
+The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`), Midtrans Sandbox payment endpoints, and the owner-only payment status read endpoint are implemented in Tasks 7.2–7.4. Customer order history and detail endpoints are implemented in Task 7.5. Dedicated admin order endpoints remain planned for Task 8.1.
 
 #### Order creation
 
@@ -910,6 +910,26 @@ The `orders`, `order_items`, and `payments` tables and their status enums are im
 - Duplicate-submission protection: the cart row lock serializes concurrent checkout requests for the same user, and cart clearing happens in the same transaction. After a successful checkout, a repeated or concurrent duplicate request finds an empty cart and returns `409 CONFLICT` instead of creating another order.
 - Success: `201 Created` with the order resource in `data`, with `Cache-Control: private, no-store`.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`, `409 CONFLICT`, `415 UNSUPPORTED_MEDIA_TYPE`, `500 INTERNAL_ERROR`.
+
+#### Customer order history and detail
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/orders` | Authenticated user (own orders) | List the user's orders, newest first |
+| `GET` | `/api/v1/orders/:id` | Owner or Admin | Get one order with its purchase-time item snapshots |
+
+##### `GET /api/v1/orders`
+
+- Access: any authenticated user. Results are always filtered to orders owned by the authenticated user, including for admins.
+- Query parameters: `page` (default `1`, integer `1` or greater) and `limit` (default `20`, integer from `1` to `100`). Unknown query parameters are ignored.
+- Success: `200 OK` with a paginated `data` array of order resources and `meta.pagination` `{ "page", "limit", "total", "totalPages" }`, with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `500 INTERNAL_ERROR`.
+
+##### `GET /api/v1/orders/:id`
+
+- Access: authenticated owner or admin. Missing and non-owned orders return the same `404 NOT_FOUND` response.
+- Success: `200 OK` with the full order resource in `data` (including shipping details and immutable item snapshots), with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR` (invalid id), `401 UNAUTHENTICATED`, `404 NOT_FOUND`, `500 INTERNAL_ERROR`.
 
 #### Model behavior
 

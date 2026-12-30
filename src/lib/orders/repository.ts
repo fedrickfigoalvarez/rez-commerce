@@ -41,6 +41,27 @@ export type OrderRepository = {
   ): Promise<CreateOrderRecordResult>;
 };
 
+export type OrderPageParams = {
+  userId: string;
+  skip: number;
+  take: number;
+};
+
+export type OrderDetailParams = {
+  orderId: string;
+  userId: string;
+  isAdmin: boolean;
+};
+
+export type OrderQueryRepository = {
+  findPageByUser(
+    params: OrderPageParams,
+  ): Promise<{ items: OrderWithCheckoutDetails[]; total: number }>;
+  findByIdForActor(
+    params: OrderDetailParams,
+  ): Promise<OrderWithCheckoutDetails | null>;
+};
+
 const checkoutCartItemInclude = {
   variant: {
     include: {
@@ -314,5 +335,29 @@ export const orderRepository: OrderRepository = {
     }
 
     throw new Error("Unable to create order.");
+  },
+};
+
+export const orderQueryRepository: OrderQueryRepository = {
+  async findPageByUser({ userId, skip, take }) {
+    const [items, total] = await prisma.$transaction([
+      prisma.order.findMany({
+        where: { userId },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip,
+        take,
+        include: orderInclude,
+      }),
+      prisma.order.count({ where: { userId } }),
+    ]);
+
+    return { items, total };
+  },
+
+  findByIdForActor({ orderId, userId, isAdmin }) {
+    return prisma.order.findFirst({
+      where: isAdmin ? { id: orderId } : { id: orderId, userId },
+      include: orderInclude,
+    });
   },
 };

@@ -1,13 +1,30 @@
 import { readJsonBody } from "@/lib/api/request";
-import { apiErrorResponse, apiSuccess } from "@/lib/api/responses";
+import { apiCollection, apiErrorResponse, apiSuccess } from "@/lib/api/responses";
+import { paginationQuerySchema } from "@/lib/api/schemas";
 import { parseInput } from "@/lib/api/validation";
 import { requireRequestUser } from "@/lib/auth/guards";
 import { checkoutSchema } from "@/lib/orders/schemas";
-import { createOrder } from "@/lib/orders/service";
+import { createOrder, listOrders } from "@/lib/orders/service";
 
 function privateResponse(response: Response): Response {
   response.headers.set("Cache-Control", "private, no-store");
   return response;
+}
+
+export async function GET(request: Request) {
+  try {
+    const user = await requireRequestUser(request);
+    const query = parseInput(
+      paginationQuerySchema,
+      Object.fromEntries(new URL(request.url).searchParams),
+      "query",
+    );
+    const result = await listOrders(user.id, query);
+
+    return privateResponse(apiCollection(result.items, result.pagination));
+  } catch (error) {
+    return privateResponse(apiErrorResponse(error));
+  }
 }
 
 export async function POST(request: Request) {
