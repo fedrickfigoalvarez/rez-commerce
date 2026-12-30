@@ -104,9 +104,22 @@ export function PaymentResultPage({ orderId }: { orderId: string }) {
             <p className="mt-4 text-sm text-muted-foreground">
               Order reference: {status.orderId}
             </p>
-            <Button asChild className="mt-7 min-h-11 rounded-sm px-5">
-              <Link href="/products">Continue shopping</Link>
-            </Button>
+            <div className="mt-7 flex flex-wrap gap-2">
+              <Button asChild className="min-h-11 rounded-sm px-5">
+                <Link
+                  href={`/account/orders/${encodeURIComponent(status.orderId)}/receipt`}
+                >
+                  View receipt
+                </Link>
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                className="min-h-11 rounded-sm bg-card px-5"
+              >
+                <Link href="/products">Continue shopping</Link>
+              </Button>
+            </div>
           </div>
         ) : status?.paymentStatus === "failed" ? (
           <div className="mt-6">
