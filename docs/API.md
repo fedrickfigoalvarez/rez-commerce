@@ -839,7 +839,7 @@ All address endpoints require an authenticated user and operate only on that use
 
 ### Orders and payments lifecycle
 
-The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`) and Midtrans Sandbox payment endpoints are implemented in Tasks 7.2 and 7.3. Customer order history and detail endpoints are implemented in Task 7.5. Dedicated admin order endpoints remain planned for Task 8.1.
+The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`), Midtrans Sandbox payment endpoints, and the owner-only payment status read endpoint are implemented in Tasks 7.2–7.4. Customer order history and detail endpoints are implemented in Task 7.5. Dedicated admin order endpoints remain planned for Task 8.1.
 
 #### Order creation
 
@@ -968,6 +968,7 @@ The Snap token and notification endpoints are implemented. Sandbox endpoints are
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | `POST` | `/api/v1/orders/:id/payments` | Customer or Admin (owner) | Create or reuse a Snap token |
+| `GET` | `/api/v1/orders/:id/payment-status` | Customer or Admin (owner) | Read server-confirmed order and payment statuses |
 | `POST` | `/api/v1/payments/midtrans/notification` | Signature | Receive payment status |
 
 #### `POST /api/v1/orders/:id/payments`
@@ -979,6 +980,14 @@ The Snap token and notification endpoints are implemented. Sandbox endpoints are
 - Otherwise the server calls the Midtrans Snap Sandbox endpoint with the server key and stores the returned token and redirect URL on the payment.
 - Success: `200 OK` with `{ "token": "...", "redirectUrl": "..." }` in `data`, with `Cache-Control: private, no-store`.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND` (missing or not owned), `409 INVALID_STATUS_TRANSITION` (order not payable), `409 CONFLICT` (inconsistent payment amount), `503 SERVICE_UNAVAILABLE` (Midtrans unreachable or invalid response).
+
+#### `GET /api/v1/orders/:id/payment-status`
+
+- Access: authenticated user who owns the order. Missing and non-owned orders return the same `404 NOT_FOUND` response.
+- No request body. The API reads the order and payment status from the database; clients cannot provide or update either status.
+- Success: `200 OK` with `{ "orderId": "...", "orderStatus": "processing", "paymentStatus": "paid" }` in `data`, with `Cache-Control: private, no-store`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
+- This endpoint is read-only. Payment status changes only after the server verifies a Midtrans notification signature.
 
 #### `POST /api/v1/payments/midtrans/notification`
 

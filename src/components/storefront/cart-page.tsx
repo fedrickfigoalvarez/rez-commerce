@@ -400,23 +400,25 @@ export function CartPage() {
                   <dd className="font-semibold">{formatIdr(cart.subtotal)}</dd>
                 </div>
               </dl>
-              <Button
-                type="button"
-                disabled={cart.items.some(
-                  (item) =>
-                    !item.variant.isActive ||
-                    item.variant.stockQuantity < item.quantity,
-                )}
-                aria-describedby="checkout-unavailable"
-                className="mt-6 min-h-12 w-full rounded-sm px-5"
-              >
-                Checkout unavailable
-              </Button>
-              <p
-                id="checkout-unavailable"
-                className="mt-3 text-center text-xs leading-relaxed text-muted-foreground"
-              >
-                Checkout is not available yet. Your cart is saved to your account.
+              {cart.items.every(
+                (item) =>
+                  item.variant.isActive &&
+                  item.variant.stockQuantity >= item.quantity,
+              ) ? (
+                <Button asChild className="mt-6 min-h-12 w-full rounded-sm px-5">
+                  <Link href="/checkout">Continue to checkout</Link>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  disabled
+                  className="mt-6 min-h-12 w-full rounded-sm px-5"
+                >
+                  Checkout unavailable
+                </Button>
+              )}
+              <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
+                Shipping and final totals are confirmed by the server at checkout.
               </p>
             </aside>
           </div>

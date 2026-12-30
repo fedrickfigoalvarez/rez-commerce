@@ -280,7 +280,7 @@
 **Acceptance criteria**
 - [x] Cart UI reflects API state.
 - [x] Price and subtotal are based on server response.
-- [ ] Customer can proceed to checkout — deferred to Task 7.4. The checkout button stays disabled with an explanation until the checkout flow exists; it must not link to an unimplemented `/checkout` route.
+- [x] Customer can proceed to checkout — implemented in Task 7.4. The checkout button links to `/checkout` only when every cart item is active and has sufficient stock; otherwise it stays disabled.
 
 **Follow-ups**
 - Header cart icon item count from `DESIGN.md` §4.1 is not implemented in `StoreCartLink`; track and implement it in a separate PR outside Task 6.2.
@@ -354,16 +354,16 @@
 - Payment and order statuses remain consistent.
 
 ### Task 7.4 — Build checkout and payment UI
-- [ ] Build address selection.
-- [ ] Build order summary.
-- [ ] Display flat-rate simulated shipping.
-- [ ] Open Midtrans Snap from the pay button.
-- [ ] Build success, pending, and failed screens labeled as demo.
+- [x] Build address selection.
+- [x] Build order summary.
+- [x] Display flat-rate simulated shipping.
+- [x] Open Midtrans Snap from the pay button.
+- [x] Build success, pending, and failed screens labeled as demo.
 
 **Acceptance criteria**
-- Customer can complete successful and failed sandbox payments.
-- UI displays server-calculated totals and server-confirmed status.
-- Failure state explains what happened and what the customer can do next.
+- [ ] Customer can complete successful and failed sandbox payments.
+- [x] UI displays server-calculated totals and server-confirmed status.
+- [x] Failure state explains what happened and what the customer can do next.
 
 ### Task 7.5 — Build customer order pages
 - [x] Build order history.
