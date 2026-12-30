@@ -9,11 +9,17 @@ const ADMIN_ORDER_STATUS_TRANSITIONS: Partial<
   shipped: "delivered",
 };
 
+export function getAllowedAdminOrderStatusTransition(
+  from: OrderStatus,
+): OrderStatus | null {
+  return ADMIN_ORDER_STATUS_TRANSITIONS[from] ?? null;
+}
+
 export function isAllowedAdminOrderStatusTransition(
   from: OrderStatus,
   to: OrderStatus,
 ): boolean {
-  return ADMIN_ORDER_STATUS_TRANSITIONS[from] === to;
+  return getAllowedAdminOrderStatusTransition(from) === to;
 }
 
 export type CheckoutLinePricing =

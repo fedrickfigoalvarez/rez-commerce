@@ -5,6 +5,7 @@ import {
   MAX_ORDER_AMOUNT,
   calculateCheckoutLinePricing,
   calculateCheckoutTotals,
+  getAllowedAdminOrderStatusTransition,
   isAllowedAdminOrderStatusTransition,
 } from "@/lib/orders/rules";
 
@@ -112,6 +113,11 @@ describe("isAllowedAdminOrderStatusTransition", () => {
     expect(isAllowedAdminOrderStatusTransition("shipped", "delivered")).toBe(
       true,
     );
+    expect(getAllowedAdminOrderStatusTransition("processing")).toBe("shipped");
+    expect(getAllowedAdminOrderStatusTransition("shipped")).toBe("delivered");
+    expect(getAllowedAdminOrderStatusTransition("pending")).toBeNull();
+    expect(getAllowedAdminOrderStatusTransition("delivered")).toBeNull();
+    expect(getAllowedAdminOrderStatusTransition("cancelled")).toBeNull();
   });
 
   test("rejects payment-driven, reverse, terminal, and no-op transitions", () => {
