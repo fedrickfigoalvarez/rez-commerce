@@ -398,11 +398,11 @@
 - Customer-facing order access remains isolated.
 
 ### Task 8.2 — Build admin order management UI
-- [ ] Build order table.
-- [ ] Build order detail view.
-- [ ] Add status update controls.
-- [ ] Add filters and search.
-- [ ] Add loading, empty, error, and confirmation states.
+- [x] Build order table.
+- [x] Build order detail view.
+- [x] Add status update controls.
+- [x] Add filters and search.
+- [x] Add loading, empty, error, and confirmation states.
 
 **Acceptance criteria**
 - Admin can process eligible orders.
