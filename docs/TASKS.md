@@ -361,7 +361,7 @@
 - [x] Build success, pending, and failed screens labeled as demo.
 
 **Acceptance criteria**
-- [ ] Customer can complete successful and failed sandbox payments.
+- [x] Customer can complete successful and failed sandbox payments.
 - [x] UI displays server-calculated totals and server-confirmed status.
 - [x] Failure state explains what happened and what the customer can do next.
 
