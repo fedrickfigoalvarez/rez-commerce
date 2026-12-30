@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ReceiptText } from "lucide-react";
 import {
   OrderFulfillmentStatusBadge,
   PaymentStatusBadge,
@@ -175,7 +175,19 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   return (
     <div className="space-y-4">
-      {backButton}
+      <div className="flex flex-wrap items-center gap-2">
+        {backButton}
+        {order.payment.status === "paid" ? (
+          <Button asChild className="min-h-11 rounded-sm px-5">
+            <Link
+              href={`/account/orders/${encodeURIComponent(order.id)}/receipt`}
+            >
+              <ReceiptText className="size-4" aria-hidden="true" />
+              View receipt
+            </Link>
+          </Button>
+        ) : null}
+      </div>
 
       <article className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-5">

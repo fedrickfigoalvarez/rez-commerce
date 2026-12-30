@@ -376,9 +376,9 @@
 - [x] Order item snapshots display historical purchase data.
 
 ### Task 7.6 — Build printable receipt
-- [ ] Build receipt page for paid orders from order snapshots.
-- [ ] Add print styles and a print / "Save as PDF" button.
-- [ ] Mark it "DEMO - not proof of payment".
+- [x] Build receipt page for paid orders from order snapshots.
+- [x] Add print styles and a print / "Save as PDF" button.
+- [x] Mark it "DEMO - not proof of payment".
 
 **Acceptance criteria**
 - Only the owner or an admin can open the receipt.

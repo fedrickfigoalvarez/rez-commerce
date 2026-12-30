@@ -11,9 +11,9 @@ export default async function AccountLayout({
   const user = await requireUser();
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12">
-        <aside className="space-y-4">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8 print:max-w-none print:p-0">
+      <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 print:block">
+        <aside className="space-y-4 print:hidden">
           <div className="rounded-xl border border-border bg-card p-5">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
               My account
