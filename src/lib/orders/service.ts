@@ -3,9 +3,17 @@ import type {
   PaymentStatus,
 } from "@/generated/prisma/client";
 import { ApiError } from "@/lib/api/errors";
+import {
+  createPaginationMeta,
+  type PaginationMeta,
+  type PaginationQuery,
+} from "@/lib/api/schemas";
+import type { UserRole } from "@/lib/auth/roles";
 import { getShippingConfig } from "@/lib/orders/config";
 import {
+  orderQueryRepository,
   orderRepository,
+  type OrderQueryRepository,
   type OrderRepository,
   type OrderWithCheckoutDetails,
 } from "@/lib/orders/repository";
@@ -55,6 +63,11 @@ export type OrderDto = {
   updatedAt: string;
 };
 
+export type OrderList = {
+  items: OrderDto[];
+  pagination: PaginationMeta;
+};
+
 function stockErrorMessage(productName: string, available: number): string {
   return available === 0
     ? `${productName} is out of stock.`
@@ -65,7 +78,7 @@ function stockErrorMessage(productName: string, available: number): string {
 
 function toOrderDto(order: OrderWithCheckoutDetails): OrderDto {
   if (!order.payment) {
-    throw new Error("Created order is missing its payment record.");
+    throw new Error("Order is missing its payment record.");
   }
 
   return {
@@ -141,4 +154,44 @@ export async function createOrder(
     case "amount_out_of_range":
       throw ApiError.conflict("Order total exceeds the supported limit.");
   }
+}
+
+export async function listOrders(
+  userId: string,
+  query: PaginationQuery,
+  repository: OrderQueryRepository = orderQueryRepository,
+): Promise<OrderList> {
+  const { items, total } = await repository.findPageByUser({
+    userId,
+    skip: (query.page - 1) * query.limit,
+    take: query.limit,
+  });
+
+  return {
+    items: items.map(toOrderDto),
+    pagination: createPaginationMeta({
+      page: query.page,
+      limit: query.limit,
+      total,
+    }),
+  };
+}
+
+export async function getOrderById(
+  userId: string,
+  role: UserRole,
+  orderId: string,
+  repository: OrderQueryRepository = orderQueryRepository,
+): Promise<OrderDto> {
+  const order = await repository.findByIdForActor({
+    orderId,
+    userId,
+    isAdmin: role === "admin",
+  });
+
+  if (!order) {
+    throw ApiError.notFound("Order not found.");
+  }
+
+  return toOrderDto(order);
 }

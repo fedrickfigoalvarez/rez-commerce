@@ -366,14 +366,14 @@
 - Failure state explains what happened and what the customer can do next.
 
 ### Task 7.5 — Build customer order pages
-- [ ] Build order history.
-- [ ] Build order detail.
-- [ ] Display payment and fulfillment statuses separately.
-- [ ] Enforce ownership through the API.
+- [x] Build order history.
+- [x] Build order detail.
+- [x] Display payment and fulfillment statuses separately.
+- [x] Enforce ownership through the API.
 
 **Acceptance criteria**
-- Customer sees only their own orders.
-- Order item snapshots display historical purchase data.
+- [x] Customer sees only their own orders.
+- [x] Order item snapshots display historical purchase data.
 
 ### Task 7.6 — Build printable receipt
 - [ ] Build receipt page for paid orders from order snapshots.
