@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 import { Button } from "@/components/ui/shadcn/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedbackAlert } from "@/components/ui/feedback-alert";
@@ -11,6 +12,7 @@ import { Skeleton } from "@/components/ui/shadcn/skeleton";
 import { ApiClientError, apiRequest, apiRequestNoContent } from "@/lib/api/client";
 import type { CartItemDto } from "@/lib/cart/service";
 import { formatIdr } from "@/lib/format";
+import { getScrollRevealDelay } from "@/lib/storefront/scroll-reveal";
 
 type CartData = {
   items: CartItemDto[];
@@ -48,11 +50,13 @@ function getReadableError(error: unknown, fallback: string): string {
 function CartItemRow({
   item,
   isBusy,
+  delay,
   onUpdate,
   onRemove,
 }: {
   item: CartItemDto;
   isBusy: boolean;
+  delay: number;
   onUpdate: (item: CartItemDto, quantity: number) => void;
   onRemove: (item: CartItemDto) => void;
 }) {
@@ -60,7 +64,11 @@ function CartItemRow({
   const image = item.product.primaryImage;
 
   return (
-    <li className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 border-b border-border py-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:gap-6">
+    <ScrollReveal
+      as="li"
+      delay={delay}
+      className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4 border-b border-border py-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:gap-6"
+    >
       <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted">
         {image ? (
           <Image
@@ -171,7 +179,7 @@ function CartItemRow({
           </p>
         </div>
       </div>
-    </li>
+    </ScrollReveal>
   );
 }
 
@@ -288,7 +296,7 @@ export function CartPage() {
   return (
     <main className="flex flex-1 flex-col">
       <header className="border-b border-border">
-        <div className="mx-auto w-full max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+        <ScrollReveal className="mx-auto w-full max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
             Your selection
           </p>
@@ -300,7 +308,7 @@ export function CartPage() {
               {cart.totalItems} {cart.totalItems === 1 ? "item" : "items"}
             </p>
           ) : null}
-        </div>
+        </ScrollReveal>
       </header>
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -359,11 +367,12 @@ export function CartPage() {
                 Items in your shopping bag
               </h2>
               <ul className="divide-y divide-border">
-                {cart.items.map((item) => (
+                {cart.items.map((item, index) => (
                   <CartItemRow
                     key={item.id}
                     item={item}
                     isBusy={busyItemId === item.id}
+                    delay={getScrollRevealDelay(index)}
                     onUpdate={(cartItem, quantity) =>
                       void updateItem(cartItem, quantity)
                     }
@@ -383,43 +392,45 @@ export function CartPage() {
               aria-labelledby="order-summary-title"
               className="border-t border-border pt-5 lg:sticky lg:top-24 lg:border-t-0 lg:pt-0"
             >
-              <h2 id="order-summary-title" className="text-lg font-semibold">
-                Order summary
-              </h2>
-              <dl className="mt-5 space-y-3 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">Subtotal</dt>
-                  <dd className="font-semibold">{formatIdr(cart.subtotal)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">Shipping</dt>
-                  <dd className="text-muted-foreground">Calculated at checkout</dd>
-                </div>
-                <div className="flex justify-between gap-4 border-t border-border pt-4 text-base">
-                  <dt className="font-semibold">Total</dt>
-                  <dd className="font-semibold">{formatIdr(cart.subtotal)}</dd>
-                </div>
-              </dl>
-              {cart.items.every(
-                (item) =>
-                  item.variant.isActive &&
-                  item.variant.stockQuantity >= item.quantity,
-              ) ? (
-                <Button asChild className="mt-6 min-h-12 w-full rounded-sm px-5">
-                  <Link href="/checkout">Continue to checkout</Link>
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  disabled
-                  className="mt-6 min-h-12 w-full rounded-sm px-5"
-                >
-                  Checkout unavailable
-                </Button>
-              )}
-              <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
-                Shipping and final totals are confirmed by the server at checkout.
-              </p>
+              <ScrollReveal delay={0.08}>
+                <h2 id="order-summary-title" className="text-lg font-semibold">
+                  Order summary
+                </h2>
+                <dl className="mt-5 space-y-3 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">Subtotal</dt>
+                    <dd className="font-semibold">{formatIdr(cart.subtotal)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">Shipping</dt>
+                    <dd className="text-muted-foreground">Calculated at checkout</dd>
+                  </div>
+                  <div className="flex justify-between gap-4 border-t border-border pt-4 text-base">
+                    <dt className="font-semibold">Total</dt>
+                    <dd className="font-semibold">{formatIdr(cart.subtotal)}</dd>
+                  </div>
+                </dl>
+                {cart.items.every(
+                  (item) =>
+                    item.variant.isActive &&
+                    item.variant.stockQuantity >= item.quantity,
+                ) ? (
+                  <Button asChild className="mt-6 min-h-12 w-full rounded-sm px-5">
+                    <Link href="/checkout">Continue to checkout</Link>
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    disabled
+                    className="mt-6 min-h-12 w-full rounded-sm px-5"
+                  >
+                    Checkout unavailable
+                  </Button>
+                )}
+                <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">
+                  Shipping and final totals are confirmed by the server at checkout.
+                </p>
+              </ScrollReveal>
             </aside>
           </div>
         ) : null}

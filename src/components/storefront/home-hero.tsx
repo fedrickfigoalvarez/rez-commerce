@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, ImageOff } from "lucide-react";
 import { Button } from "@/components/ui/shadcn/button";
 import { Skeleton } from "@/components/ui/shadcn/skeleton";
+import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 import { ApiClientError } from "@/lib/api/client";
 import { formatIdr } from "@/lib/format";
 import type { ProductSummaryDto } from "@/lib/products/service";
@@ -118,7 +119,7 @@ export function HomeHero() {
   return (
     <section aria-labelledby="home-hero-title" className="border-b border-border">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
-        <div className="max-w-xl space-y-6">
+        <ScrollReveal className="max-w-xl space-y-6">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
             Contemporary everyday fashion
           </p>
@@ -146,12 +147,12 @@ export function HomeHero() {
               <Link href="/#categories">Browse categories</Link>
             </Button>
           </div>
-        </div>
-        <div className="w-full lg:justify-self-end">
+        </ScrollReveal>
+        <ScrollReveal className="w-full lg:justify-self-end" delay={0.08}>
           <Suspense fallback={<HeroSpotlightSkeleton />}>
             <HeroSpotlight />
           </Suspense>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

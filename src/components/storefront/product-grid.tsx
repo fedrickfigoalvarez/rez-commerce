@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import { ProductCard } from "@/components/storefront/product-card";
+import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 import type { ProductSummaryDto } from "@/lib/products/service";
+import { getScrollRevealDelay } from "@/lib/storefront/scroll-reveal";
 
 type ProductGridProps = {
   products: ProductSummaryDto[];
@@ -22,9 +24,13 @@ export function ProductGrid({
       )}
     >
       {products.map((product, index) => (
-        <li key={product.id}>
+        <ScrollReveal
+          key={product.id}
+          as="li"
+          delay={getScrollRevealDelay(index)}
+        >
           <ProductCard product={product} preload={index < preloadCount} />
-        </li>
+        </ScrollReveal>
       ))}
     </ul>
   );

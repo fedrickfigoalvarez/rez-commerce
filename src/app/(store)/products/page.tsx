@@ -8,6 +8,7 @@ import { CatalogPagination } from "@/components/storefront/catalog-pagination";
 import { CatalogSort } from "@/components/storefront/catalog-sort";
 import { ProductGrid } from "@/components/storefront/product-grid";
 import { ProductGridSkeleton } from "@/components/storefront/product-grid-skeleton";
+import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 import { StoreSectionError } from "@/components/storefront/store-section-error";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedbackAlert } from "@/components/ui/feedback-alert";
@@ -41,7 +42,7 @@ function CatalogIntro({
 }) {
   return (
     <header className="border-b border-border">
-      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+      <ScrollReveal className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
           Catalog
         </p>
@@ -51,7 +52,7 @@ function CatalogIntro({
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           {description}
         </p>
-      </div>
+      </ScrollReveal>
     </header>
   );
 }

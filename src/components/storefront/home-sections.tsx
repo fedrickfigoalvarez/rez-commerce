@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ProductGrid } from "@/components/storefront/product-grid";
 import { ProductGridSkeleton } from "@/components/storefront/product-grid-skeleton";
+import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 import {
   StoreSection,
   StoreSectionHeading,
@@ -20,6 +21,7 @@ import {
   getHomepageLatestProducts,
 } from "@/lib/storefront/catalog";
 import { getCategoryHref } from "@/lib/storefront/links";
+import { getScrollRevealDelay } from "@/lib/storefront/scroll-reveal";
 
 function CategoryLinksSkeleton() {
   return (
@@ -50,7 +52,11 @@ function CategoryLinks({ categories }: { categories: CategoryDto[] }) {
   return (
     <ul role="list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {categories.map((category, index) => (
-        <li key={category.id}>
+        <ScrollReveal
+          key={category.id}
+          as="li"
+          delay={getScrollRevealDelay(index)}
+        >
           <Link
             href={getCategoryHref(category.slug)}
             className="group flex h-full flex-col justify-between gap-6 rounded-xl border border-border bg-card p-5 outline-none transition-colors hover:border-primary focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-6"
@@ -75,7 +81,7 @@ function CategoryLinks({ categories }: { categories: CategoryDto[] }) {
               </p>
             ) : null}
           </Link>
-        </li>
+        </ScrollReveal>
       ))}
     </ul>
   );
