@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { ProductGallery } from "@/components/storefront/product-gallery";
 import { ProductPurchasePanel } from "@/components/storefront/product-purchase-panel";
+import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 import { StoreSectionError } from "@/components/storefront/store-section-error";
 import { Button } from "@/components/ui/shadcn/button";
 import { Skeleton } from "@/components/ui/shadcn/skeleton";
@@ -140,12 +141,14 @@ async function ProductDetailContent({
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-12 xl:gap-16">
-        <ProductGallery
-          key={product.id}
-          productName={product.name}
-          images={product.images}
-        />
-        <div className="min-w-0">
+        <ScrollReveal>
+          <ProductGallery
+            key={product.id}
+            productName={product.name}
+            images={product.images}
+          />
+        </ScrollReveal>
+        <ScrollReveal className="min-w-0" delay={0.06}>
           <Link
             href={getCategoryHref(product.category.slug)}
             className="inline-flex rounded-sm text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -178,7 +181,7 @@ async function ProductDetailContent({
               </p>
             )}
           </section>
-        </div>
+        </ScrollReveal>
       </div>
     </article>
   );

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "cn";
+import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 
 type StoreSectionProps = {
   id?: string;
@@ -43,7 +44,7 @@ export function StoreSectionHeading({
   action,
 }: StoreSectionHeadingProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <ScrollReveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
           {eyebrow}
@@ -61,6 +62,6 @@ export function StoreSectionHeading({
         ) : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
-    </div>
+    </ScrollReveal>
   );
 }
