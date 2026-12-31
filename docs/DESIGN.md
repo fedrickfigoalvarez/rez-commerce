@@ -313,6 +313,7 @@ Suggested admin routes:
 /admin/products/new
 /admin/products/[id]/edit
 /admin/categories
+/admin/reviews
 /admin/orders
 /admin/orders/[id]
 /admin/customers
@@ -328,7 +329,7 @@ Suggested admin routes:
 Navigation groups:
 
 - Overview: Dashboard.
-- Catalog: Products, Categories.
+- Catalog: Products, Categories, Reviews.
 - Sales: Orders.
 - Customers: Customers.
 
