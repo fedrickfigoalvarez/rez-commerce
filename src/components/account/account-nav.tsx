@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapPin, Package, UserRound } from "lucide-react";
+import { Heart, MapPin, Package, UserRound } from "lucide-react";
 import { cn } from "cn";
 
 const accountNavItems = [
   { href: "/account", label: "Profile", icon: UserRound },
   { href: "/account/addresses", label: "Addresses", icon: MapPin },
   { href: "/account/orders", label: "Orders", icon: Package },
+  { href: "/account/wishlist", label: "Wishlist", icon: Heart },
 ] as const;
 
 function isActivePath(pathname: string, href: string): boolean {

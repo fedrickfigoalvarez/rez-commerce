@@ -9,8 +9,10 @@ import { StoreSectionError } from "@/components/storefront/store-section-error";
 import { Button } from "@/components/ui/shadcn/button";
 import { Skeleton } from "@/components/ui/shadcn/skeleton";
 import { ApiClientError } from "@/lib/api/client";
+import { getAuthenticatedUser } from "@/lib/auth/guards";
 import { getStorefrontProductDetail } from "@/lib/storefront/catalog";
 import { getCategoryHref } from "@/lib/storefront/links";
+import { getWishlistItemIdForProduct } from "@/lib/wishlist/service";
 
 type ProductDetailPageProps = {
   params: Promise<{ slug: string }>;
@@ -97,6 +99,18 @@ async function ProductDetailContent({
     throw error;
   }
 
+  let wishlistItemId: string | null = null;
+
+  try {
+    const user = await getAuthenticatedUser();
+
+    if (user) {
+      wishlistItemId = await getWishlistItemIdForProduct(user.id, product.id);
+    }
+  } catch (error) {
+    console.error("Failed to load wishlist state:", error);
+  }
+
   return (
     <article className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
@@ -159,7 +173,11 @@ async function ProductDetailContent({
             {product.name}
           </h1>
 
-          <ProductPurchasePanel key={product.id} product={product} />
+          <ProductPurchasePanel
+            key={product.id}
+            product={product}
+            initialWishlistItemId={wishlistItemId}
+          />
 
           <section
             aria-labelledby="product-details-title"

@@ -837,6 +837,80 @@ All address endpoints require an authenticated user and operate only on that use
 - Deleting the default address promotes the oldest remaining address to default.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
 
+### Wishlist (Task 6.4 implemented)
+
+All wishlist endpoints require an authenticated user and operate only on that user's wishlist. Both customers and admins may manage their own wishlist. Authenticated wishlist responses use `Cache-Control: private, no-store`.
+
+#### Wishlist model behavior
+
+- Each user has at most one wishlist (`wishlists.userId` is unique).
+- Wishlist items reference an active product. `(wishlistId, productId)` is unique, so adding the same product again returns the existing entry instead of creating a duplicate row.
+- Wishlists and wishlist items are private to their owner. Missing and non-owned items return the same `404 NOT_FOUND` response.
+- Wishlist items are ordered newest first.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/wishlist/items` | Customer or Admin (owner) | List the current user's wishlist items |
+| `POST` | `/api/v1/wishlist/items` | Customer or Admin (owner) | Add a product to the current user's wishlist |
+| `DELETE` | `/api/v1/wishlist/items/:id` | Customer or Admin (owner) | Remove an owned wishlist item |
+
+#### Wishlist item resource
+
+```json
+{
+  "id": "wishlist-item-1",
+  "productId": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+  "createdAt": "2026-12-31T09:00:00.000Z",
+  "product": {
+    "id": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+    "name": "Linen Shirt",
+    "slug": "linen-shirt",
+    "basePrice": 249000,
+    "status": "active",
+    "category": {
+      "id": "0f1c2f0a-7f5f-4f2a-9f5b-1b2c3d4e5f60",
+      "name": "Shirts",
+      "slug": "shirts"
+    },
+    "primaryImage": {
+      "id": "8f2a1b3c-4d5e-4f6a-8b9c-0d1e2f3a4b5c",
+      "publicUrl": "https://example.supabase.co/storage/v1/object/public/product-images/products/linen-shirt.webp",
+      "altText": "Linen shirt front"
+    }
+  }
+}
+```
+
+`primaryImage` is `null` when the product has no image. The selected image uses primary status, then sort order, then creation time.
+
+#### `GET /api/v1/wishlist/items`
+
+- Query parameters: `page` (default `1`) and `limit` (default `20`, maximum `100`).
+- Success: paginated collection envelope containing the current user's wishlist items.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`.
+
+#### `POST /api/v1/wishlist/items`
+
+- Request body:
+
+```json
+{
+  "productId": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10"
+}
+```
+
+- `productId` is required, trimmed, 1–100 characters.
+- Unknown fields, including client-supplied `userId`, are stripped and ignored.
+- A new item returns `201 Created` with the created wishlist item in `data`.
+- If the product is already saved, the existing item is returned with `200 OK`; duplicates are prevented.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND` when the product does not exist or is not active.
+
+#### `DELETE /api/v1/wishlist/items/:id`
+
+- Access: Customer or Admin (owner). `:id` is the wishlist item id; missing or non-owned items return the same `404 NOT_FOUND` response.
+- Success: `204 No Content` with no response body. Repeating the request after removal returns `404 NOT_FOUND`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
+
 ### Orders and payments lifecycle
 
 The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`), Midtrans Sandbox payment endpoints, and the owner-only payment status read endpoint are implemented in Tasks 7.2–7.4. Customer order history and detail endpoints are implemented in Task 7.5. Admin order list, detail, and fulfillment status endpoints are implemented in Task 8.1.

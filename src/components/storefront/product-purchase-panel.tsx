@@ -12,6 +12,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { cn } from "cn";
+import { ProductWishlistButton } from "@/components/storefront/product-wishlist-button";
 import { Button } from "@/components/ui/shadcn/button";
 import { FeedbackAlert } from "@/components/ui/feedback-alert";
 import { ApiClientError, apiRequest } from "@/lib/api/client";
@@ -34,6 +35,7 @@ import {
 
 type ProductPurchasePanelProps = {
   product: ProductDetailDto;
+  initialWishlistItemId?: string | null;
 };
 
 type PurchaseFeedback =
@@ -73,7 +75,10 @@ function getSizeUnavailableReason(
   return undefined;
 }
 
-export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
+export function ProductPurchasePanel({
+  product,
+  initialWishlistItemId = null,
+}: ProductPurchasePanelProps) {
   const activeVariants = product.variants.filter((variant) => variant.isActive);
   const colors = getProductColorOptions(activeVariants);
   const sizes = getProductSizeOptions(activeVariants);
@@ -199,6 +204,11 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
       <p className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
         {formatIdr(displayPrice)}
       </p>
+
+      <ProductWishlistButton
+        productId={product.id}
+        initialWishlistItemId={initialWishlistItemId}
+      />
 
       <form onSubmit={handleAddToCart} className="mt-7 space-y-6">
         {colors.length > 0 ? (

@@ -18,6 +18,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   cart          Cart?
+  wishlist      Wishlist?
   addresses     Address[]
   orders        Order[]
 
@@ -98,19 +99,20 @@ enum ProductStatus {
 }
 
 model Product {
-  id          String           @id @default(uuid())
-  categoryId  String
-  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  name        String
-  slug        String           @unique
-  description String?
-  basePrice   Int
-  status      ProductStatus    @default(draft)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  variants    ProductVariant[]
-  images      ProductImage[]
-  orderItems  OrderItem[]
+  id            String           @id @default(uuid())
+  categoryId    String
+  category      Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name          String
+  slug          String           @unique
+  description   String?
+  basePrice     Int
+  status        ProductStatus    @default(draft)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  variants      ProductVariant[]
+  images        ProductImage[]
+  orderItems    OrderItem[]
+  wishlistItems WishlistItem[]
 
   @@index([categoryId])
   @@index([status])
@@ -184,6 +186,31 @@ model CartItem {
   @@index([cartId])
   @@index([variantId])
   @@map("cart_items")
+}
+
+model Wishlist {
+  id        String         @id @default(uuid())
+  userId    String         @unique
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     WishlistItem[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@map("wishlists")
+}
+
+model WishlistItem {
+  id         String   @id @default(uuid())
+  wishlistId String
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  createdAt  DateTime @default(now())
+
+  @@unique([wishlistId, productId])
+  @@index([wishlistId])
+  @@index([productId])
+  @@map("wishlist_items")
 }
 
 model Address {

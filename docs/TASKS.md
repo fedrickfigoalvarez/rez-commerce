@@ -298,9 +298,9 @@
 - Only one default address exists per customer.
 
 ### Task 6.4 — Wishlist (P1)
-- [ ] Create wishlist data model and API.
-- [ ] Add and remove product actions.
-- [ ] Build wishlist page.
+- [x] Create wishlist data model and API.
+- [x] Add and remove product actions.
+- [x] Build wishlist page.
 
 **Acceptance criteria**
 - Duplicate entries are prevented.
