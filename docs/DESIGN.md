@@ -347,6 +347,8 @@ Below metrics:
 
 - Recent orders table.
 - Low-stock list.
+- Filter order count and paid revenue by an optional inclusive date range; keep current catalog and recent-order lists unfiltered.
+- Flag active variants with 5 or fewer units, ordered by lowest stock first.
 
 Avoid excessive cards, decorative charts, and fabricated data.
 

@@ -409,12 +409,12 @@
 - UI reflects the server's authoritative status.
 
 ### Task 8.3 — Build admin dashboard summary
-- [ ] Add order count.
-- [ ] Add revenue from paid orders.
-- [ ] Add product count.
-- [ ] Add recent orders.
-- [ ] Add low-stock variants.
-- [ ] Add basic date filtering if practical.
+- [x] Add order count.
+- [x] Add revenue from paid orders.
+- [x] Add product count.
+- [x] Add recent orders.
+- [x] Add low-stock variants.
+- [x] Add basic date filtering if practical.
 
 **Acceptance criteria**
 - Metrics are calculated from database records.

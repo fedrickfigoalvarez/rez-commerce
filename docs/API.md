@@ -989,6 +989,68 @@ Admin order resources use the same order resource shape documented above plus a 
 - Success: `200 OK` with the updated admin order resource in `data`, reflecting the server's authoritative status, with `Cache-Control: private, no-store`.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 INVALID_STATUS_TRANSITION`, `415 UNSUPPORTED_MEDIA_TYPE`, `500 INTERNAL_ERROR`.
 
+#### Admin dashboard
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `GET` | `/api/v1/admin/dashboard` | Admin | Get dashboard summary metrics and current operational lists |
+
+##### `GET /api/v1/admin/dashboard`
+
+- Access: Admin. Guests receive `401 UNAUTHENTICATED`; authenticated non-admin users receive `403 FORBIDDEN`.
+- Query parameters:
+  - `from`: optional start date in `YYYY-MM-DD` format (UTC calendar day).
+  - `to`: optional inclusive end date in `YYYY-MM-DD` format (UTC calendar day). Must be on or after `from`.
+  - Unknown query parameters are ignored.
+- Period filtering applies only to `metrics.totalOrders` (orders created within the range) and `metrics.paidRevenue` (sum of `payments.amount` where payment status is `paid` and the related order was created within the range). Unpaid, failed, and refunded payments are excluded.
+- `metrics.productCount`, `metrics.lowStockVariantCount`, `lowStockVariants`, and `recentOrders` always reflect current records and are not filtered by the period.
+- Low-stock variants are active variants with stock quantity at or below 5 belonging to non-archived products. They are ordered by lowest stock first and limited to 10 entries; `metrics.lowStockVariantCount` reports the total count.
+- `recentOrders` contains the latest 5 orders across all customers, newest first.
+- Success: `200 OK` with `Cache-Control: private, no-store`. Response shape:
+
+```json
+{
+  "success": true,
+  "data": {
+    "period": { "from": "2026-12-01", "to": "2026-12-31" },
+    "metrics": {
+      "totalOrders": 12,
+      "paidRevenue": 4320000,
+      "productCount": 8,
+      "lowStockVariantCount": 3
+    },
+    "recentOrders": [
+      {
+        "id": "order-id",
+        "createdAt": "2026-12-29T10:00:00.000Z",
+        "total": 538000,
+        "status": "processing",
+        "paymentStatus": "paid",
+        "customer": {
+          "id": "user-id",
+          "name": "Ayu Lestari",
+          "email": "ayu@example.com"
+        }
+      }
+    ],
+    "lowStockVariants": [
+      {
+        "id": "variant-id",
+        "productId": "product-id",
+        "productName": "Linen Shirt",
+        "productStatus": "active",
+        "sku": "LINEN-M-SAND",
+        "size": "M",
+        "colorName": "Sand",
+        "stockQuantity": 2
+      }
+    ]
+  }
+}
+```
+
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `500 INTERNAL_ERROR`.
+
 #### Model behavior
 
 - Monetary values are whole-rupiah integers. Order `total` must equal `subtotal + shippingFee`; order item `lineTotal` must equal `unitPrice * quantity`; quantities must be positive and monetary values non-negative.
