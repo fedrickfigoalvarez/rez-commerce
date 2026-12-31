@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/shadcn/skeleton";
 import { ApiClientError, apiRequest, apiRequestNoContent } from "@/lib/api/client";
 import type { CartItemDto } from "@/lib/cart/service";
 import { formatIdr } from "@/lib/format";
+import { notifyCartUpdated } from "@/lib/storefront/cart-count";
 import { getScrollRevealDelay } from "@/lib/storefront/scroll-reveal";
 
 type CartData = {
@@ -268,6 +269,7 @@ export function CartPage() {
         method: "PATCH",
         body: JSON.stringify({ quantity }),
       });
+      notifyCartUpdated();
       await refreshCart();
     } catch (updateError) {
       handleMutationError(updateError);
@@ -285,6 +287,7 @@ export function CartPage() {
         `/api/v1/cart/items/${encodeURIComponent(item.id)}`,
         { method: "DELETE" },
       );
+      notifyCartUpdated();
       await refreshCart();
     } catch (removeError) {
       handleMutationError(removeError);
