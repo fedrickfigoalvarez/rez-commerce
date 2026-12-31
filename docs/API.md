@@ -911,6 +911,107 @@ All wishlist endpoints require an authenticated user and operate only on that us
 - Success: `204 No Content` with no response body. Repeating the request after removal returns `404 NOT_FOUND`.
 - Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `404 NOT_FOUND`.
 
+### Reviews (Task 9.1 implemented)
+
+Product reviews are written by customers with a delivered order containing the product. Public review responses include only `published` reviews. Authenticated submission and admin moderation responses use `Cache-Control: private, no-store`.
+
+#### Review model behavior
+
+- Each user may submit at most one review per product (`reviews.userId` + `reviews.productId` is unique).
+- Eligibility requires an order owned by the user with status `delivered` and an order item for the product.
+- `rating` is an integer from `1` to `5`. `content` is required, trimmed, and must be 10–1000 characters. Reviews have no title.
+- New reviews default to `published`. Admins can change a review to `hidden` and restore it to `published`.
+- Public review lists exclude hidden reviews. Public review responses expose only the author's id and name, not email.
+- Reviews are ordered newest first by `createdAt`, then `id`.
+
+#### Public review resource
+
+```json
+{
+  "id": "1d5d1c1e-8f4a-4b7c-9a3e-2f6b8d0c4e21",
+  "productId": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+  "rating": 5,
+  "content": "Comfortable fabric and accurate sizing.",
+  "author": {
+    "id": "user-id",
+    "name": "Ayu Lestari"
+  },
+  "createdAt": "2026-12-31T10:00:00.000Z",
+  "updatedAt": "2026-12-31T10:00:00.000Z"
+}
+```
+
+#### `GET /api/v1/products/:id/reviews`
+
+- Access: Public. `:id` is the active product id or slug.
+- Query: `page` (default `1`), `limit` (default `20`, max `100`).
+- Success: paginated collection of published reviews for the product.
+- Errors: `400 VALIDATION_ERROR`, `404 NOT_FOUND` when the product does not exist or is not active.
+
+#### `POST /api/v1/products/:id/reviews`
+
+- Access: Authenticated customer with a delivered order containing the product.
+- Request body:
+
+```json
+{
+  "rating": 5,
+  "content": "Comfortable fabric and accurate sizing."
+}
+```
+
+- `rating` is a required integer from `1` to `5`.
+- `content` is required, trimmed, and 10–1000 characters.
+- Unknown fields, including client-supplied user ids, product ids, and status, are stripped and ignored.
+- Success: `201 Created` with the created review in `data` (status `published`).
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN` when the user has no delivered order for the product, `404 NOT_FOUND` when the product is unavailable, `409 CONFLICT` when the user already reviewed the product.
+
+#### Admin review resource
+
+```json
+{
+  "id": "1d5d1c1e-8f4a-4b7c-9a3e-2f6b8d0c4e21",
+  "productId": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+  "rating": 5,
+  "content": "Comfortable fabric and accurate sizing.",
+  "status": "published",
+  "customer": {
+    "id": "user-id",
+    "name": "Ayu Lestari",
+    "email": "ayu@example.com"
+  },
+  "product": {
+    "id": "6b6b0f9e-7d55-4a3f-9e2a-2f2b4c8d9e10",
+    "name": "Linen Shirt",
+    "slug": "linen-shirt"
+  },
+  "createdAt": "2026-12-31T10:00:00.000Z",
+  "updatedAt": "2026-12-31T10:00:00.000Z"
+}
+```
+
+#### `GET /api/v1/admin/reviews`
+
+- Access: Admin.
+- Query: `page` (default `1`), `limit` (default `20`, max `100`), optional `status` (`published` or `hidden`), optional `q` (maximum 100 characters; searches product name/slug, customer name/email, and review content).
+- Success: paginated collection of reviews in the admin review format.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`.
+
+#### `PATCH /api/v1/admin/reviews/:id`
+
+- Access: Admin.
+- Request body:
+
+```json
+{
+  "status": "hidden"
+}
+```
+
+- `status` is required and must be `published` or `hidden`. Unknown fields are stripped.
+- Success: `200 OK` with the updated admin review in `data`.
+- Errors: `400 VALIDATION_ERROR`, `401 UNAUTHENTICATED`, `403 FORBIDDEN`, `404 NOT_FOUND`.
+
 ### Orders and payments lifecycle
 
 The `orders`, `order_items`, and `payments` tables and their status enums are implemented. Transactional checkout (`POST /api/v1/orders`), Midtrans Sandbox payment endpoints, and the owner-only payment status read endpoint are implemented in Tasks 7.2–7.4. Customer order history and detail endpoints are implemented in Task 7.5. Admin order list, detail, and fulfillment status endpoints are implemented in Task 8.1.

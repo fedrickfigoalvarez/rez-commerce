@@ -424,11 +424,11 @@
 ## Phase 9 — Reviews and Product Discovery (P1)
 
 ### Task 9.1 — Implement reviews
-- [ ] Create review schema and API.
-- [ ] Enforce delivered-purchase eligibility.
-- [ ] Validate rating and content.
-- [ ] Prevent duplicate reviews according to the chosen policy.
-- [ ] Add moderation capability for admins.
+- [x] Create review schema and API.
+- [x] Enforce delivered-purchase eligibility.
+- [x] Validate rating and content.
+- [x] Prevent duplicate reviews according to the chosen policy.
+- [x] Add moderation capability for admins.
 
 **Acceptance criteria**
 - Only eligible customers can submit reviews.

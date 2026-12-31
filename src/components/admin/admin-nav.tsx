@@ -21,6 +21,7 @@ const navGroups = [
     items: [
       { href: "/admin/products", label: "Products", exact: false },
       { href: "/admin/categories", label: "Categories", exact: false },
+      { href: "/admin/reviews", label: "Reviews", exact: false },
     ],
   },
   {

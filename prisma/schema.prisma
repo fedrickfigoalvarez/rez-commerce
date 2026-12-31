@@ -21,6 +21,7 @@ model User {
   wishlist      Wishlist?
   addresses     Address[]
   orders        Order[]
+  reviews       Review[]
 
   role String @default("customer")
 
@@ -113,6 +114,7 @@ model Product {
   images        ProductImage[]
   orderItems    OrderItem[]
   wishlistItems WishlistItem[]
+  reviews       Review[]
 
   @@index([categoryId])
   @@index([status])
@@ -305,6 +307,32 @@ model OrderItem {
   @@index([productId])
   @@index([variantId])
   @@map("order_items")
+}
+
+enum ReviewStatus {
+  published
+  hidden
+
+  @@map("review_status")
+}
+
+model Review {
+  id        String       @id @default(uuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  rating    Int
+  content   String
+  status    ReviewStatus @default(published)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([userId, productId])
+  @@index([productId, status, createdAt])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("reviews")
 }
 
 model Payment {
