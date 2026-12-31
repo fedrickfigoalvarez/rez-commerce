@@ -19,6 +19,7 @@ import type { AddressDto } from "@/lib/addresses/service";
 import type { CartItemDto } from "@/lib/cart/service";
 import type { OrderDto } from "@/lib/orders/service";
 import { formatIdr } from "@/lib/format";
+import { notifyCartUpdated } from "@/lib/storefront/cart-count";
 
 type CartData = {
   items: CartItemDto[];
@@ -176,6 +177,7 @@ export function CheckoutPage({
         body: JSON.stringify({ addressId: selectedAddressId }),
       });
       setCreatedOrder(order);
+      notifyCartUpdated();
       await openPayment(order);
     } catch (error) {
       setActionError(

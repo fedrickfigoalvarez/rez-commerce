@@ -283,7 +283,7 @@
 - [x] Customer can proceed to checkout — implemented in Task 7.4. The checkout button links to `/checkout` only when every cart item is active and has sufficient stock; otherwise it stays disabled.
 
 **Follow-ups**
-- Header cart icon item count from `DESIGN.md` §4.1 is not implemented in `StoreCartLink`; track and implement it in a separate PR outside Task 6.2.
+- [x] Header cart icon item count from `DESIGN.md` §4.1 — implemented in a separate PR outside Task 6.2. The header refreshes the signed-in user's cart count after add, update, remove, and checkout actions.
 
 ### Task 6.3 — Build profile and address management
 - [x] Add customer profile page.

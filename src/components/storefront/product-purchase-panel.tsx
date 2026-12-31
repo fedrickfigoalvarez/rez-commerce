@@ -17,6 +17,7 @@ import { FeedbackAlert } from "@/components/ui/feedback-alert";
 import { ApiClientError, apiRequest } from "@/lib/api/client";
 import type { CartItemDto } from "@/lib/cart/service";
 import { formatIdr } from "@/lib/format";
+import { notifyCartUpdated } from "@/lib/storefront/cart-count";
 import type {
   ProductDetailDto,
   ProductVariantDto,
@@ -154,6 +155,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
           quantity,
         }),
       });
+      notifyCartUpdated();
       setFeedback({
         tone: "success",
         message: `Added ${quantity} ${
