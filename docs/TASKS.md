@@ -447,13 +447,13 @@
 ## Phase 10 — Quality, Documentation, and Release Readiness
 
 ### Task 10.1 — Automated testing
-- [ ] Unit-test business rules and validation.
-- [ ] Integration-test core API routes.
-- [ ] Test authentication and role authorization.
-- [ ] Test ownership isolation.
-- [ ] Test checkout transactions and concurrent stock behavior.
-- [ ] Test payment transitions and idempotent restocking.
-- [ ] Add end-to-end tests for critical shopping flows where practical.
+- [x] Unit-test business rules and validation.
+- [x] Integration-test core API routes.
+- [x] Test authentication and role authorization.
+- [x] Test ownership isolation.
+- [x] Test checkout transactions and concurrent stock behavior.
+- [x] Test payment transitions and idempotent restocking.
+- [x] Add end-to-end tests for critical shopping flows where practical. — Critical API flows are covered by route-level integration tests; no browser E2E runner is configured, so browser E2E tests remain a follow-up once a runner and live test environment are available.
 
 **Acceptance criteria**
 - Critical business rules have automated coverage.

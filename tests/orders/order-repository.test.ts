@@ -496,4 +496,109 @@ describe("orderRepository.createOrderFromCart", () => {
     expect(stockUpdateCalls).toHaveLength(0);
     expect(state.createdOrder).toBeNull();
   });
+
+  test("retries after a stock contention conflict and succeeds once stock is available", async () => {
+    state.items = [
+      makeItem({ variantId: "variant-1" }),
+      makeItem({ variantId: "variant-2" }),
+    ];
+    state.failStockVariantId = "variant-2";
+    const baseRunner = transactionRunner;
+    let attempts = 0;
+
+    transactionRunner = async (callback, options) => {
+      attempts += 1;
+
+      if (attempts === 2) {
+        state.failStockVariantId = null;
+      }
+
+      if (!baseRunner) {
+        throw new Error("Base transaction runner is not configured.");
+      }
+
+      return baseRunner(callback, options);
+    };
+
+    const result = await orderRepository.createOrderFromCart({
+      userId: "user-1",
+      addressId: "address-1",
+      shippingFee: 20000,
+    });
+
+    expect(result.status).toBe("created");
+    if (result.status !== "created") {
+      return;
+    }
+
+    expect(attempts).toBe(2);
+    expect(transactionAttempts).toBe(2);
+    expect(state.items).toHaveLength(0);
+    expect(state.createdOrder).not.toBeNull();
+    expect(
+      stockUpdateCalls.filter((call) => call.where.id === "variant-2"),
+    ).toHaveLength(2);
+  });
+
+  test("retries serializable transaction conflicts before completing checkout", async () => {
+    const baseRunner = transactionRunner;
+    let attempts = 0;
+
+    transactionRunner = async (callback, options) => {
+      attempts += 1;
+
+      if (attempts === 1) {
+        throw new Prisma.PrismaClientKnownRequestError(
+          "serialization conflict",
+          {
+            code: "P2034",
+            clientVersion: "test",
+          },
+        );
+      }
+
+      if (!baseRunner) {
+        throw new Error("Base transaction runner is not configured.");
+      }
+
+      return baseRunner(callback, options);
+    };
+
+    const result = await orderRepository.createOrderFromCart({
+      userId: "user-1",
+      addressId: "address-1",
+      shippingFee: 20000,
+    });
+
+    expect(result.status).toBe("created");
+    expect(attempts).toBe(2);
+    expect(transactionAttempts).toBe(1);
+    expect(state.items).toHaveLength(0);
+  });
+
+  test("stops retrying after three serializable transaction conflicts", async () => {
+    let attempts = 0;
+
+    transactionRunner = async () => {
+      attempts += 1;
+      throw new Prisma.PrismaClientKnownRequestError(
+        "serialization conflict",
+        {
+          code: "P2034",
+          clientVersion: "test",
+        },
+      );
+    };
+
+    await expect(
+      orderRepository.createOrderFromCart({
+        userId: "user-1",
+        addressId: "address-1",
+        shippingFee: 20000,
+      }),
+    ).rejects.toThrow("serialization conflict");
+
+    expect(attempts).toBe(3);
+    expect(state.createdOrder).toBeNull();
+  });
 });
