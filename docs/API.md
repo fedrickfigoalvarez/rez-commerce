@@ -1,7 +1,8 @@
 # API Conventions
 
-> **Status:** Defined in Task 2.1
+> **Status:** Defined in Task 2.1; endpoint contracts and OpenAPI specification maintained in Task 10.2
 > **Companion documents:** `PRD.md`, `DESIGN.md`, `TASKS.md`
+> **Machine-readable specification:** `docs/openapi.json` (OpenAPI 3.1)
 > **Applies to:** Application REST endpoints served by Next.js Route Handlers.
 > **Does not apply to:** Better Auth endpoints under `/api/auth/*`, which follow Better Auth's own contract.
 
@@ -283,8 +284,10 @@ Before the first application endpoint is merged:
 ## 12. Documentation Maintenance
 
 - Keep this document aligned with implemented behavior.
-- Update the contract documentation when an endpoint's request or response shape changes.
-- The machine-readable OpenAPI specification is produced in a later task and must follow these conventions.
+- Update the contract documentation and `docs/openapi.json` together when an endpoint's request or response shape changes.
+- Every OpenAPI operation must include its access level, authentication requirement, request body when applicable, success response, error responses, and request/response examples.
+- `docs/openapi.json` is the machine-readable OpenAPI 3.1 specification for all application endpoints under `/api/v1` and must follow these conventions. Import it into an OpenAPI viewer, API client, or test tool to exercise the API without inspecting route handlers.
+- Automated tests verify that OpenAPI paths, HTTP methods, access metadata, examples, and component references stay aligned with the implemented Route Handlers.
 - If a convention must change, update this document first and note the affected endpoints.
 
 ## 13. Endpoint Contracts
