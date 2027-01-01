@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { ProductGallery } from "@/components/storefront/product-gallery";
 import { ProductPurchasePanel } from "@/components/storefront/product-purchase-panel";
+import { ProductReviews } from "@/components/storefront/product-reviews";
+import { RatingStars } from "@/components/storefront/rating-stars";
 import { ScrollReveal } from "@/components/storefront/scroll-reveal";
 import { StoreSectionError } from "@/components/storefront/store-section-error";
 import { Button } from "@/components/ui/shadcn/button";
@@ -173,6 +175,31 @@ async function ProductDetailContent({
             {product.name}
           </h1>
 
+          <div className="mt-3">
+            {product.reviewCount > 0 && product.averageRating !== null ? (
+              <a
+                href="#reviews"
+                className="inline-flex flex-wrap items-center gap-2 rounded-sm text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <RatingStars rating={product.averageRating} />
+                <span className="font-semibold text-foreground">
+                  {product.averageRating.toFixed(1)}
+                </span>
+                <span>
+                  ({product.reviewCount}{" "}
+                  {product.reviewCount === 1 ? "review" : "reviews"})
+                </span>
+              </a>
+            ) : (
+              <a
+                href="#reviews"
+                className="inline-flex rounded-sm text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                No reviews yet
+              </a>
+            )}
+          </div>
+
           <ProductPurchasePanel
             key={product.id}
             product={product}
@@ -201,6 +228,12 @@ async function ProductDetailContent({
           </section>
         </ScrollReveal>
       </div>
+
+      <ProductReviews
+        identifier={product.slug}
+        averageRating={product.averageRating}
+        reviewCount={product.reviewCount}
+      />
     </article>
   );
 }

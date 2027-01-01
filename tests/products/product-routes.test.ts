@@ -36,6 +36,9 @@ mock.module("@/lib/auth/guards", () => ({
 }));
 
 const productsRoute = await import("@/app/api/v1/products/route");
+const bestSellingProductsRoute = await import(
+  "@/app/api/v1/products/best-selling/route"
+);
 const productIdRoute = await import("@/app/api/v1/products/[id]/route");
 const adminProductsRoute = await import("@/app/api/v1/admin/products/route");
 const adminProductIdRoute = await import(
@@ -85,6 +88,17 @@ describe("product routes validation", () => {
     const body = await readError(response);
     expect(body.error.code).toBe("VALIDATION_ERROR");
     expect(body.error.details?.[0]?.field).toBe("query.sortBy");
+  });
+
+  test("rejects invalid best-selling pagination parameters", async () => {
+    const response = await bestSellingProductsRoute.GET(
+      new Request("http://localhost/api/v1/products/best-selling?limit=101"),
+    );
+
+    expect(response.status).toBe(400);
+    const body = await readError(response);
+    expect(body.error.code).toBe("VALIDATION_ERROR");
+    expect(body.error.details?.[0]?.field).toBe("query.limit");
   });
 
   test("rejects an empty product detail identifier", async () => {

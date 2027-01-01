@@ -20,6 +20,7 @@ const {
   getAdminProduct,
   getPublicProduct,
   listAdminProducts,
+  listBestSellingProducts,
   listPublicProducts,
   updateProduct,
 } = await import("@/lib/products/service");
@@ -80,6 +81,8 @@ function createRepository(
   return {
     findPublicPage: async () => ({ items: [], total: 0 }),
     findAdminPage: async () => ({ items: [], total: 0 }),
+    findBestSellingPublicPage: async () => ({ items: [], total: 0 }),
+    findPublishedRatingSummaries: async () => ({}),
     findPublicByIdentifier: async () => null,
     findById: async () => null,
     categoryExists: async () => true,
@@ -164,9 +167,38 @@ describe("listPublicProducts", () => {
       description: "Breathable shirt.",
       basePrice: 249000,
       status: "active",
+      averageRating: null,
+      reviewCount: 0,
       primaryImage: null,
       createdAt: "2026-12-21T10:00:00.000Z",
       updatedAt: "2026-12-21T11:00:00.000Z",
+    });
+  });
+
+  test("attaches published review rating summaries to product summaries", async () => {
+    const findPublishedRatingSummaries = mock(async (ids: string[]) => {
+      expect(ids).toEqual(["product-1"]);
+      return {
+        "product-1": { averageRating: 4.5, reviewCount: 2 },
+      };
+    });
+    const repository = createRepository({
+      findPublicPage: async () => ({
+        items: [makeProduct() as ProductWithSummary],
+        total: 1,
+      }),
+      findPublishedRatingSummaries,
+    });
+
+    const result = await listPublicProducts(
+      { page: 1, limit: 20, sortBy: "createdAt", order: "desc" },
+      repository,
+    );
+
+    expect(findPublishedRatingSummaries).toHaveBeenCalledTimes(1);
+    expect(result.items[0]).toMatchObject({
+      averageRating: 4.5,
+      reviewCount: 2,
     });
   });
 
@@ -218,6 +250,54 @@ describe("listPublicProducts", () => {
       isPrimary: true,
       createdAt: "2026-12-21T10:00:00.000Z",
       updatedAt: "2026-12-21T11:00:00.000Z",
+    });
+  });
+});
+
+describe("listBestSellingProducts", () => {
+  test("forwards pagination, maps products, and attaches rating summaries", async () => {
+    const findBestSellingPublicPage = mock(async (params: unknown) => {
+      expect(params).toEqual({ skip: 4, take: 4 });
+      return {
+        items: [makeProduct() as ProductWithSummary],
+        total: 9,
+      };
+    });
+    const repository = createRepository({
+      findBestSellingPublicPage,
+      findPublishedRatingSummaries: async () => ({
+        "product-1": { averageRating: 5, reviewCount: 1 },
+      }),
+    });
+
+    const result = await listBestSellingProducts(
+      { page: 2, limit: 4 },
+      repository,
+    );
+
+    expect(findBestSellingPublicPage).toHaveBeenCalledTimes(1);
+    expect(result.pagination).toEqual({
+      page: 2,
+      limit: 4,
+      total: 9,
+      totalPages: 3,
+    });
+    expect(result.items[0]).toMatchObject({
+      id: "product-1",
+      averageRating: 5,
+      reviewCount: 1,
+    });
+  });
+
+  test("returns an empty page when no paid sales exist", async () => {
+    const result = await listBestSellingProducts(
+      { page: 1, limit: 4 },
+      createRepository(),
+    );
+
+    expect(result).toEqual({
+      items: [],
+      pagination: { page: 1, limit: 4, total: 0, totalPages: 0 },
     });
   });
 });
@@ -292,6 +372,20 @@ describe("getPublicProduct", () => {
       },
     ]);
     expect(product.images).toEqual([]);
+  });
+
+  test("returns the published review rating summary for product detail", async () => {
+    const repository = createRepository({
+      findPublicByIdentifier: async () => makeProduct(),
+      findPublishedRatingSummaries: async () => ({
+        "product-1": { averageRating: 4.25, reviewCount: 4 },
+      }),
+    });
+
+    const product = await getPublicProduct("linen-shirt", repository);
+
+    expect(product.averageRating).toBe(4.25);
+    expect(product.reviewCount).toBe(4);
   });
 
   test("returns product images with public Supabase Storage URLs", async () => {

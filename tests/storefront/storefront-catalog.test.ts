@@ -37,10 +37,12 @@ function createCollectionResponse(data: unknown[]) {
 const {
   getCatalogCategories,
   getCatalogProducts,
+  getHomepageBestSellingProducts,
   getHomepageCategories,
   getHomepageFeaturedProducts,
   getHomepageLatestProducts,
   getStorefrontProductDetail,
+  getStorefrontProductReviews,
 } = await import("@/lib/storefront/catalog");
 
 beforeEach(() => {
@@ -104,6 +106,13 @@ describe("homepage catalog requests", () => {
     ]);
   });
 
+  test("loads best-selling products from the public discovery endpoint", async () => {
+    await expect(getHomepageBestSellingProducts()).resolves.toEqual([]);
+    expect(requestedUrls).toEqual([
+      "http://localhost:3000/api/v1/products/best-selling?limit=4",
+    ]);
+  });
+
   test("propagates API errors so homepage sections can show recovery UI", async () => {
     responseStatus = 500;
     responseBody = {
@@ -136,6 +145,8 @@ describe("catalog page requests", () => {
         description: null,
         basePrice: 249000,
         status: "active" as const,
+        averageRating: null,
+        reviewCount: 0,
         primaryImage: null,
         createdAt: "2026-12-21T10:00:00.000Z",
         updatedAt: "2026-12-21T11:00:00.000Z",
@@ -210,6 +221,8 @@ describe("product detail page requests", () => {
       description: "Relaxed linen shirt.",
       basePrice: 249000,
       status: "active" as const,
+      averageRating: null,
+      reviewCount: 0,
       primaryImage: null,
       createdAt: "2026-12-21T10:00:00.000Z",
       updatedAt: "2026-12-21T11:00:00.000Z",
@@ -223,6 +236,37 @@ describe("product detail page requests", () => {
     );
     expect(requestedUrls).toEqual([
       "http://localhost:3000/api/v1/products/linen%2Fshirt",
+    ]);
+  });
+
+  test("loads product reviews with pagination and the default page size", async () => {
+    const reviews = [
+      {
+        id: "review-1",
+        productId: "product-1",
+        rating: 5,
+        content: "Comfortable fabric and accurate sizing.",
+        author: { id: "user-1", name: "Ayu Lestari" },
+        createdAt: "2026-12-31T10:00:00.000Z",
+        updatedAt: "2026-12-31T10:00:00.000Z",
+      },
+    ];
+    responseBody = {
+      success: true,
+      data: reviews,
+      meta: {
+        pagination: { page: 2, limit: 5, total: 6, totalPages: 2 },
+      },
+    };
+
+    await expect(
+      getStorefrontProductReviews("linen/shirt", { page: 2 }),
+    ).resolves.toEqual({
+      items: reviews,
+      pagination: { page: 2, limit: 5, total: 6, totalPages: 2 },
+    });
+    expect(requestedUrls).toEqual([
+      "http://localhost:3000/api/v1/products/linen%2Fshirt/reviews?limit=5&page=2",
     ]);
   });
 

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { cn } from "cn";
+import { RatingStars } from "@/components/storefront/rating-stars";
 import { formatIdr } from "@/lib/format";
 import type { ProductSummaryDto } from "@/lib/products/service";
 import { getProductDetailHref } from "@/lib/storefront/links";
@@ -52,6 +53,18 @@ export function ProductCard({
           <h3 className="line-clamp-2 text-base font-medium leading-snug text-foreground">
             {product.name}
           </h3>
+          {product.reviewCount > 0 && product.averageRating !== null ? (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <RatingStars
+                rating={product.averageRating}
+                className="[&_svg]:size-3"
+              />
+              <span className="font-medium text-foreground">
+                {product.averageRating.toFixed(1)}
+              </span>
+              <span>({product.reviewCount})</span>
+            </p>
+          ) : null}
           <p className="mt-auto pt-1 text-sm font-semibold tracking-tight text-foreground">
             {formatIdr(product.basePrice)}
           </p>

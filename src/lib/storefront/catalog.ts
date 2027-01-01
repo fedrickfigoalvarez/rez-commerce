@@ -8,6 +8,8 @@ import type {
   ProductDetailDto,
   ProductSummaryDto,
 } from "@/lib/products/service";
+import { PRODUCT_REVIEWS_PAGE_SIZE } from "@/lib/reviews/display";
+import type { PublicReviewDto } from "@/lib/reviews/service";
 import {
   buildStorefrontApiUrl,
   resolveStorefrontApiBaseUrl,
@@ -17,10 +19,16 @@ import type { CatalogQueryState } from "@/lib/storefront/catalog-params";
 export const HOMEPAGE_CATEGORY_LIMIT = 6;
 export const HOMEPAGE_FEATURED_PRODUCT_LIMIT = 4;
 export const HOMEPAGE_LATEST_PRODUCT_LIMIT = 8;
+export const HOMEPAGE_BEST_SELLING_PRODUCT_LIMIT = 4;
 export const CATALOG_CATEGORY_LIMIT = 100;
 
 export type CatalogProductList = {
   items: ProductSummaryDto[];
+  pagination: PaginationMeta;
+};
+
+export type StorefrontProductReviewList = {
+  items: PublicReviewDto[];
   pagination: PaginationMeta;
 };
 
@@ -70,6 +78,16 @@ export const getHomepageLatestProducts = cache(
       order: "desc",
       limit: String(HOMEPAGE_LATEST_PRODUCT_LIMIT),
     }),
+);
+
+export const getHomepageBestSellingProducts = cache(
+  async (): Promise<ProductSummaryDto[]> =>
+    fetchStorefrontCollection<ProductSummaryDto>(
+      "/api/v1/products/best-selling",
+      {
+        limit: String(HOMEPAGE_BEST_SELLING_PRODUCT_LIMIT),
+      },
+    ),
 );
 
 export async function getCatalogCategories(): Promise<CategoryDto[]> {
@@ -133,4 +151,27 @@ export async function getStorefrontProductDetail(
   );
 
   return apiRequest<ProductDetailDto>(url);
+}
+
+export async function getStorefrontProductReviews(
+  identifier: string,
+  query: { page?: number; limit?: number } = {},
+): Promise<StorefrontProductReviewList> {
+  const baseUrl = await getStorefrontApiBaseUrl();
+  const queryParams: Record<string, string> = {
+    limit: String(query.limit ?? PRODUCT_REVIEWS_PAGE_SIZE),
+  };
+
+  if (query.page !== undefined) {
+    queryParams.page = String(query.page);
+  }
+
+  const url = buildStorefrontApiUrl(
+    baseUrl,
+    `/api/v1/products/${encodeURIComponent(identifier)}/reviews`,
+    queryParams,
+  );
+  const result = await apiCollectionRequest<PublicReviewDto>(url);
+
+  return { items: result.data, pagination: result.pagination };
 }

@@ -16,6 +16,7 @@ import { ApiClientError } from "@/lib/api/client";
 import type { CategoryDto } from "@/lib/categories/service";
 import type { ProductSummaryDto } from "@/lib/products/service";
 import {
+  getHomepageBestSellingProducts,
   getHomepageCategories,
   getHomepageFeaturedProducts,
   getHomepageLatestProducts,
@@ -270,6 +271,73 @@ export function HomeFeaturedProducts() {
             <HomeFeaturedProductList />
           </Suspense>
         </div>
+      </div>
+    </StoreSection>
+  );
+}
+
+function BestSellingProductsList({
+  products,
+}: {
+  products: ProductSummaryDto[];
+}) {
+  if (products.length === 0) {
+    return (
+      <EmptyState
+        title="No best sellers yet"
+        description="Best-selling pieces will appear here once paid orders include them."
+      />
+    );
+  }
+
+  return <ProductGrid products={products} />;
+}
+
+async function HomeBestSellingProductList() {
+  let products: ProductSummaryDto[];
+
+  try {
+    products = await getHomepageBestSellingProducts();
+  } catch (error) {
+    if (!(error instanceof ApiClientError)) {
+      throw error;
+    }
+
+    console.error("Failed to load homepage best sellers:", error);
+
+    return (
+      <StoreSectionError message="Best sellers could not be loaded right now. Please try again." />
+    );
+  }
+
+  return <BestSellingProductsList products={products} />;
+}
+
+export function HomeBestSellingProducts() {
+  return (
+    <StoreSection
+      ariaLabelledBy="home-best-selling-title"
+      className="border-t border-border"
+    >
+      <StoreSectionHeading
+        id="home-best-selling-title"
+        eyebrow="Popular right now"
+        title="Best sellers"
+        description="The pieces customers have purchased most."
+        action={
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-11 rounded-sm bg-card px-5 py-2.5"
+          >
+            <Link href="/products">Shop all</Link>
+          </Button>
+        }
+      />
+      <div className="mt-8 sm:mt-10">
+        <Suspense fallback={<ProductGridSkeleton count={4} />}>
+          <HomeBestSellingProductList />
+        </Suspense>
       </div>
     </StoreSection>
   );
