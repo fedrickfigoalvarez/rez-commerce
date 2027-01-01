@@ -19,6 +19,7 @@ Current implementation covers the application foundation, Better Auth authentica
 - `docs/PRD.md` — product requirements and scope
 - `docs/DESIGN.md` — visual direction, tokens, and UI rules
 - `docs/API.md` — REST API conventions and endpoint contracts
+- `docs/openapi.json` — OpenAPI 3.1 specification for application REST endpoints
 - `docs/TASKS.md` — implementation checklist and current progress
 - `AGENTS.md` — contribution and agent rules
 

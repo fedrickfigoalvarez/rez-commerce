@@ -461,10 +461,10 @@
 - No known critical authorization or checkout regression remains.
 
 ### Task 10.2 — API documentation
-- [ ] Document application REST endpoints.
-- [ ] Add request and response examples.
-- [ ] Document auth requirements and error codes.
-- [ ] Keep OpenAPI specification aligned with implementation.
+- [x] Document application REST endpoints.
+- [x] Add request and response examples.
+- [x] Document auth requirements and error codes.
+- [x] Keep OpenAPI specification aligned with implementation.
 
 **Acceptance criteria**
 - A developer can understand and test the API without reading every route handler.
