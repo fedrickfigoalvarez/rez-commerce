@@ -1,4 +1,5 @@
 import {
+  HomeBestSellingProducts,
   HomeCategories,
   HomeFeaturedProducts,
   HomeLatestProducts,
@@ -12,6 +13,7 @@ export default function Home() {
       <HomeCategories />
       <HomeLatestProducts />
       <HomeFeaturedProducts />
+      <HomeBestSellingProducts />
     </main>
   );
 }

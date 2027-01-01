@@ -304,6 +304,7 @@ Before the first application endpoint is merged:
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | `GET` | `/api/v1/products` | Public | List active products |
+| `GET` | `/api/v1/products/best-selling` | Public | List active best-selling products |
 | `GET` | `/api/v1/products/:id` | Public | Get an active product by id or slug |
 | `POST` | `/api/v1/products` | Admin | Create a product |
 | `PATCH` | `/api/v1/products/:id` | Admin | Update a product |
@@ -329,6 +330,8 @@ List items:
   "description": "Breathable shirt.",
   "basePrice": 249000,
   "status": "active",
+  "averageRating": 4.5,
+  "reviewCount": 2,
   "primaryImage": null,
   "createdAt": "2026-12-21T10:15:30.000Z",
   "updatedAt": "2026-12-21T10:15:30.000Z"
@@ -337,7 +340,9 @@ List items:
 
 List items include `primaryImage`, which is the product's primary image DTO (the same shape as items in `images`) or `null` when the product has no images.
 
-Detail responses add `variants` and `images`. `primaryImage` mirrors the product's primary image in `images`. Each variant includes `finalPrice`, calculated by the server as `basePrice + priceAdjustment`.
+`averageRating` and `reviewCount` are derived from persisted reviews with status `published`. `averageRating` is the mean rating rounded to two decimal places or `null` when no published reviews exist; `reviewCount` is `0` in that case. Hidden reviews are excluded from both fields.
+
+Detail responses add `variants` and `images` and include the same rating summary fields. `primaryImage` mirrors the product's primary image in `images`. Each variant includes `finalPrice`, calculated by the server as `basePrice + priceAdjustment`.
 
 ```json
 {
@@ -409,6 +414,13 @@ Detail responses add `variants` and `images`. `primaryImage` mirrors the product
   - `sortBy`: `createdAt`, `basePrice`, or `name`; default `createdAt`.
   - `order`: `asc` or `desc`; default `desc`.
 - Filters, sorting, and pagination compose together.
+- Errors: `400 VALIDATION_ERROR`.
+
+#### `GET /api/v1/products/best-selling`
+
+- Access: Public. Returns active products ranked by total quantity sold in paid orders (`order_items` where the order payment status is `paid`), highest quantity first, then product id ascending.
+- Query: `page` (default `1`), `limit` (default `20`, max `100`).
+- Returns product summary items using the standard collection envelope. Products with no paid sales are excluded; an empty collection is returned when there are no paid sales.
 - Errors: `400 VALIDATION_ERROR`.
 
 #### `GET /api/v1/products/:id`
@@ -922,6 +934,7 @@ Product reviews are written by customers with a delivered order containing the p
 - `rating` is an integer from `1` to `5`. `content` is required, trimmed, and must be 10–1000 characters. Reviews have no title.
 - New reviews default to `published`. Admins can change a review to `hidden` and restore it to `published`.
 - Public review lists exclude hidden reviews. Public review responses expose only the author's id and name, not email.
+- Product summary and detail responses expose `averageRating` and `reviewCount`, calculated only from `published` reviews. Hiding or restoring a review changes these aggregates.
 - Reviews are ordered newest first by `createdAt`, then `id`.
 
 #### Public review resource

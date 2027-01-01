@@ -11,6 +11,7 @@ import {
 import {
   productRepository,
   type ProductCreateData,
+  type ProductRatingSummary,
   type ProductRepository,
   type ProductUpdateData,
   type ProductWithDetails,
@@ -38,6 +39,8 @@ export type ProductSummaryDto = {
   description: string | null;
   basePrice: number;
   status: ProductStatus;
+  averageRating: number | null;
+  reviewCount: number;
   primaryImage: ProductImageDto | null;
   createdAt: string;
   updatedAt: string;
@@ -68,7 +71,15 @@ export type PublicProductList = {
   pagination: PaginationMeta;
 };
 
-function toSummaryDto(product: ProductWithSummary): ProductSummaryDto {
+const EMPTY_RATING_SUMMARY: ProductRatingSummary = {
+  averageRating: null,
+  reviewCount: 0,
+};
+
+function toSummaryDto(
+  product: ProductWithSummary,
+  rating: ProductRatingSummary = EMPTY_RATING_SUMMARY,
+): ProductSummaryDto {
   const primaryImage =
     product.images.find((image) => image.isPrimary) ??
     product.images[0] ??
@@ -87,6 +98,8 @@ function toSummaryDto(product: ProductWithSummary): ProductSummaryDto {
     description: product.description,
     basePrice: product.basePrice,
     status: product.status,
+    averageRating: rating.averageRating,
+    reviewCount: rating.reviewCount,
     primaryImage: primaryImage ? toProductImageDto(primaryImage) : null,
     createdAt: product.createdAt.toISOString(),
     updatedAt: product.updatedAt.toISOString(),
@@ -113,9 +126,12 @@ function toVariantDto(
   };
 }
 
-function toDetailDto(product: ProductWithDetails): ProductDetailDto {
+function toDetailDto(
+  product: ProductWithDetails,
+  rating: ProductRatingSummary = EMPTY_RATING_SUMMARY,
+): ProductDetailDto {
   return {
-    ...toSummaryDto(product),
+    ...toSummaryDto(product, rating),
     variants: product.variants.map((variant) =>
       toVariantDto(variant, product.basePrice),
     ),
@@ -157,6 +173,28 @@ async function ensureCategoryExists(
   }
 }
 
+async function getProductRatingSummary(
+  productId: string,
+  repository: ProductRepository,
+): Promise<ProductRatingSummary> {
+  const ratings = await repository.findPublishedRatingSummaries([productId]);
+
+  return ratings[productId] ?? EMPTY_RATING_SUMMARY;
+}
+
+async function toSummaryDtos(
+  products: ProductWithSummary[],
+  repository: ProductRepository,
+): Promise<ProductSummaryDto[]> {
+  const ratings = await repository.findPublishedRatingSummaries(
+    products.map((product) => product.id),
+  );
+
+  return products.map((product) =>
+    toSummaryDto(product, ratings[product.id] ?? EMPTY_RATING_SUMMARY),
+  );
+}
+
 export async function listPublicProducts(
   query: ProductListQuery,
   repository: ProductRepository = productRepository,
@@ -175,7 +213,26 @@ export async function listPublicProducts(
   });
 
   return {
-    items: items.map(toSummaryDto),
+    items: await toSummaryDtos(items, repository),
+    pagination: createPaginationMeta({
+      page: query.page,
+      limit: query.limit,
+      total,
+    }),
+  };
+}
+
+export async function listBestSellingProducts(
+  query: { page: number; limit: number },
+  repository: ProductRepository = productRepository,
+): Promise<PublicProductList> {
+  const { items, total } = await repository.findBestSellingPublicPage({
+    skip: (query.page - 1) * query.limit,
+    take: query.limit,
+  });
+
+  return {
+    items: await toSummaryDtos(items, repository),
     pagination: createPaginationMeta({
       page: query.page,
       limit: query.limit,
@@ -199,7 +256,7 @@ export async function listAdminProducts(
   });
 
   return {
-    items: items.map(toSummaryDto),
+    items: await toSummaryDtos(items, repository),
     pagination: createPaginationMeta({
       page: query.page,
       limit: query.limit,
@@ -218,7 +275,10 @@ export async function getPublicProduct(
     throw ApiError.notFound("Product not found.");
   }
 
-  return toDetailDto(product);
+  return toDetailDto(
+    product,
+    await getProductRatingSummary(product.id, repository),
+  );
 }
 
 export async function getAdminProduct(
@@ -231,7 +291,10 @@ export async function getAdminProduct(
     throw ApiError.notFound("Product not found.");
   }
 
-  return toDetailDto(product);
+  return toDetailDto(
+    product,
+    await getProductRatingSummary(product.id, repository),
+  );
 }
 
 export async function createProduct(
@@ -305,7 +368,10 @@ export async function updateProduct(
   try {
     const product = await repository.update(id, data);
 
-    return toDetailDto(product);
+    return toDetailDto(
+      product,
+      await getProductRatingSummary(product.id, repository),
+    );
   } catch (error) {
     throw mapProductWriteError(error);
   }

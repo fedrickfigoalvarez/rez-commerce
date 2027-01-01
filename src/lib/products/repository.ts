@@ -26,6 +26,16 @@ export type ProductWithDetails = ProductWithSummary & {
   variants: ProductVariant[];
 };
 
+export type ProductRatingSummary = {
+  averageRating: number | null;
+  reviewCount: number;
+};
+
+export type BestSellingProductPageParams = {
+  skip: number;
+  take: number;
+};
+
 export type ProductPageParams = {
   skip: number;
   take: number;
@@ -74,6 +84,12 @@ export type ProductRepository = {
   findAdminPage(
     params: AdminProductPageParams,
   ): Promise<{ items: ProductWithSummary[]; total: number }>;
+  findBestSellingPublicPage(
+    params: BestSellingProductPageParams,
+  ): Promise<{ items: ProductWithSummary[]; total: number }>;
+  findPublishedRatingSummaries(
+    productIds: string[],
+  ): Promise<Record<string, ProductRatingSummary>>;
   findPublicByIdentifier(identifier: string): Promise<ProductWithDetails | null>;
   findById(id: string): Promise<ProductWithDetails | null>;
   categoryExists(id: string): Promise<boolean>;
@@ -193,6 +209,11 @@ function buildOrderBy(
   }
 }
 
+const bestSellingOrderItemWhere = {
+  order: { payment: { status: "paid" } },
+  product: { status: "active" },
+} satisfies Prisma.OrderItemWhereInput;
+
 export const productRepository: ProductRepository = {
   async findPublicPage(params) {
     const where = buildPublicWhere(params);
@@ -226,6 +247,74 @@ export const productRepository: ProductRepository = {
     ]);
 
     return { items, total };
+  },
+
+  async findBestSellingPublicPage(params) {
+    const [groups, distinctSoldProducts] = await prisma.$transaction([
+      prisma.orderItem.groupBy({
+        by: ["productId"],
+        where: bestSellingOrderItemWhere,
+        _sum: { quantity: true },
+        orderBy: [{ _sum: { quantity: "desc" } }, { productId: "asc" }],
+        skip: params.skip,
+        take: params.take,
+      }),
+      prisma.orderItem.findMany({
+        where: bestSellingOrderItemWhere,
+        distinct: ["productId"],
+        select: { productId: true },
+      }),
+    ]);
+    const total = distinctSoldProducts.length;
+
+    if (groups.length === 0) {
+      return { items: [], total };
+    }
+
+    const productIds = groups.map((group) => group.productId);
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds }, status: "active" },
+      include: productSummaryInclude,
+    });
+    const productsById = new Map(
+      products.map((product) => [product.id, product]),
+    );
+    const items = productIds
+      .map((productId) => productsById.get(productId))
+      .filter((product): product is ProductWithSummary => product !== undefined);
+
+    return { items, total };
+  },
+
+  async findPublishedRatingSummaries(productIds) {
+    const uniqueIds = [...new Set(productIds)];
+
+    if (uniqueIds.length === 0) {
+      return {};
+    }
+
+    const summaries = await prisma.review.groupBy({
+      by: ["productId"],
+      where: {
+        productId: { in: uniqueIds },
+        status: "published",
+      },
+      _avg: { rating: true },
+      _count: { _all: true },
+    });
+
+    return Object.fromEntries(
+      summaries.map((summary) => [
+        summary.productId,
+        {
+          averageRating:
+            summary._avg.rating === null
+              ? null
+              : Math.round(summary._avg.rating * 100) / 100,
+          reviewCount: summary._count._all,
+        },
+      ]),
+    );
   },
 
   findPublicByIdentifier(identifier) {

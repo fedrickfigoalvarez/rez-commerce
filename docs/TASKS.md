@@ -436,9 +436,9 @@
 - Invalid and duplicate submissions are rejected.
 
 ### Task 9.2 — Integrate reviews and discovery sections
-- [ ] Display product ratings and reviews.
-- [ ] Add featured/latest/best-selling sections based on real data.
-- [ ] Add empty states when data is unavailable.
+- [x] Display product ratings and reviews.
+- [x] Add featured/latest/best-selling sections based on real data.
+- [x] Add empty states when data is unavailable.
 
 **Acceptance criteria**
 - Displayed ratings are derived from persisted reviews.
