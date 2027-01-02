@@ -5,6 +5,11 @@ export type DashboardPeriodParams = {
   to: string;
 };
 
+export type DashboardDateRange = {
+  from: Date | undefined;
+  to?: Date | undefined;
+};
+
 type SearchParamReader = {
   get(name: string): string | null;
 };
@@ -40,6 +45,44 @@ export function buildDashboardQuery(period: DashboardPeriodParams): string {
 
 export function isValidDashboardPeriod(period: DashboardPeriodParams): boolean {
   return isDateRangeOrdered(period.from, period.to);
+}
+
+function parseDashboardDateOnly(value: string): Date | undefined {
+  if (!isValidDateOnly(value)) {
+    return undefined;
+  }
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(1970, 0, 1, 0, 0, 0, 0);
+  date.setFullYear(year, month - 1, day);
+
+  return date;
+}
+
+function formatDashboardDateOnly(date: Date): string {
+  const year = String(date.getFullYear()).padStart(4, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+export function dashboardPeriodToDateRange(
+  period: DashboardPeriodParams,
+): DashboardDateRange {
+  return {
+    from: period.from ? parseDashboardDateOnly(period.from) : undefined,
+    to: period.to ? parseDashboardDateOnly(period.to) : undefined,
+  };
+}
+
+export function dashboardDateRangeToPeriod(
+  range: DashboardDateRange | undefined,
+): DashboardPeriodParams {
+  return {
+    from: range?.from ? formatDashboardDateOnly(range.from) : "",
+    to: range?.to ? formatDashboardDateOnly(range.to) : "",
+  };
 }
 
 const dateOnlyFormatter = new Intl.DateTimeFormat("en", {

@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { CalendarIcon } from "lucide-react";
+import type { DateRange } from "react-day-picker";
 import {
   OrderFulfillmentStatusBadge,
   PaymentStatusBadge,
 } from "@/components/account/order-status-badge";
 import { ProductStatusBadge } from "@/components/admin/product-status-badge";
 import { Button } from "@/components/ui/shadcn/button";
+import { Calendar } from "@/components/ui/shadcn/calendar";
 import {
   Card,
   CardContent,
@@ -16,6 +19,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/shadcn/card";
+import { Field, FieldLabel } from "@/components/ui/shadcn/field";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/shadcn/popover";
 import { Skeleton } from "@/components/ui/shadcn/skeleton";
 import {
   Table,
@@ -27,7 +36,6 @@ import {
 } from "@/components/ui/shadcn/table";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FeedbackAlert } from "@/components/ui/feedback-alert";
-import { TextField } from "@/components/ui/text-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { ApiClientError, apiRequest } from "@/lib/api/client";
 import {
@@ -38,6 +46,8 @@ import {
 import type { AdminDashboardDto } from "@/lib/dashboard/service";
 import {
   buildDashboardQuery,
+  dashboardDateRangeToPeriod,
+  dashboardPeriodToDateRange,
   getDashboardPeriodLabel,
   isValidDashboardPeriod,
   parseDashboardPeriodParams,
@@ -105,13 +115,15 @@ function DashboardPeriodFilter({
   onUpdateParams,
 }: DashboardPeriodFilterProps) {
   const [periodError, setPeriodError] = useState<string | null>(null);
-  const [draftFrom, setDraftFrom] = useState(period.from);
-  const [draftTo, setDraftTo] = useState(period.to);
+  const [draftPeriod, setDraftPeriod] =
+    useState<DashboardPeriodParams>(period);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const draftRange = dashboardPeriodToDateRange(draftPeriod);
 
   function handlePeriodSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const from = draftFrom.trim();
-    const to = draftTo.trim();
+    const from = draftPeriod.from.trim();
+    const to = draftPeriod.to.trim();
 
     if (
       (from && !isValidDateOnly(from)) ||
@@ -129,55 +141,100 @@ function DashboardPeriodFilter({
     }
 
     setPeriodError(null);
+    setIsCalendarOpen(false);
     onUpdateParams({ from: from || null, to: to || null });
+  }
+
+  function handleRangeSelect(range: DateRange | undefined): void {
+    setDraftPeriod(dashboardDateRangeToPeriod(range));
+    setPeriodError(null);
   }
 
   function clearPeriod(): void {
     setPeriodError(null);
-    setDraftFrom("");
-    setDraftTo("");
+    setIsCalendarOpen(false);
+    setDraftPeriod({ from: "", to: "" });
     onUpdateParams({ from: null, to: null });
   }
 
   function restorePeriod(): void {
     setPeriodError(null);
-    setDraftFrom(period.from);
-    setDraftTo(period.to);
+    setIsCalendarOpen(false);
+    setDraftPeriod(period);
   }
 
   const hasPeriod = Boolean(period.from || period.to);
-  const hasDraftPeriod = Boolean(draftFrom || draftTo);
+  const hasDraftPeriod = Boolean(draftPeriod.from || draftPeriod.to);
 
   return (
     <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <form
         onSubmit={handlePeriodSubmit}
         aria-label="Dashboard period filter"
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[200px_200px_auto]"
+        className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end"
       >
-        <TextField
-          id="dashboard-from"
-          name="from"
-          type="date"
-          label="From date"
-          value={draftFrom}
-          onChange={(event) => {
-            setDraftFrom(event.target.value);
-            setPeriodError(null);
-          }}
-        />
-        <TextField
-          id="dashboard-to"
-          name="to"
-          type="date"
-          label="To date"
-          value={draftTo}
-          onChange={(event) => {
-            setDraftTo(event.target.value);
-            setPeriodError(null);
-          }}
-        />
-        <div className="flex flex-wrap items-end gap-2">
+        <Field className="w-full sm:w-[300px]">
+          <FieldLabel id="dashboard-date-range-label">Date range</FieldLabel>
+          <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                id="dashboard-date-range"
+                type="button"
+                variant="outline"
+                aria-labelledby="dashboard-date-range-label dashboard-date-range-value"
+                aria-invalid={periodError ? true : undefined}
+                aria-describedby={
+                  periodError ? "dashboard-period-error" : undefined
+                }
+                className="h-10 w-full justify-start gap-2 bg-card px-3 text-left font-normal"
+              >
+                <CalendarIcon
+                  aria-hidden="true"
+                  className="size-4 text-muted-foreground"
+                />
+                <span
+                  id="dashboard-date-range-value"
+                  className={
+                    hasDraftPeriod ? "truncate" : "truncate text-muted-foreground"
+                  }
+                >
+                  {hasDraftPeriod
+                    ? getDashboardPeriodLabel(draftPeriod)
+                    : "Select date range"}
+                </span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              collisionPadding={12}
+              className="w-auto p-0"
+              onInteractOutside={(event) => {
+                const target = event.target;
+
+                if (
+                  target instanceof Element &&
+                  target.closest("[data-dashboard-period-action]")
+                ) {
+                  event.preventDefault();
+                }
+              }}
+            >
+              <Calendar
+                mode="range"
+                defaultMonth={draftRange.from ?? draftRange.to}
+                selected={draftRange}
+                onSelect={handleRangeSelect}
+                numberOfMonths={1}
+                fixedWeeks
+                aria-label="Dashboard date range"
+              />
+            </PopoverContent>
+          </Popover>
+        </Field>
+        <div
+          className="flex flex-wrap items-center gap-2"
+          data-dashboard-period-action=""
+        >
           <Button type="submit" className="h-10">
             Apply
           </Button>
@@ -197,7 +254,7 @@ function DashboardPeriodFilter({
         low-stock variants, and recent orders always reflect current records.
       </p>
       {periodError ? (
-        <div className="mt-3">
+        <div id="dashboard-period-error" className="mt-3">
           <FeedbackAlert tone="error">{periodError}</FeedbackAlert>
         </div>
       ) : null}
