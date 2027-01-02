@@ -470,18 +470,18 @@
 - A developer can understand and test the API without reading every route handler.
 
 ### Task 10.3 — Final quality checks
-- [ ] Run lint.
-- [ ] Run TypeScript typecheck.
-- [ ] Run automated tests.
-- [ ] Verify production build.
+- [x] Run lint.
+- [x] Run TypeScript typecheck.
+- [x] Run automated tests.
+- [x] Verify production build. — Build exits successfully; Next.js 16.5.3 logs `NEXT_PRERENDER_INTERRUPTED` while probing dynamic Route Handlers during prerender, then correctly emits them as dynamic routes.
 - [ ] Check responsive behavior and accessibility basics.
-- [ ] Review environment variable documentation.
-- [ ] Review secrets and authorization boundaries.
-- [ ] Document setup, migrations, seed data, and deployment notes.
+- [x] Review environment variable documentation.
+- [x] Review secrets and authorization boundaries.
+- [x] Document setup, migrations, seed data, and deployment notes.
 
 **Acceptance criteria**
-- All available quality checks pass, or remaining failures are clearly documented.
-- Project setup instructions work from a clean checkout.
+- All available quality checks pass, or remaining failures are clearly documented. — Lint, typecheck, tests, and production build pass. Browser-based responsive, accessibility, and light/dark visual verification remains pending because the local development server did not stay running in this environment.
+- Project setup instructions, migration, seed, storage setup/check, and deployment steps are documented in `README.md`; clean-checkout execution remains unverified.
 - No secrets are committed.
 
 ---

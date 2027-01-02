@@ -60,7 +60,6 @@ function HeroSpotlightCard({ product }: { product: ProductSummaryDto }) {
   return (
     <Link
       href={getProductDetailHref(product.slug)}
-      aria-label={`${product.name} by ${product.category.name}`}
       className="group relative mx-auto block aspect-[4/5] w-full max-w-md overflow-hidden rounded-xl border border-border bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:mx-0"
     >
       <Image

@@ -18,7 +18,8 @@ function getStorageRemotePatterns() {
 
     return [
       {
-        protocol: url.protocol === "https:" ? ("https" as const) : ("http" as const),
+        protocol:
+          url.protocol === "https:" ? ("https" as const) : ("http" as const),
         hostname: url.hostname,
         port: url.port,
         pathname: `${basePath}/storage/v1/object/public/**`,
